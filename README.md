@@ -238,7 +238,7 @@ and deployment:
 ```toml
 [dependencies]
 actix-web = "=4.11.0"
-tetherscript = { version = "0.1.0-alpha.22", features = ["actix-web"] }
+tetherscript = { version = "=0.1.0-alpha.31", features = ["actix-web"] }
 ```
 
 ```rust,no_run
@@ -283,7 +283,8 @@ See [`examples/actix-web-demo`](examples/actix-web-demo) for a complete project.
 
 ## Status
 
-tetherscript `0.1.0-alpha.22` is the current release candidate for crates.io.
+The current source version is `0.1.0-alpha.31`. This identifies the local crate
+and binary; it is not a claim that this checkout has been published to crates.io.
 
 tetherscript currently includes:
 
@@ -300,6 +301,9 @@ tetherscript currently includes:
 - Variables, lexical scopes, functions, closures, recursion, `if`/`else`,
   `while`, and `for x in iterable` loops.
 - Runtime ownership tracking with explicit `move` and use-after-move errors.
+- Static ownership analysis in `check` and before execution on both backends,
+  rejecting obvious use-after-move, move-while-borrowed, and shared-vs-mutable
+  conflicts for simple identifier borrows.
 - `Result` values and `?` propagation for expected failures.
 - Method calls on built-in values.
 - JSON parsing/encoding implemented in-tree.
@@ -361,7 +365,10 @@ tetherscript currently includes:
 - A self-hosting agent TUI example with hot reload, persistent conversation
   state, and a source-check gate for agentic self-improvement.
 - A Rust plugin host for loading tetherscript source and calling named hooks.
-- A small LSP server plus VSCode extension.
+- A line-oriented, interpreter-backed REPL with persistent bindings.
+- A stdio LSP server providing lexer/parser diagnostics and full-text sync.
+  Completions, hovers, and navigation are supplied by the VSCode extension;
+  the standalone Rust LSP handlers are not yet connected to the stdio server.
 
 Embedding remains a first-class use case: tetherscript source is editable and
 inspectable, while a Rust host can remain responsible for trust, capabilities,
@@ -391,8 +398,10 @@ command creates a standalone bytecode launcher; it does not yet emit native code
 
 ## Quick start
 
+From a local checkout (Rust edition 2024 toolchain required):
+
 ```bash
-cargo install tetherscript --version 0.1.0-alpha.22
+cargo install --path .
 
 cargo build --release
 
@@ -685,8 +694,9 @@ their source files.
 - **Dynamic types** — no type annotations are required.
 - **Rust-like syntax** — `fn`, `let`, `let mut`, braces, `&`, `&mut`, `move`,
   and expression-oriented blocks.
-- **Runtime-checked ownership** — heap values can be moved; use-after-move is
-  reported at runtime.
+- **Checked ownership** — static analysis rejects obvious move/borrow violations
+  before execution, with runtime use-after-move checks as a backstop. Dynamic
+  `&mut` exclusivity is not yet enforced by the execution backends.
 - **Copy scalars, move heap values** — scalar values remain usable after `move`;
   lists/maps/strings transfer ownership.
 - **Recoverable errors** — `Result` and `?` handle expected failure; `panic` is
@@ -701,15 +711,19 @@ their source files.
 
 ## What is not done yet
 
-- Runtime `&mut` aliasing / XOR-mutability enforcement.
+- Runtime `&mut` aliasing / XOR-mutability enforcement in the interpreter and VM.
+  Standalone borrow-counter helpers exist, but are not wired into either backend;
+  the static pass already detects simple identifier borrow conflicts.
 - TLS for PostgreSQL connections, binary-format row decoding, and
   `LISTEN`/`NOTIFY`. The native client pools connections, binds parameters through
   `Parse`/`Bind`, and supports transactions, but runs over a cleartext socket and
   decodes every value from text format.
 - Remote package registries, dependency downloads, and lockfiles.
-- Formatter and REPL.
-- More complete LSP features such as completions, hover, go-to-definition, and
-  exact spans.
+- Formatter.
+- Connecting the existing Rust LSP completion, hover, and go-to-definition
+  handlers to the stdio server, plus ownership diagnostics and exact spans.
+  The VSCode client already provides completions, hovers, and navigation;
+  other editors do not yet receive those features from `tetherscript lsp`.
 - Complete Test262 and Web Platform Tests coverage. The JavaScript/browser
   runtime is an in-tree, zero-dependency compatibility track and currently
   implements a practical DOM/JS subset rather than every web standard.

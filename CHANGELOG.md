@@ -11,6 +11,13 @@ All notable changes to this project will be documented in this file.
 - Added foster-parenting of stray `<td>`/`<th>` cells into an implicit row
   inside the implicit `tbody`, with WPT-like and runnable browser coverage.
 
+### Changed
+
+- Reconciled CLI and editor status documentation with the alpha.31 source
+  version: the REPL and static ownership checks exist; runtime borrow counters
+  and Rust LSP feature handlers still need backend/stdio integration. The
+  stdio server currently reports lexer/parser diagnostics, not ownership errors.
+
 ## [0.1.0-alpha.31] - 2026-08-14
 
 ### Added

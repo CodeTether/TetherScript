@@ -82,7 +82,7 @@ straight when planning work, because their capabilities differ sharply:
   `tetherscript lsp` (legacy: `tetherscript --lsp`). Speaks JSON-RPC over stdio,
   advertises only `textDocumentSync`, handles `didOpen`/`didChange`/`didSave`/
   `didClose`, and pushes `textDocument/publishDiagnostics` derived from the real
-  lexer, parser, and ownership passes. It does **not** yet advertise
+  lexer and parser (not the ownership pass). It does **not** yet advertise
   `completionProvider`, `hoverProvider`, or `definitionProvider`.
 - **`editor/vscode/` — the client.** Completions, hovers, module navigation,
   module graph/cycle/import/member diagnostics, and SQL completions are
@@ -90,14 +90,17 @@ straight when planning work, because their capabilities differ sharply:
   `extension.js`.
 
 So "tetherscript has completions and go-to-definition" is true **in VSCode**, via
-the client, not via the language server. Promoting those capabilities into
-`src/lsp.rs` so every editor gets them is open work. Do not describe the stdio
-server as feature-complete.
+the client, not via the language server. Rust handlers already exist in
+`src/lsp_capabilities.rs`, with standalone handler tests, but are not wired into
+`src/lsp.rs`. Connecting them so every editor gets them is open work. Handler
+tests alone are not evidence of stdio support. Do not describe the stdio server
+as feature-complete.
 
 ### What's not done yet
 
 - **Runtime** `&mut` aliasing / XOR-mutability enforcement. The static pass
-  catches the lexically obvious cases; dynamic borrow counting on heap values is
+  catches the lexically obvious cases. Standalone counters exist in
+  `src/borrow_runtime.rs`, but integrating them into both execution backends is
   still open.
 - Server-side LSP completions, hover, go-to-definition, and exact spans.
 - TLS for database sockets and binary-format decoding. `Parse`/`Bind` parameter
@@ -230,25 +233,27 @@ implemented without Tokio).
 
 1. Keep `AGENTS.md`, `README.md`, and `CHANGELOG.md` consistent with the binary.
    When a claim and the code disagree, run the binary, then fix the docs.
-2. Reconcile the `README.md` "What is not done yet" list against reality. It
-   still lists shared-vs-mutable borrow conflict detection as absent even though
-   `src/ownership.rs` rejects it statically; the accurate gap is *runtime*
-   enforcement.
+2. Keep the `README.md` "What is not done yet" list grounded in end-to-end
+   behavior. Static borrow-conflict detection and the REPL are implemented;
+   runtime exclusivity and wiring the Rust LSP handlers into stdio remain open.
+   Standalone helper tests do not establish backend or editor integration.
 
 ### P1 — Language completeness
 
-3. **Runtime `&mut` exclusivity enforcement.** Add borrow counters to heap
-   values (list, map, str) so dynamically-created aliases are caught, not just
-   lexically obvious ones. Mutable borrow requires zero other borrows; shared
-   borrow requires zero mutable borrows. Panic with a message naming the
-   binding. The static pass in `src/ownership.rs` stays as the fast path.
+3. **Runtime `&mut` exclusivity enforcement.** Integrate the existing
+   `src/borrow_runtime.rs` counters with heap values (list, map, str) in both
+   backends so dynamically-created aliases are caught, not just lexically obvious
+   ones. Mutable borrow requires zero other borrows; shared borrow requires zero
+   mutable borrows. Panic with a message naming the binding. The static pass in
+   `src/ownership.rs` stays as the fast path.
 
 ### P2 — Tooling parity
 
-4. **Promote LSP capabilities into `src/lsp.rs`.** Move completions, hover, and
-   go-to-definition from `editor/vscode/lib/*.js` into the stdio server so
-   Neovim, Helix, and Zed get them. Advertise the providers in the initialize
-   result. Keep the VSCode client as a thin shell.
+4. **Connect LSP capabilities to `src/lsp.rs`.** Wire the existing
+   `src/lsp_capabilities.rs` completion, hover, and go-to-definition handlers
+   into the stdio server so Neovim, Helix, and Zed get them. Advertise the
+   providers in the initialize result. Keep the VSCode client as a thin shell.
+   Cover the actual stdio protocol as well as the standalone handlers.
 5. Exact diagnostic spans (currently line/col approximations).
 6. Formatter (`tetherscript fmt`).
 
