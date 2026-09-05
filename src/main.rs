@@ -26,6 +26,8 @@
 #![allow(dead_code, clippy::too_many_arguments)]
 
 mod ast;
+#[allow(unused_imports)]
+mod borrow_runtime;
 mod browser;
 mod browser_cap;
 mod browser_cookie;
@@ -84,17 +86,15 @@ mod value;
 mod vm;
 mod zlib;
 
-use std::env;
-use std::fs;
 use std::io::{self, Write};
 use std::process;
+use std::{env, fs};
 
 use lexer::Lexer;
 use main_caps::RunCaps;
 use main_usage::print_usage;
 use parser::Parser;
-use vm::VM;
-use {compiler::Compiler, interp::Interpreter};
+use {compiler::Compiler, interp::Interpreter, vm::VM};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 

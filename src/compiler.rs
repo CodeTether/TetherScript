@@ -14,6 +14,8 @@ use crate::bytecode::*;
 use crate::value::Value;
 
 mod async_compile;
+mod borrowing;
+mod function;
 
 pub struct Compiler {
     chunk: Chunk,
@@ -108,24 +110,6 @@ impl Compiler {
         self.emit(Instr::MakeFn(proto_idx));
         let name_idx = self.intern_name(name);
         self.emit(Instr::DefLet(name_idx, false));
-    }
-
-    fn compile_fn(
-        name: Option<String>,
-        params: &[String],
-        body: &Rc<Block>,
-        is_async: bool,
-    ) -> FnProto {
-        let mut inner = Compiler::new();
-        inner.compile_block(body);
-        inner.emit(Instr::Return);
-
-        FnProto {
-            name,
-            params: params.to_vec(),
-            is_async,
-            chunk: inner.chunk,
-        }
     }
 
     fn compile_stmt(&mut self, stmt: &Stmt) {
@@ -231,10 +215,7 @@ impl Compiler {
                 other => self.compile_expr(other),
             },
 
-            // Borrow operators are still implicit at runtime; emit the inner
-            // expression verbatim. When `&mut` exclusivity lands, this is the
-            // hook.
-            Expr::Borrow(inner) | Expr::BorrowMut(inner) => self.compile_expr(inner),
+            Expr::Borrow(inner) | Expr::BorrowMut(inner) => self.compile_borrow(e, inner),
 
             Expr::Unary { op, rhs } => {
                 self.compile_expr(rhs);

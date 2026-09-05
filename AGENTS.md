@@ -98,10 +98,11 @@ as feature-complete.
 
 ### What's not done yet
 
-- **Runtime** `&mut` aliasing / XOR-mutability enforcement. The static pass
-  catches the lexically obvious cases. Standalone counters exist in
-  `src/borrow_runtime.rs`, but integrating them into both execution backends is
-  still open.
+- **Full runtime** `&mut` aliasing / XOR-mutability enforcement. Both backends
+  now use the counters for explicit execution-scoped list/map/string/bytes
+  acquisitions. Escaped loan provenance, precise temporary/reborrow lifetimes,
+  and implicit reads/writes/dynamic-alias moves remain open.
+  See `docs/runtime-borrows.md`; do not describe this as full alias safety.
 - Server-side LSP completions, hover, go-to-definition, and exact spans.
 - TLS for database sockets and binary-format decoding. `Parse`/`Bind` parameter
   binding and the `QueryHandler` bridge have landed, so scripts reach the native
@@ -235,17 +236,17 @@ implemented without Tokio).
    When a claim and the code disagree, run the binary, then fix the docs.
 2. Keep the `README.md` "What is not done yet" list grounded in end-to-end
    behavior. Static borrow-conflict detection and the REPL are implemented;
-   runtime exclusivity and wiring the Rust LSP handlers into stdio remain open.
+   full runtime exclusivity and wiring the Rust LSP handlers into stdio remain open.
    Standalone helper tests do not establish backend or editor integration.
 
 ### P1 — Language completeness
 
-3. **Runtime `&mut` exclusivity enforcement.** Integrate the existing
-   `src/borrow_runtime.rs` counters with heap values (list, map, str) in both
-   backends so dynamically-created aliases are caught, not just lexically obvious
-   ones. Mutable borrow requires zero other borrows; shared borrow requires zero
-   mutable borrows. Panic with a message naming the binding. The static pass in
-   `src/ownership.rs` stays as the fast path.
+3. **Finish runtime `&mut` exclusivity enforcement.** Explicit acquisitions
+   are checked in both backends by `borrow_runtime::scopes`. Extend loan
+   provenance across escaping values and refine temporary/reborrow lifetimes,
+   then gate implicit reads, mutation, and dynamic-alias moves. Keep diagnostics
+   naming the binding and `src/ownership.rs` as the static fast path.
+   `docs/runtime-borrows.md` records the current boundary and limitations.
 
 ### P2 — Tooling parity
 

@@ -1,0 +1,26 @@
+// Explicit loans share allocation counters while their execution scope is live.
+// Escaping borrowed values and implicit mutation are not covered by this slice.
+fn identity(value) { value }
+
+fn main() {
+    let items = [1, 2, 3]
+    let alias = identity(items)
+    {
+        let first = &items
+        let second = &alias
+        println("shared aliases:", first.len(), second.len())
+    }
+    {
+        let exclusive = &mut alias
+        println("exclusive scope:", exclusive.len())
+    }
+    {
+        let exclusive_again = &mut items
+        println("reacquired:", exclusive_again.len())
+    }
+}
+
+// Expected output:
+// shared aliases: 3 3
+// exclusive scope: 3
+// reacquired: 3

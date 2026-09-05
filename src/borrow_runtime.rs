@@ -1,17 +1,19 @@
-//! # Runtime `&mut` exclusivity enforcement
+//! # Runtime borrow counters and explicit scoped acquisitions
 //!
 //! The runtime backstop for tetherscript's aliasing-xor-mutability guarantee.
 //! `src/ownership.rs` is the **static fast path**: it rejects the lexically
 //! obvious violations during `check`, before anything executes. This module is
 //! the layer underneath it, for the aliases the static pass cannot see —
-//! aliases created through a list element, a map value, a closure capture, or a
-//! function boundary.
+//! aliases created through a list element, a map value, or a function boundary
+//! while the acquiring execution scope is active. Escaped loan provenance and
+//! implicit accesses remain untracked; see [`reentrancy`].
 //!
 //! ## The rule
 //!
 //! * A **mutable** borrow (`&mut x`) requires **zero** other borrows of any kind.
 //! * A **shared** borrow (`&x`) requires **zero** mutable borrows.
-//! * A **moved** value cannot be borrowed; a **borrowed** value cannot be moved.
+//! * The standalone move helpers reject moving a borrowed heap. Backend moves
+//!   still tombstone source bindings; dynamic-alias move checks remain open.
 //!
 //! ## Design in one paragraph
 //!
@@ -106,3 +108,5 @@ pub use state::BorrowState;
 pub use table::BorrowTable;
 pub use tracker::BorrowTracker;
 pub use value::heap_id_of;
+
+pub(crate) mod scopes;

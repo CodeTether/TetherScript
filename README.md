@@ -369,6 +369,8 @@ tetherscript currently includes:
 - A stdio LSP server providing lexer/parser diagnostics and full-text sync.
   Completions, hovers, and navigation are supplied by the VSCode extension;
   the standalone Rust LSP handlers are not yet connected to the stdio server.
+- Execution-scoped runtime checks for explicit `&`/`&mut` acquisitions on lists,
+  maps, strings, and bytes in both backends. See [scope and limitations](docs/runtime-borrows.md).
 
 Embedding remains a first-class use case: tetherscript source is editable and
 inspectable, while a Rust host can remain responsible for trust, capabilities,
@@ -696,7 +698,8 @@ their source files.
   and expression-oriented blocks.
 - **Checked ownership** — static analysis rejects obvious move/borrow violations
   before execution, with runtime use-after-move checks as a backstop. Dynamic
-  `&mut` exclusivity is not yet enforced by the execution backends.
+  `&`/`&mut` acquisitions are checked by heap identity while their execution
+  scope is active; escaped loan provenance and implicit mutation are not tracked.
 - **Copy scalars, move heap values** — scalar values remain usable after `move`;
   lists/maps/strings transfer ownership.
 - **Recoverable errors** — `Result` and `?` handle expected failure; `panic` is
@@ -711,9 +714,10 @@ their source files.
 
 ## What is not done yet
 
-- Runtime `&mut` aliasing / XOR-mutability enforcement in the interpreter and VM.
-  Standalone borrow-counter helpers exist, but are not wired into either backend;
-  the static pass already detects simple identifier borrow conflicts.
+- Full runtime aliasing / XOR-mutability enforcement. Both backends now check
+  explicit scoped `&`/`&mut` acquisitions, but escaped borrowed values, precise
+  temporary/reborrow lifetimes, implicit reads/writes, and dynamic-alias moves
+  remain open. See [runtime borrow limits](docs/runtime-borrows.md).
 - TLS for PostgreSQL connections, binary-format row decoding, and
   `LISTEN`/`NOTIFY`. The native client pools connections, binds parameters through
   `Parse`/`Bind`, and supports transactions, but runs over a cleartext socket and

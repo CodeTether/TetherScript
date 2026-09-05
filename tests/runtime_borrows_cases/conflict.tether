@@ -1,0 +1,7 @@
+// Static analysis sees two names; runtime checks see one allocation.
+fn main() {
+    let source = [1]
+    let alias = source
+    let held = &source
+    let denied = &mut alias
+}

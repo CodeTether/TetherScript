@@ -20,6 +20,10 @@ use crate::{smtp, system};
 mod async_builtin;
 #[path = "interp/async_ops.rs"]
 mod async_ops;
+#[path = "interp/block.rs"]
+mod block;
+#[path = "interp/borrowing.rs"]
+mod borrowing;
 #[path = "interp/hoist.rs"]
 mod hoist;
 #[path = "http_builtins.rs"]
@@ -59,6 +63,7 @@ impl From<String> for Unwind {
 pub type EvalResult = Result<Value, Unwind>;
 
 pub struct Interpreter {
+    borrows: crate::borrow_runtime::scopes::BorrowScopes,
     pub globals: Rc<RefCell<Env>>,
 }
 
@@ -66,7 +71,10 @@ impl Interpreter {
     pub fn new() -> Self {
         let globals = Env::new_global();
         install_builtins(&globals);
-        Self { globals }
+        Self {
+            globals,
+            borrows: Default::default(),
+        }
     }
 
     /// Interpreter with a restricted built-in set: no `http_serve`, no `eval`,
@@ -75,7 +83,10 @@ impl Interpreter {
     pub fn new_sandboxed() -> Self {
         let globals = Env::new_global();
         install_sandbox_builtins(&globals);
-        Self { globals }
+        Self {
+            globals,
+            borrows: Default::default(),
+        }
     }
 
     /// Install a capability at the given global name. The harness calls this
@@ -99,6 +110,7 @@ impl Interpreter {
     /// (or `Nil` if the snippet ended in a statement with no value).
     /// Unlike `run`, this does NOT auto-invoke `main`.
     pub fn run_repl(&mut self, program: &Program) -> Result<Value, String> {
+        let _loans = self.borrows.enter();
         for stmt in &program.stmts {
             hoist::statement(stmt, &self.globals);
         }
@@ -118,6 +130,7 @@ impl Interpreter {
     }
 
     pub fn run(&mut self, program: &Program) -> Result<(), String> {
+        let _loans = self.borrows.enter();
         // Two-pass: hoist top-level fn declarations so forward references
         // (e.g. `main` calling `fib` defined below) work.
         for stmt in &program.stmts {
@@ -180,28 +193,6 @@ impl Interpreter {
         }
     }
 
-    fn exec_block(&self, block: &Block, env: &Rc<RefCell<Env>>) -> EvalResult {
-        let mut last = Value::Nil;
-        for (i, stmt) in block.stmts.iter().enumerate() {
-            let is_last = i == block.stmts.len() - 1;
-            match stmt {
-                Stmt::Expr { expr, terminated } => {
-                    let v = self.eval(expr, env)?;
-                    if is_last && !terminated {
-                        last = v;
-                    } else {
-                        last = Value::Nil;
-                    }
-                }
-                _ => {
-                    self.exec_stmt(stmt, env)?;
-                    last = Value::Nil;
-                }
-            }
-        }
-        Ok(last)
-    }
-
     // ---------- expressions ----------
 
     fn eval(&self, expr: &Expr, env: &Rc<RefCell<Env>>) -> EvalResult {
@@ -228,10 +219,7 @@ impl Interpreter {
                 }
             }
 
-            // v0: borrows are implicit. `&x` and `&mut x` just evaluate to x.
-            // The distinction will matter once we implement borrow tracking
-            // on aggregate values (list mutation during iteration, etc.).
-            Expr::Borrow(inner) | Expr::BorrowMut(inner) => self.eval(inner, env),
+            Expr::Borrow(inner) | Expr::BorrowMut(inner) => self.borrow_expr(expr, inner, env),
 
             Expr::Unary { op, rhs } => {
                 let v = self.eval(rhs, env)?;

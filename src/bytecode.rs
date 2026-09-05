@@ -11,7 +11,9 @@ use std::rc::Rc;
 
 use crate::value::Value;
 
+mod chunk;
 mod vm_fn;
+pub use chunk::{Chunk, FnProto};
 
 pub use vm_fn::VmFnObj;
 
@@ -28,6 +30,8 @@ pub enum Instr {
 
     // Variables (by name, looked up in the frame's `Env`)
     GetName(u16),
+    /// Check an explicit borrow of the stack top: source label, mutable flag.
+    Borrow(u16, bool),
     GetMove(u16),      // `move x` — take from env, leave tombstone
     DefLet(u16, bool), // name_idx, mutable
     Assign(u16),
@@ -104,24 +108,4 @@ pub enum Instr {
     // `expr?` — if stack top is Ok(v), replace with v. If Err(e), unwind
     // to the nearest call frame and produce Err(e) as that fn's return.
     Try,
-}
-
-#[derive(Debug, Default)]
-pub struct Chunk {
-    pub code: Vec<Instr>,
-    pub consts: Vec<Value>,
-    pub names: Vec<String>,
-    pub protos: Vec<Rc<FnProto>>,
-    /// Reserved local-slot count for future optimized bytecode.
-    /// Current compiler output keeps source variables in [`Env`](crate::value::Env)
-    /// slots.
-    pub local_count: u8,
-}
-
-#[derive(Debug)]
-pub struct FnProto {
-    pub name: Option<String>,
-    pub params: Vec<String>,
-    pub is_async: bool,
-    pub chunk: Chunk,
 }

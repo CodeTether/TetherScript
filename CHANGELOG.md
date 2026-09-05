@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Added execution-scoped explicit borrow conflict checks in both runtimes for
+  list/map/string/bytes aliases, with unwind cleanup, allocation pinning, and
+  dual-backend tests. This is not full alias safety: escaped loans, precise
+  temporary/reborrow lifetimes, and implicit access checks remain open
+  (`docs/runtime-borrows.md`, `examples/runtime_borrows.tether`).
+
 - Added native HTML tree construction for implicit `tbody` elements around
   direct table rows, with WPT-like and runnable browser coverage.
 - Added foster-parenting of stray `<td>`/`<th>` cells into an implicit row
@@ -14,9 +20,10 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Reconciled CLI and editor status documentation with the alpha.31 source
-  version: the REPL and static ownership checks exist; runtime borrow counters
-  and Rust LSP feature handlers still need backend/stdio integration. The
-  stdio server currently reports lexer/parser diagnostics, not ownership errors.
+  version: the REPL and static ownership checks exist. Runtime borrow checks
+  are scoped as described above; full alias safety and Rust LSP feature-handler
+  integration remain open. The stdio server currently reports lexer/parser
+  diagnostics, not ownership errors.
 
 ## [0.1.0-alpha.31] - 2026-08-14
 

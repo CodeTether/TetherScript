@@ -13,9 +13,10 @@
 //!   `Moved` tombstone behind.
 //! - Using a `Moved` binding is a runtime panic.
 //!
-//! Runtime borrow checking (v0): we only enforce the "no use after move"
-//! invariant. Aliasing-xor-mutability via `&mut` is a TODO — today `&mut`
-//! parses but behaves like an implicit mutable alias.
+//! Runtime borrow checking also checks explicit `&`/`&mut` acquisitions by
+//! heap identity for the duration of their execution scope. Escaped loan
+//! provenance and implicit read/write enforcement remain open; see
+//! `docs/runtime-borrows.md`.
 
 use std::{cell::RefCell, collections::HashMap, fmt, rc::Rc};
 

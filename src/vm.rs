@@ -22,12 +22,21 @@ use crate::value::{Env, NativeFunc, Runtime, Value};
 
 #[path = "vm/async_ops.rs"]
 mod async_ops;
+#[path = "vm/frame.rs"]
+mod frame;
 #[path = "vm/module_method.rs"]
 mod module_method;
 #[path = "vm/resource_transfer.rs"]
 mod resource_transfer;
 #[path = "vm/runtime.rs"]
 mod runtime;
+use frame::Frame;
+#[path = "vm/borrowing.rs"]
+mod borrowing;
+#[path = "vm/run.rs"]
+mod run;
+#[path = "vm/run_program.rs"]
+mod run_program;
 
 pub enum Unwind {
     Error(String),
@@ -41,23 +50,8 @@ impl From<String> for Unwind {
     }
 }
 
-struct Frame {
-    proto: Rc<FnProto>,
-    ip: usize,
-    env: Rc<RefCell<Env>>,
-    /// Fast local variable slots, indexed by compiler-assigned slot number.
-    locals: Vec<Value>,
-    /// Operand stack height when this frame was pushed.
-    ///
-    /// `return` may fire from inside a `for` or `while`, whose loop state lives on
-    /// the operand stack. Popping only the return value would leave that state
-    /// behind, where it becomes an argument or a callee for whatever the caller
-    /// evaluates next — the symptom is an unrelated "int is not callable". Recording
-    /// the base lets a return discard exactly the frame's own operands.
-    base: usize,
-}
-
 pub struct VM {
+    borrows: crate::borrow_runtime::scopes::BorrowScopes,
     globals: Rc<RefCell<Env>>,
     stack: Vec<Value>,
     frames: Vec<Frame>,
@@ -93,6 +87,7 @@ impl VM {
         let globals = Env::new_global();
         install_builtins(&globals);
         Self {
+            borrows: Default::default(),
             globals,
             stack: Vec::with_capacity(256),
             frames: Vec::with_capacity(32),
@@ -111,42 +106,6 @@ impl VM {
     /// Install script command-line arguments as `env_args()`.
     pub fn install_cli_args(&mut self, args: &[String]) {
         crate::cli_args::install(&self.globals, args);
-    }
-
-    pub fn run(&mut self, top_level: Chunk) -> Result<(), String> {
-        let proto = Rc::new(FnProto {
-            name: Some("<script>".into()),
-            params: vec![],
-            is_async: false,
-            chunk: top_level,
-        });
-        let local_count = proto.chunk.local_count as usize;
-        self.frames.push(Frame {
-            proto,
-            ip: 0,
-            env: self.globals.clone(),
-            locals: vec![Value::Nil; local_count],
-            base: self.stack.len(),
-        });
-        if let Err(u) = self.execute() {
-            return Err(format_unwind(u));
-        }
-
-        // Conventional entry point: if `main` exists, call it after the
-        // top-level has finished populating globals.
-        let has_main = self.globals.borrow().slots.contains_key("main");
-        if has_main {
-            let main = self.globals.borrow().get("main")?;
-            if let Err(u) = self.dispatch_call(main, vec![]) {
-                return Err(format_unwind(u));
-            }
-            if !self.frames.is_empty() {
-                if let Err(u) = self.execute() {
-                    return Err(format_unwind(u));
-                }
-            }
-        }
-        Ok(())
     }
 
     fn execute(&mut self) -> Result<(), Unwind> {
@@ -193,6 +152,7 @@ impl VM {
     /// Step using a reference to avoid cloning instructions on the hot path.
     fn step_ref(&mut self, instr: &Instr, _code_len: usize) -> Result<(), Unwind> {
         match instr {
+            Instr::Borrow(name, mutable) => self.borrow_top(*name, *mutable)?,
             Instr::Pop => {
                 self.stack.pop();
             }
@@ -446,11 +406,13 @@ impl VM {
                 })));
             }
             Instr::PushScope => {
+                self.push_loan_scope();
                 let f = self.frames.last_mut().unwrap();
                 let child = Env::child(&f.env);
                 f.env = child;
             }
             Instr::PopScope => {
+                self.pop_loan_scope();
                 let f = self.frames.last_mut().unwrap();
                 let parent = f
                     .env
@@ -485,6 +447,7 @@ impl VM {
 
     fn step(&mut self, instr: Instr, _code_len: usize) -> Result<(), Unwind> {
         match instr {
+            Instr::Borrow(name, mutable) => self.borrow_top(name, mutable)?,
             Instr::Pop => {
                 self.stack.pop();
             }
@@ -757,11 +720,13 @@ impl VM {
             }
 
             Instr::PushScope => {
+                self.push_loan_scope();
                 let f = self.frames.last_mut().unwrap();
                 let child = Env::child(&f.env);
                 f.env = child;
             }
             Instr::PopScope => {
+                self.pop_loan_scope();
                 let f = self.frames.last_mut().unwrap();
                 let parent = f
                     .env
@@ -891,6 +856,7 @@ impl VM {
                 }
                 let local_count = f.proto.chunk.local_count as usize;
                 self.frames.push(Frame {
+                    scopes: vec![self.borrows.enter()],
                     proto: f.proto.clone(),
                     ip: 0,
                     env: scope,
@@ -994,6 +960,7 @@ fn format_unwind(u: Unwind) -> String {
 /// stack, so no extra work is needed.
 fn clone_const_value(value: &Value) -> Value {
     match value {
+        Value::Str(text) => Value::Str(Rc::new(text.to_string())),
         Value::Bytes(bytes) => Value::Bytes(Rc::new(RefCell::new(bytes.borrow().clone()))),
         other => other.clone(),
     }
