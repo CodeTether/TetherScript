@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Native page startup no longer treats failed stylesheets, images, preload hints,
+  or source maps as JavaScript failures. Resource errors remain visible and CORS
+  checks remain enforced. Resource inlining no longer emits closing tags for void
+  elements, which could discard the scripts following a stylesheet link.
+
 ### Added
 
 - Added execution-scoped explicit borrow conflict checks in both runtimes for

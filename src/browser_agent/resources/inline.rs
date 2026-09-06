@@ -1,6 +1,10 @@
 //! HTML serialization helpers for inlined deterministic resources.
 
 use crate::browser::{Document, Element, Node};
+mod escape;
+use escape::{escape_attr, escape_html};
+#[cfg(test)]
+mod tests;
 
 pub(crate) fn document_html(document: &Document) -> String {
     document.children.iter().map(outer_html).collect()
@@ -21,6 +25,9 @@ fn element_html(element: &Element) -> String {
         out.push_str(&format!(" {}=\"{}\"", name, escape_attr(value)));
     }
     out.push('>');
+    if crate::browser::is_void_element(&element.tag) {
+        return out;
+    }
     out.push_str(&children_html(element));
     out.push_str(&format!("</{}>", element.tag));
     out
@@ -38,15 +45,4 @@ fn raw_text(node: &Node) -> String {
         Node::Text(text) => text.clone(),
         Node::Element(element) => element.children.iter().map(raw_text).collect(),
     }
-}
-
-fn escape_attr(value: &str) -> String {
-    value.replace('&', "&amp;").replace('"', "&quot;")
-}
-
-fn escape_html(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
 }

@@ -12,21 +12,17 @@ impl BrowserPage {
             return Ok(());
         }
         network::load_missing(self, &refs)?;
-        self.apply_external_styles(&refs)?;
+        self.apply_external_styles(&refs);
         self.inline_external_scripts(&refs)
     }
 
-    fn apply_external_styles(
-        &mut self,
-        refs: &[discover::ResourceReference],
-    ) -> Result<(), String> {
+    fn apply_external_styles(&mut self, refs: &[discover::ResourceReference]) {
         self.session.css = style::append_stylesheets(
             self.session.css.clone(),
             refs,
             &self.resources,
             &self.session.url,
-        )?;
-        Ok(())
+        );
     }
 
     fn inline_external_scripts(

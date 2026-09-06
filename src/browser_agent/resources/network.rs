@@ -6,6 +6,8 @@ mod fetch;
 mod headers;
 #[path = "network_kind.rs"]
 mod kind;
+#[path = "network_load.rs"]
+mod load;
 #[path = "network_modules.rs"]
 mod modules;
 #[path = "network_request.rs"]
@@ -27,21 +29,16 @@ pub(crate) fn load_missing(
     page: &mut BrowserPage,
     refs: &[discover::ResourceReference],
 ) -> Result<(), String> {
-    let mut refs = refs.to_vec();
-    refs.extend(preload::collect(&page.session.document));
     for reference in refs {
-        load_one(page, &reference)?;
+        load::one(
+            page,
+            reference,
+            reference.kind == super::ResourceKind::Script,
+        )?;
+    }
+    for reference in preload::collect(&page.session.document) {
+        load::one(page, &reference, false)?;
     }
     modules::load_missing(page)?;
     source_maps::load_missing(page)
-}
-
-fn load_one(page: &mut BrowserPage, reference: &discover::ResourceReference) -> Result<(), String> {
-    if store::has(page, reference) {
-        return Ok(());
-    }
-    if let Some(resource) = fetch::resource(page, reference)? {
-        store::save(page, reference, resource);
-    }
-    Ok(())
 }

@@ -2828,7 +2828,8 @@ fn is_rcdata_element(tag: &str) -> bool {
     matches!(tag, "title" | "textarea")
 }
 
-fn is_void_element(tag: &str) -> bool {
+/// Whether a normalized HTML tag is void, shared by parsing and serialization.
+pub(crate) fn is_void_element(tag: &str) -> bool {
     matches!(
         tag,
         "area"

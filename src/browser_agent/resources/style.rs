@@ -1,4 +1,6 @@
 //! External stylesheet application for page resources.
+#[cfg(test)]
+mod tests;
 
 use super::discover::ResourceReference;
 use super::{url, ResourceKind, ResourceRegistry};
@@ -8,13 +10,14 @@ pub(crate) fn append_stylesheets(
     refs: &[ResourceReference],
     registry: &ResourceRegistry,
     base_url: &str,
-) -> Result<String, String> {
+) -> String {
     for reference in refs
         .iter()
         .filter(|item| item.kind == ResourceKind::Stylesheet)
     {
-        let source = stylesheet(registry, base_url, &reference.url)
-            .ok_or_else(|| missing(base_url, &reference.url))?;
+        let Some(source) = stylesheet(registry, base_url, &reference.url) else {
+            continue;
+        };
         if !css.contains(source) {
             if !css.trim().is_empty() {
                 css.push('\n');
@@ -22,7 +25,7 @@ pub(crate) fn append_stylesheets(
             css.push_str(source);
         }
     }
-    Ok(css)
+    css
 }
 
 fn stylesheet<'a>(
@@ -33,12 +36,4 @@ fn stylesheet<'a>(
     url::candidates(base_url, reference)
         .into_iter()
         .find_map(|url| registry.text(ResourceKind::Stylesheet, &url))
-}
-
-fn missing(base_url: &str, reference: &str) -> String {
-    let resolved = url::resolve(base_url, reference);
-    format!(
-        "missing external stylesheet resource: {} (resolved {})",
-        reference, resolved
-    )
 }

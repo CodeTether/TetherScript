@@ -7,12 +7,7 @@ use super::super::{discover::ResourceReference, url};
 
 pub(super) fn load_missing(page: &mut BrowserPage) -> Result<(), String> {
     for reference in references(page) {
-        if super::store::has(page, &reference) {
-            continue;
-        }
-        if let Some(resource) = super::fetch::resource(page, &reference)? {
-            super::store::save(page, &reference, resource);
-        }
+        super::load::one(page, &reference, false)?;
     }
     Ok(())
 }

@@ -325,6 +325,8 @@ tetherscript currently includes:
   by Vite/React login flows, including arrow functions, classes, optional
   chaining, nullish coalescing, dynamic import, spread/rest, template literals,
   regex route matching, Promise adoption, and XHR response fields.
+- Native page script startup tolerates unavailable optional assets without
+  disabling origin/CORS checks; see [resource diagnostics](docs/browser-resource-errors.md).
 - Native browser-agent APIs for agent validation workflows, including page
   loading from provided HTML, external resource registration, resource
   validation, stylesheet/script inlining, classic and module script execution,

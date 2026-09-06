@@ -9,6 +9,12 @@ use crate::browser_agent::{page::BrowserPage, PageLoadState};
 
 impl BrowserPage {
     /// Execute inline scripts in the page's persistent JavaScript context.
+    ///
+    /// Unavailable stylesheets, images, preload hints, and source maps are
+    /// non-fatal asset failures, recorded as `resource.error` network events.
+    /// Explicit resource validation remains strict. Required external scripts
+    /// and their module dependencies still return errors when unavailable;
+    /// origin policy and response CORS checks are not bypassed.
     pub fn run_scripts(&mut self) -> Result<(), String> {
         self.enforce_resource_limits("page.run_scripts")?;
         let from = self.session.url.clone();
