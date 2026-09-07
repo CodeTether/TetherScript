@@ -30,12 +30,27 @@ Run `examples/runtime_borrows.tether` for a successful scoped-borrow example.
 
 ## Lifetime and cleanup
 
-An explicit loan lasts until the end of its acquiring execution block or call,
-including early `return`, propagated `?`, and runtime failure. A caller's loan
-remains active during synchronous function calls, closure calls, and native
-callbacks. Top-level loans remain active through automatic `main()` invocation.
-The interpreter and VM share the same loan implementation; the VM preserves
-explicit borrows as `Borrow` instructions rather than erasing them.
+Let-bound acquisitions remain live until their acquiring execution block or call
+ends, including early `return`, propagated `?`, and runtime failure. Caller loans
+remain active during synchronous calls, closure calls, and native callbacks.
+Top-level binding loans remain active through automatic `main()` invocation.
+
+Temporary full-expression scopes now apply to:
+
+- Discarded expression statements, with or without a semicolon.
+- `if` and `while` conditions, releasing before the selected body runs and before
+  the next condition evaluation.
+- Explicitly borrowed `for` iterables, retaining the loan through the entire loop
+  and releasing it when the loop exits, including an empty loop.
+
+Consequently, sequential `inspect(&mut items)` statements are allowed. Two
+conflicting arguments within a single call are still rejected. These scopes do
+not introduce variable environments or change block values. Expressions without
+explicit acquisitions do not emit additional loan-scope instructions.
+
+The interpreter and VM share the classification and loan implementation. The VM
+preserves acquisitions as `Borrow` and temporary boundaries as `LoanScope`.
+See `examples/borrow_temporaries.tether` for calls, conditions, and iteration.
 
 Loan lifetime is independent of environment lifetime: retaining a closure's
 environment does not keep its scope executing. Loans pin their allocation until
@@ -47,11 +62,13 @@ release, preventing allocation-address reuse, and retire inactive counter entrie
   outer container, or capturing it does not carry loan provenance past the
   acquiring execution scope. REPL snippets and separate `run` calls are separate
   execution boundaries, even when their bindings survive.
-- **Temporaries are conservative.** A direct call such as `inspect(&mut items)`
-  retains its loan until the surrounding execution scope exits, not just until
-  the call or statement ends. Repeating it in that scope conflicts. An explicit
-  nested block can delimit each loan. Loop-condition and iterable acquisitions
-  likewise belong to the scope in which those expressions execute.
+- **Stored and reborrowed values need provenance.** `let` initializers and
+  expressions containing an explicit assignment retain conservative block
+  lifetimes; for example, `let unused = inspect(&mut items)` can retain a loan
+  even if the result is scalar. Tail expressions retain their existing scope.
+  Multiple acquisitions within one full expression remain simultaneous. A
+  callee that stores a temporary argument still does not extend its loan beyond
+  the calling expression's temporary scope: escaped-loan tracking remains necessary.
 - Ordinary reads, implicit aliases, mutating methods, index/field writes, moves
   through dynamically created aliases, and native payload mutation are not gated
   by these counters. A mutable loan does not yet confer a tracked reborrow right.

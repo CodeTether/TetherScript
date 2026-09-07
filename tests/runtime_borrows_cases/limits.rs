@@ -2,8 +2,8 @@
 use super::super::check;
 
 #[test]
-fn temporary_loans_are_conservative_until_the_enclosing_scope_exits() {
-    check("fn inspect(x) { nil } fn main() { let x = [1] let alias = x inspect(&mut x) inspect(&mut alias) }", Some("`alias`"));
+fn temporary_loans_end_at_the_statement_boundary() {
+    check("fn inspect(x) { nil } fn main() { let x = [1] let alias = x inspect(&mut x) inspect(&mut alias) }", None);
     check("fn inspect(x) { nil } fn main() { let x = [1] let alias = x { inspect(&mut x); } inspect(&mut alias) }", None);
 }
 

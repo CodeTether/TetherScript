@@ -29,9 +29,12 @@
 //! Loans belong to execution scopes, not to captured environments. Returned
 //! borrowed values, container stores, captures, deferred task arguments, and
 //! values crossing REPL snippets or independent runtimes do not carry provenance.
-//! A direct `inspect(&mut items)` retains its loan until the surrounding scope
-//! exits, not just until the statement ends. Repeating it there conflicts; a
-//! nested block can bound each acquisition. Mutable reborrowing is not modeled.
+//! Discarded expression statements and conditions now bound temporary loans.
+//! Iterable loans cover the loop and end at loop exit. Repeated direct
+//! `inspect(&mut items)` statements are allowed; conflicting arguments in one
+//! call still fail. Binding initializers, tail expressions, and explicit stores
+//! remain conservative. Mutable reborrowing and escaping temporary arguments
+//! still need loan provenance.
 //!
 //! Heap allocations are pinned while a loan is active, and inactive table
 //! entries are retired. Standalone tracker APIs that mark a heap moved are NOT

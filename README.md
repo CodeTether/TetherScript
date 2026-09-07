@@ -372,7 +372,8 @@ tetherscript currently includes:
   Completions, hovers, and navigation are supplied by the VSCode extension;
   the standalone Rust LSP handlers are not yet connected to the stdio server.
 - Execution-scoped runtime checks for explicit `&`/`&mut` acquisitions on lists,
-  maps, strings, and bytes in both backends. See [scope and limitations](docs/runtime-borrows.md).
+  maps, strings, and bytes in both backends, with temporary statement/condition
+  and iterable loan scopes. See [scope and limitations](docs/runtime-borrows.md).
 
 Embedding remains a first-class use case: tetherscript source is editable and
 inspectable, while a Rust host can remain responsible for trust, capabilities,

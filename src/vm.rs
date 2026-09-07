@@ -33,6 +33,9 @@ mod runtime;
 use frame::Frame;
 #[path = "vm/borrowing.rs"]
 mod borrowing;
+#[path = "vm/constants.rs"]
+mod constants;
+use constants::clone_const_value;
 #[path = "vm/run.rs"]
 mod run;
 #[path = "vm/run_program.rs"]
@@ -153,6 +156,7 @@ impl VM {
     fn step_ref(&mut self, instr: &Instr, _code_len: usize) -> Result<(), Unwind> {
         match instr {
             Instr::Borrow(name, mutable) => self.borrow_top(*name, *mutable)?,
+            Instr::LoanScope(enter) => self.loan_scope(*enter),
             Instr::Pop => {
                 self.stack.pop();
             }
@@ -448,6 +452,7 @@ impl VM {
     fn step(&mut self, instr: Instr, _code_len: usize) -> Result<(), Unwind> {
         match instr {
             Instr::Borrow(name, mutable) => self.borrow_top(name, mutable)?,
+            Instr::LoanScope(enter) => self.loan_scope(enter),
             Instr::Pop => {
                 self.stack.pop();
             }
@@ -949,19 +954,5 @@ impl Default for VmBuilder {
 fn format_unwind(u: Unwind) -> String {
     match u {
         Unwind::Error(e) | Unwind::Panic(e) | Unwind::TryErr(e) => e,
-    }
-}
-
-/// Lets runtime-aware natives synchronously invoke a VM callable.
-///
-/// For `Value::VmFn` callees, `dispatch_call` pushes a new frame and we drive
-/// the interpreter loop until the frame count is back to where we started.
-/// For native callees, `dispatch_call` already pushed the result onto the
-/// stack, so no extra work is needed.
-fn clone_const_value(value: &Value) -> Value {
-    match value {
-        Value::Str(text) => Value::Str(Rc::new(text.to_string())),
-        Value::Bytes(bytes) => Value::Bytes(Rc::new(RefCell::new(bytes.borrow().clone()))),
-        other => other.clone(),
     }
 }

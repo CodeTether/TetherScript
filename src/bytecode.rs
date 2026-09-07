@@ -7,10 +7,6 @@
 //! keeps semantics one-to-one with the reference interpreter. Fast local
 //! slots are a later optimization.
 
-use std::rc::Rc;
-
-use crate::value::Value;
-
 mod chunk;
 mod vm_fn;
 pub use chunk::{Chunk, FnProto};
@@ -101,6 +97,8 @@ pub enum Instr {
     // Scope markers used by if / while / block expressions
     PushScope,
     PopScope,
+    /// Enter (`true`) or leave (`false`) a loan scope without changing bindings.
+    LoanScope(bool),
 
     // Unconditional runtime halt with the stack-top value as the message
     Panic,

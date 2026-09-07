@@ -24,10 +24,16 @@ mod async_ops;
 mod block;
 #[path = "interp/borrowing.rs"]
 mod borrowing;
+#[path = "interp/for_loop.rs"]
+mod for_loop;
 #[path = "interp/hoist.rs"]
 mod hoist;
 #[path = "http_builtins.rs"]
 mod http_builtins;
+#[path = "interp/statement.rs"]
+mod statement;
+#[path = "interp/temporary.rs"]
+mod temporary;
 
 #[path = "web_builtins.rs"]
 mod web_builtins;
@@ -168,31 +174,6 @@ impl Interpreter {
 
     // ---------- statements ----------
 
-    fn exec_stmt(&self, stmt: &Stmt, env: &Rc<RefCell<Env>>) -> EvalResult {
-        match stmt {
-            Stmt::Let {
-                name,
-                mutable,
-                value,
-            } => {
-                let v = self.eval(value, env)?;
-                resource_transfer::define(env, name, v, *mutable)
-            }
-            Stmt::Expr { expr, .. } => self.eval(expr, env),
-            Stmt::FnDecl { name, params, body } => {
-                let func = Value::Fn(Rc::new(FnObj {
-                    params: params.clone(),
-                    body: body.clone(),
-                    is_async: false,
-                    closure: env.clone(),
-                    name: Some(name.clone()),
-                }));
-                env.borrow_mut().define(name, func, false);
-                Ok(Value::Nil)
-            }
-        }
-    }
-
     // ---------- expressions ----------
 
     fn eval(&self, expr: &Expr, env: &Rc<RefCell<Env>>) -> EvalResult {
@@ -284,8 +265,7 @@ impl Interpreter {
                 then_branch,
                 else_branch,
             } => {
-                let c = self.eval(cond, env)?;
-                if c.truthy() {
+                if self.condition(cond, env)? {
                     let scope = Env::child(env);
                     self.exec_block(then_branch, &scope)
                 } else if let Some(else_branch) = else_branch {
@@ -298,8 +278,7 @@ impl Interpreter {
 
             Expr::While { cond, body } => {
                 loop {
-                    let c = self.eval(cond, env)?;
-                    if !c.truthy() {
+                    if !self.condition(cond, env)? {
                         break;
                     }
                     let scope = Env::child(env);
@@ -308,15 +287,7 @@ impl Interpreter {
                 Ok(Value::Nil)
             }
 
-            Expr::For { name, iter, body } => {
-                let items = iterable_values(&self.eval(iter, env)?)?;
-                for item in items {
-                    let scope = Env::child(env);
-                    scope.borrow_mut().define(name, item, true);
-                    self.exec_block(body, &scope)?;
-                }
-                Ok(Value::Nil)
-            }
+            Expr::For { name, iter, body } => self.eval_for(name, iter, body, env),
 
             Expr::Block(block) => {
                 let scope = Env::child(env);

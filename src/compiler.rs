@@ -14,8 +14,12 @@ use crate::bytecode::*;
 use crate::value::Value;
 
 mod async_compile;
+mod block;
 mod borrowing;
+mod for_loop;
 mod function;
+mod statement;
+mod temporary;
 
 pub struct Compiler {
     chunk: Chunk,
@@ -110,71 +114,6 @@ impl Compiler {
         self.emit(Instr::MakeFn(proto_idx));
         let name_idx = self.intern_name(name);
         self.emit(Instr::DefLet(name_idx, false));
-    }
-
-    fn compile_stmt(&mut self, stmt: &Stmt) {
-        match stmt {
-            Stmt::Let {
-                name,
-                mutable,
-                value,
-            } => {
-                self.compile_expr(value);
-                let idx = self.intern_name(name);
-                self.emit(Instr::DefLet(idx, *mutable));
-            }
-            Stmt::Expr { expr, .. } => {
-                self.compile_expr(expr);
-                self.emit(Instr::Pop);
-            }
-            Stmt::FnDecl { name, params, body } => {
-                self.compile_fn_decl(name, params, body);
-            }
-        }
-    }
-
-    /// Compile a block as an expression: leaves exactly one value on the
-    /// stack — the trailing non-terminated expression, or `Nil`.
-    fn compile_block(&mut self, block: &Block) {
-        if block.stmts.is_empty() {
-            self.emit(Instr::Nil);
-            return;
-        }
-        for (i, stmt) in block.stmts.iter().enumerate() {
-            let is_last = i == block.stmts.len() - 1;
-            match stmt {
-                Stmt::Expr { expr, terminated } => {
-                    self.compile_expr(expr);
-                    if is_last && !terminated {
-                        // value stays on stack as the block's value
-                    } else {
-                        self.emit(Instr::Pop);
-                        if is_last {
-                            self.emit(Instr::Nil);
-                        }
-                    }
-                }
-                Stmt::Let {
-                    name,
-                    mutable,
-                    value,
-                } => {
-                    self.compile_expr(value);
-                    let idx = self.intern_name(name);
-                    self.emit(Instr::DefLet(idx, *mutable));
-
-                    if is_last {
-                        self.emit(Instr::Nil);
-                    }
-                }
-                Stmt::FnDecl { name, params, body } => {
-                    self.compile_fn_decl(name, params, body);
-                    if is_last {
-                        self.emit(Instr::Nil);
-                    }
-                }
-            }
-        }
     }
 
     fn compile_expr(&mut self, e: &Expr) {
@@ -311,7 +250,7 @@ impl Compiler {
                 then_branch,
                 else_branch,
             } => {
-                self.compile_expr(cond);
+                self.compile_temporary(cond);
                 let jf = self.emit(Instr::JumpIfFalse(0));
                 self.emit(Instr::PushScope);
                 self.compile_block(then_branch);
@@ -330,7 +269,7 @@ impl Compiler {
 
             Expr::While { cond, body } => {
                 let loop_start = self.chunk.code.len();
-                self.compile_expr(cond);
+                self.compile_temporary(cond);
                 let jf = self.emit(Instr::JumpIfFalse(0));
                 self.emit(Instr::PushScope);
                 self.compile_block(body);
@@ -342,30 +281,7 @@ impl Compiler {
                 self.emit(Instr::Nil);
             }
 
-            Expr::For { name, iter, body } => {
-                self.compile_expr(iter);
-                self.emit(Instr::IterInit);
-                let zero = self.add_const(Value::Int(0));
-                self.emit(Instr::Const(zero));
-                self.emit(Instr::PushScope);
-
-                // Keep loop variables environment-backed. `ForNext` also keeps
-                // the next index on the stack, so treating that value as a
-                // local binding would corrupt the loop state.
-                let name_idx = self.intern_name(name);
-                let loop_start = self.chunk.code.len();
-                let exhausted = self.emit(Instr::ForNext(name_idx, 0));
-
-                self.emit(Instr::PushScope);
-                self.compile_block(body);
-                self.emit(Instr::Pop);
-                self.emit(Instr::PopScope);
-                let back = loop_start as i32 - (self.chunk.code.len() + 1) as i32;
-                self.emit(Instr::Jump(back));
-                self.patch_jump(exhausted);
-                self.emit(Instr::PopScope);
-                self.emit(Instr::Nil);
-            }
+            Expr::For { name, iter, body } => self.compile_for(name, iter, body),
 
             Expr::Block(block) => {
                 self.emit(Instr::PushScope);

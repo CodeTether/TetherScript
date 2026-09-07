@@ -13,6 +13,11 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Temporary explicit borrows now end after discarded expression statements and
+  conditions; borrowed iterable loans end with the loop. Both backends preserve
+  binding loans and reject conflicting arguments within a single expression.
+  Stored-value provenance and full runtime alias safety remain open.
+
 - Added execution-scoped explicit borrow conflict checks in both runtimes for
   list/map/string/bytes aliases, with unwind cleanup, allocation pinning, and
   dual-backend tests. This is not full alias safety: escaped loans, precise

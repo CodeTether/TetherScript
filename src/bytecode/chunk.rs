@@ -2,7 +2,9 @@
 //!
 //! [`Chunk`] owns instructions and their constant/name pools. [`FnProto`] adds
 //! call metadata and is shared by closures through `Rc`.
-use super::*;
+use super::Instr;
+use crate::value::Value;
+use std::rc::Rc;
 
 /// One compiled body and the pools indexed by its instructions.
 ///

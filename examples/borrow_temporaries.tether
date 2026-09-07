@@ -1,0 +1,31 @@
+// Temporary explicit borrows end at discarded statements and conditions.
+// A let-bound borrow still lives through its block; iterable borrows cover loops.
+fn inspect(value) { println("length:", value.len()) }
+fn more(value, count) {
+    count[0] = count[0] + 1
+    count[0] < 3
+}
+
+fn main() {
+    let items = [1, 2]
+    let alias = items
+    inspect(&mut items)
+    inspect(&mut alias)
+    let count = [0]
+    while more(&mut items, count) {
+        let view = &alias
+        println("iteration:", count[0], view.len())
+    }
+    for item in &items { println("item:", item) }
+    let exclusive = &mut alias
+    println("reacquired:", exclusive.len())
+}
+
+// Expected output:
+// length: 2
+// length: 2
+// iteration: 1 2
+// iteration: 2 2
+// item: 1
+// item: 2
+// reacquired: 2

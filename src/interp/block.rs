@@ -8,12 +8,12 @@ impl Interpreter {
             let is_last = i == block.stmts.len() - 1;
             match stmt {
                 Stmt::Expr { expr, terminated } => {
-                    let v = self.eval(expr, env)?;
-                    if is_last && !terminated {
-                        last = v;
+                    last = if is_last && !terminated {
+                        self.eval(expr, env)?
                     } else {
-                        last = Value::Nil;
-                    }
+                        self.eval_temporary(expr, env)?;
+                        Value::Nil
+                    };
                 }
                 _ => {
                     self.exec_stmt(stmt, env)?;

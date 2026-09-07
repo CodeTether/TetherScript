@@ -33,4 +33,5 @@ fn check(source: &str, expected: Option<&str>) {
 #[test]
 fn example_runs_on_both_backends() {
     check(include_str!("../examples/runtime_borrows.tether"), None);
+    check(include_str!("../examples/borrow_temporaries.tether"), None);
 }

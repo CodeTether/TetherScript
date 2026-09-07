@@ -5,6 +5,7 @@
 mod acquire;
 mod loan;
 mod scope;
+pub(crate) mod temporary;
 #[cfg(test)]
 mod tests;
 

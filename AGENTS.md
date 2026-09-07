@@ -100,7 +100,8 @@ as feature-complete.
 
 - **Full runtime** `&mut` aliasing / XOR-mutability enforcement. Both backends
   now use the counters for explicit execution-scoped list/map/string/bytes
-  acquisitions. Escaped loan provenance, precise temporary/reborrow lifetimes,
+  acquisitions, including temporary statement/condition and iterable scopes.
+  Escaped loan provenance, precise stored-value/reborrow lifetimes,
   and implicit reads/writes/dynamic-alias moves remain open.
   See `docs/runtime-borrows.md`; do not describe this as full alias safety.
 - Server-side LSP completions, hover, go-to-definition, and exact spans.

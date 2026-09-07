@@ -5,6 +5,14 @@ mod tests;
 use super::*;
 
 impl VM {
+    pub(super) fn loan_scope(&mut self, enter: bool) {
+        if enter {
+            self.push_loan_scope();
+        } else {
+            self.pop_loan_scope();
+        }
+    }
+
     pub(super) fn borrow_top(&mut self, name: u16, mutable: bool) -> Result<(), Unwind> {
         let name = self.name(name);
         let value = self.stack.last().expect("Borrow with empty stack").clone();
