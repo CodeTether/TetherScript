@@ -184,6 +184,17 @@ docs/
   genuinely owned. Enforcement is layered: a static pass rejects the lexically
   obvious violations up front, and the runtime is the backstop. Both must agree
   on semantics.
+- **Rust borrowing principles are settled.** Plain argument borrows and `&`
+  are shared/read-only. Mutation through a borrowed value requires an explicit
+  exclusive `&mut`; do not substitute implicit mutable acquisition. Allow many
+  shared loans or one exclusive loan, never both. Reborrowing must preserve
+  exclusivity, references must not outlive their owner, and access or moves
+  through competing aliases must be rejected while an exclusive loan is live.
+  Enforce mutable-owner requirements consistently with `let mut`. This does not
+  introduce type annotations into tetherscript.
+  The user explicitly reaffirmed this contract. Existing examples that mutate
+  plain argument aliases are compatibility bugs to migrate, not evidence for
+  a different language design; do not reopen this decision.
 - **Expression-oriented blocks.** Last expression without `;` is the block's
   value. `if`, `while`, `{}` are all expressions.
 - **Rust-like syntax.** Braces, `fn`, `let`, `let mut`, `&`, `&mut`, `move`.

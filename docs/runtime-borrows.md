@@ -4,6 +4,36 @@ tetherscript checks explicit `&value` and `&mut value` acquisitions in both the
 reference interpreter and the bytecode VM. This is an incremental runtime
 backstop, **not full alias safety**. The static ownership pass remains enabled.
 
+## Settled language contract: Rust borrowing principles
+
+The ownership design is not an open choice between implicit mutable acquisition
+and explicit mutable borrowing. The user has reaffirmed the Rust-style contract:
+
+- Plain argument borrows and `&` are shared and read-only.
+- Mutation through a borrowed value requires an exclusive `&mut` loan.
+- Many shared loans or one exclusive loan may be live, never both.
+- Shared loans prevent competing mutation and moves. An exclusive loan prevents
+  competing reads, mutation, and moves; it must not conflict with its own access.
+- Reborrows must preserve their parent's restrictions, and borrowed values must
+  not outlive their owner. Mutable owner bindings use `let mut`.
+- These are ownership rules, not a request to add Rust's type annotations to
+  this dynamically typed language.
+
+The intended calling convention is:
+
+```tether
+fn append(items) { items.push(2) }
+fn main() {
+    let mut items = [1]
+    append(&mut items)
+}
+```
+
+Existing code that accepts `append(items)` while mutating the caller's list is
+an enforcement gap. Migrate such callers to `&mut`; do not use their current
+acceptance to redefine implicit borrows as mutable. The supported checks below
+describe the implementation today, not a weaker alternative language contract.
+
 ## Supported checks
 
 For lists, maps, strings, and bytes, the check is keyed by allocation identity,

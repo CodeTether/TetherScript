@@ -31,6 +31,11 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Reaffirmed the settled Rust-style borrow contract: implicit and explicit shared
+  borrows are read-only; mutation through a borrow requires exclusive `&mut`.
+  Existing permissive mutation paths are enforcement gaps to migrate, not an
+  alternative compatibility policy. Dynamic typing and explicit `move` remain.
+
 - Reconciled CLI and editor status documentation with the alpha.31 source
   version: the REPL and static ownership checks exist. Runtime borrow checks
   are scoped as described above; full alias safety and Rust LSP feature-handler
