@@ -13,6 +13,12 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Added an opt-in Vulkan GPU capability (`gpu-vulkan`, `--grant-gpu <index>`) for
+  real hardware metadata and bounded device-side buffer fill/readback, with
+  explicit grants, narrowing/revocation, and no software fallback. Optional `ash`
+  bindings leave the default build dependency-free. Graphics/glTF and CUDA are
+  not implemented by this initial hardware-access surface (`docs/gpu.md`).
+
 - Temporary explicit borrows now end after discarded expression statements and
   conditions; borrowed iterable loans end with the loop. Both backends preserve
   binding loans and reject conflicting arguments within a single expression.

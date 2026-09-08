@@ -31,5 +31,8 @@ pub(crate) fn grant(vm: &mut VM, caps: &RunCaps<'_>) -> Result<(), String> {
     ) {
         vm.grant("browser", auth);
     }
+    if let Some(authority) = crate::main_caps::gpu::authority() {
+        vm.grant("gpu", authority);
+    }
     Ok(())
 }

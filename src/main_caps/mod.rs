@@ -5,6 +5,7 @@ mod db;
 mod db_port;
 mod db_sslmode;
 mod fs;
+pub(crate) mod gpu;
 mod interp;
 mod provider;
 mod script;

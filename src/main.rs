@@ -42,6 +42,8 @@ mod embed;
 mod embed_perm;
 mod fs_cap;
 mod git_tui;
+#[cfg(feature = "gpu-vulkan")]
+mod gpu;
 mod http;
 mod interp;
 mod ir;
@@ -138,7 +140,7 @@ fn main() {
     // Subcommands
     match first.as_str() {
         "run" => cmd_run(&args[2..]),
-        "build" => cmd_build(&args[2..]),
+        "build" => main_build::execute(&args[2..]),
         "check" => main_check::run(&args[2..]),
         "init" | "new" => main_init::run(first, &args[2..]),
         "render" => cmd_render(&args[2..]),
@@ -165,17 +167,6 @@ fn main() {
 // ---------------------------------------------------------------------------
 // Subcommands
 // ---------------------------------------------------------------------------
-
-fn cmd_build(args: &[String]) {
-    match main_build::run(args) {
-        Ok(()) => {}
-        Err(e) if e == "__help__" => main_build::print_help(),
-        Err(e) => {
-            eprintln!("tetherscript build: {}", e);
-            process::exit(2);
-        }
-    }
-}
 
 fn cmd_run(args: &[String]) {
     let mut vm_mode = true;
@@ -337,6 +328,7 @@ fn cmd_run(args: &[String]) {
                 }
                 i += 1;
             }
+            "--grant-gpu" => main_caps::gpu::parse(args, &mut i),
             "--grant-tcp" => {
                 i += 1;
                 if i >= args.len() {
@@ -707,6 +699,7 @@ fn cmd_run_legacy(args: &[String]) {
                 browser_grant = Some(args[i].clone());
                 i += 1;
             }
+            "--grant-gpu" => main_caps::gpu::parse(args, &mut i),
             "--grant-tcp" => {
                 i += 1;
                 if i >= args.len() {

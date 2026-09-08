@@ -715,6 +715,20 @@ their source files.
 - **No dependency masquerading as implementation** — compatibility crates such
   as Tera remain opt-in while native language facilities are implemented in-tree.
 
+## Native GPU capability
+
+GPU hardware access is opt-in and explicitly granted:
+
+```bash
+cargo build --release --features gpu-vulkan --bin tetherscript
+./target/release/tetherscript run --grant-gpu 0 examples/gpu_probe.tether
+```
+
+The `gpu` capability exposes selected-device information and bounded Vulkan
+buffer fill/readback operations. It does not silently fall back to software.
+The existing browser/WebGL renderer remains software-based; this is hardware
+access groundwork, not yet glTF rendering or CUDA support. See [GPU access](docs/gpu.md).
+
 ## What is not done yet
 
 - Full runtime aliasing / XOR-mutability enforcement. Both backends now check

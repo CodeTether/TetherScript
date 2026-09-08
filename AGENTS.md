@@ -20,7 +20,7 @@ runtime and a stack-based bytecode VM is the **default** backend (`--interp`
 selects the reference path). Roughly 2,400 `src/**/*.rs` files and ~190 files
 under `tests/`. The core build has **zero required dependencies**; every
 third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
-`native-window`, `tera`).
+`native-window`, `tera`, `gpu-vulkan`).
 
 > **Verify before trusting this section.** `README.md` is the user-facing status
 > document. When the two disagree, re-derive the truth by running the binary,
@@ -62,6 +62,10 @@ third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
 - HTTP: blocking client helpers, a dynamic-handler HTTP/1.1 server
   (`http_serve`), HTTPS (`https_serve`), and a native cached static-file server.
 - Optional Tera-compatible rendering via `tera_render` (`--features tera`).
+- Optional Vulkan hardware access (`--features gpu-vulkan`, `--grant-gpu <index>`)
+  exposes selected-adapter info and bounded GPU buffer fill/readback. No software
+  fallback; browser/WebGL acceleration, glTF rendering, and CUDA remain open.
+  See `docs/gpu.md`. Full access and authority headers do not grant GPU access.
 - Experimental browser track: HTML/CSS parsing, layout, text rendering, and a
   dependency-free JavaScript/DOM host.
 - Database capability, Rust embedding/plugin host, Actix Web plugin (beta).

@@ -1,6 +1,8 @@
 //! `tetherscript build` command.
 
 use std::path::Path;
+mod command;
+pub(crate) use command::execute;
 
 pub(crate) fn run(args: &[String]) -> Result<(), String> {
     let opts = crate::main_build_parse::parse(args)?;

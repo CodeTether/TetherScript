@@ -1,0 +1,22 @@
+// Run: cargo run --bin tetherscript --features gpu-vulkan -- run --grant-gpu 0 examples/gpu_probe.tether
+// This submits an actual Vulkan transfer; it is not a renderer or CUDA kernel.
+fn main() {
+    let info = gpu.info().unwrap()
+    assert(info.hardware, "software fallback is forbidden")
+    println("GPU:", info.name)
+    println("Backend:", info.backend, "Vulkan:", info.api_version)
+    let bytes = gpu.fill(16, 287454020).unwrap()
+    assert(bytes.len() == 64, "GPU readback size")
+    let mut index = 0
+    while index < bytes.len() {
+        assert(bytes[index] == 68, "GPU word byte 0")
+        assert(bytes[index + 1] == 51, "GPU word byte 1")
+        assert(bytes[index + 2] == 34, "GPU word byte 2")
+        assert(bytes[index + 3] == 17, "GPU word byte 3")
+        index = index + 4
+    }
+    println("GPU readback verified:", bytes.len(), "bytes")
+}
+
+// Byte assertions target the little-endian NVIDIA/Vulkan host used for this
+// example. Device identity and Vulkan version depend on the granted adapter.

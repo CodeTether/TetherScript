@@ -23,6 +23,7 @@ const OPTIONS: &[&str] = &[
     "--interp, --tree-walk    Use tree-walking interpreter for debugging",
     "--step-budget <n>       Set max execution steps (default: unlimited)",
     "--access-mode <mode>    restricted (default) or full",
+    "--grant-gpu <index>     Grant hardware GPU access (requires gpu-vulkan)",
     "--grant-fs <dir>        Grant filesystem capability scoped to <dir>",
     "--grant-db <url>        Grant SQL capability (postgres://user:pass@host/db)",
     "--grant-provider <url>  Grant LLM provider capability",
