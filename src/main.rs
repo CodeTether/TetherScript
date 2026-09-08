@@ -70,6 +70,8 @@ mod output;
 mod ownership;
 mod package;
 mod parser;
+#[cfg(feature = "gpu-vulkan")]
+mod png;
 mod postgres;
 mod process_control;
 mod provider_cap;
@@ -89,14 +91,11 @@ mod vm;
 mod zlib;
 
 use std::io::{self, Write};
-use std::process;
-use std::{env, fs};
+use std::{env, fs, process};
 
-use lexer::Lexer;
 use main_caps::RunCaps;
 use main_usage::print_usage;
-use parser::Parser;
-use {compiler::Compiler, interp::Interpreter, vm::VM};
+use {compiler::Compiler, interp::Interpreter, lexer::Lexer, parser::Parser, vm::VM};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 

@@ -724,10 +724,12 @@ cargo build --release --features gpu-vulkan --bin tetherscript
 ./target/release/tetherscript run --grant-gpu 0 examples/gpu_probe.tether
 ```
 
-The `gpu` capability exposes selected-device information and bounded Vulkan
-buffer fill/readback operations. It does not silently fall back to software.
-The existing browser/WebGL renderer remains software-based; this is hardware
-access groundwork, not yet glTF rendering or CUDA support. See [GPU access](docs/gpu.md).
+The `gpu` capability exposes device information, bounded Vulkan buffer
+fill/readback, and `gpu.render_gltf` for depth-tested static glTF/GLB previews
+with PNG output. It does not silently fall back to software. See
+[native glTF rendering](docs/gltf.md) and [GPU access](docs/gpu.md). The existing
+browser/WebGL renderer remains software-based; full PBR/textures, animation,
+and CUDA remain separate work.
 
 ## What is not done yet
 

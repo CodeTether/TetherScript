@@ -13,6 +13,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Added actual Vulkan rendering of bounded static glTF/GLB scenes through
+  `gpu.render_gltf`: scene transforms, indexed triangle geometry, base-color/
+  vertex-color previews, perspective camera, GPU depth testing and PNG readback.
+  Added generated model fixtures, shader sources/SPIR-V, and real-hardware
+  image/depth checks. Textures, animation, skinning and full PBR remain unsupported
+  and are not claimed as part of this preview path (`docs/gltf.md`).
+
 - Added an opt-in Vulkan GPU capability (`gpu-vulkan`, `--grant-gpu <index>`) for
   real hardware metadata and bounded device-side buffer fill/readback, with
   explicit grants, narrowing/revocation, and no software fallback. Optional `ash`

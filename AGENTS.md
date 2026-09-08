@@ -63,8 +63,10 @@ third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
   (`http_serve`), HTTPS (`https_serve`), and a native cached static-file server.
 - Optional Tera-compatible rendering via `tera_render` (`--features tera`).
 - Optional Vulkan hardware access (`--features gpu-vulkan`, `--grant-gpu <index>`)
-  exposes selected-adapter info and bounded GPU buffer fill/readback. No software
-  fallback; browser/WebGL acceleration, glTF rendering, and CUDA remain open.
+  exposes selected-adapter info, bounded GPU buffer fill/readback, and static
+  opaque glTF/GLB preview rendering with depth testing and PNG output. No software
+  fallback. Full PBR/textures, animation, browser/WebGL acceleration, and CUDA
+  remain open; see `docs/gltf.md`.
   See `docs/gpu.md`. Full access and authority headers do not grant GPU access.
 - Experimental browser track: HTML/CSS parsing, layout, text rendering, and a
   dependency-free JavaScript/DOM host.

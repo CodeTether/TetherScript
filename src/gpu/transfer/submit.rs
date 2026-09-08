@@ -6,6 +6,9 @@ use ash::vk;
 impl Transfer<'_> {
     pub(in crate::gpu) fn fill(&mut self, buffer: &Buffer<'_>, word: u32) -> Result<(), String> {
         self.record(buffer, word)?;
+        self.submit()
+    }
+    pub(in crate::gpu) fn submit(&mut self) -> Result<(), String> {
         let commands = [self.command];
         let submits = [vk::SubmitInfo::default().command_buffers(&commands)];
         unsafe {

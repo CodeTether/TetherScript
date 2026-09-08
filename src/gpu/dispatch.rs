@@ -11,13 +11,14 @@ pub(super) fn invoke(
     match method {
         "info" if args.is_empty() => super::info::get(authority),
         "info" => Err("gpu.info: expected no arguments".into()),
+        "render_gltf" => super::render::invoke(authority, args),
         "fill" => {
             let (count, word) = super::params::fill(args, authority.max_words)?;
             let bytes = super::fill::run(authority.device, count, word)?;
             Ok(Value::Bytes(Rc::new(RefCell::new(bytes))))
         }
         _ => Err(format!(
-            "gpu: unknown method `{method}` (supported: info, fill)"
+            "gpu: unknown method `{method}` (supported: info, fill, render_gltf)"
         )),
     }
 }

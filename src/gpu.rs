@@ -1,4 +1,4 @@
-//! Opt-in Vulkan hardware capability for discovery and bounded buffer operations.
+//! Opt-in Vulkan hardware discovery, buffer operations, and static glTF previews.
 //!
 //! Enable `gpu-vulkan`, then explicitly grant `gpu` to a runtime. No loader or
 //! device is touched until a granted method is invoked. Software devices are
@@ -8,12 +8,14 @@ mod context;
 mod device;
 mod dispatch;
 mod fill;
+mod gltf;
 mod hardware;
 mod info;
 mod instance;
 mod memory;
 mod narrow;
 mod params;
+mod render;
 mod selection;
 #[cfg(test)]
 mod tests;

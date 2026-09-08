@@ -11,3 +11,6 @@ pub mod socket_cap;
 /// Opt-in Vulkan GPU access. Requires both the feature and a runtime grant.
 #[cfg(feature = "gpu-vulkan")]
 pub mod gpu;
+
+// Common native-host image encoding, also used by the GPU capability.
+pub(crate) mod png;

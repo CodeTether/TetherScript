@@ -69,9 +69,11 @@ this interface does not promise a hard wall-time deadline or driver isolation.
 
 ## Scope and verification
 
-This is a native hardware-access foundation, **not a glTF renderer**, a general
-Vulkan binding, or CUDA support. GPU rendering still needs graphics pipelines,
-images/textures, shaders, depth handling, and scene/model loading. Persistent
+The capability now also exposes `gpu.render_gltf(data, options)` for static
+opaque glTF/GLB previews with actual Vulkan rasterization and depth testing.
+See [native glTF rendering](gltf.md) for examples, supported geometry, camera
+options, PNG output, and explicit limitations. It is not full PBR/texture or
+animation support, a general Vulkan binding, or CUDA. Persistent script-owned
 GPU buffers and asynchronous submission remain future work.
 
 Normal tests do not require hardware. Run the opt-in real-device test explicitly:

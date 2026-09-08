@@ -8,7 +8,7 @@ mod tests;
 
 const SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
 
-pub(super) fn encode(image: &RasterImage) -> Vec<u8> {
+pub(crate) fn encode(image: &RasterImage) -> Vec<u8> {
     let mut output = SIGNATURE.to_vec();
     let mut header = Vec::with_capacity(13);
     header.extend_from_slice(&(image.width as u32).to_be_bytes());
