@@ -31,9 +31,9 @@ pub(super) fn raster() -> vk::PipelineRasterizationStateCreateInfo<'static> {
         .front_face(vk::FrontFace::COUNTER_CLOCKWISE)
         .line_width(1.)
 }
-pub(super) fn depth() -> vk::PipelineDepthStencilStateCreateInfo<'static> {
+pub(super) fn depth(blend: bool) -> vk::PipelineDepthStencilStateCreateInfo<'static> {
     vk::PipelineDepthStencilStateCreateInfo::default()
         .depth_test_enable(true)
-        .depth_write_enable(true)
+        .depth_write_enable(!blend)
         .depth_compare_op(vk::CompareOp::LESS)
 }

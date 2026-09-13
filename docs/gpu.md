@@ -72,7 +72,7 @@ this interface does not promise a hard wall-time deadline or driver isolation.
 ## Scope and verification
 
 The capability now also exposes `gpu.render_gltf(data, options)` for static
-opaque glTF/GLB previews with actual Vulkan rasterization and depth testing.
+OPAQUE/MASK/BLEND glTF/GLB previews with actual Vulkan rasterization and depth testing.
 See [native glTF rendering](gltf.md) for examples, supported geometry, camera
 options, PNG output, and explicit limitations. PNG/JPEG base-color textures are
 supported; see [textures](gltf-textures.md). Core metallic-roughness PBR is supported (see [materials](gltf-pbr.md)); it is not full glTF/PBR-extension or animation support, a general Vulkan binding, or CUDA. Persistent script-owned

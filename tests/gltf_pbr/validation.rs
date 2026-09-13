@@ -33,12 +33,10 @@ fn singular_transforms_and_bad_normal_counts_are_errors() {
 }
 
 #[test]
-fn transparency_stays_explicitly_unsupported() {
-    for mode in ["MASK", "BLEND"] {
+fn unknown_alpha_modes_stay_explicit_errors() {
+    for mode in ["ADDITIVE", "blend"] {
         let model = model();
         set(&material(&model), "alphaMode", text(mode));
-        assert!(call(&model, &options())
-            .unwrap_err()
-            .contains("transparent"));
+        assert!(call(&model, &options()).unwrap_err().contains("alphaMode"));
     }
 }

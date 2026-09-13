@@ -3,6 +3,8 @@ use super::{json::*, matrix::*, Model, Triangle, Vertex};
 use crate::value::Value;
 mod batch;
 mod bounds;
+mod materials;
+mod order;
 mod view;
 pub(super) fn project(
     triangles: Vec<Triangle>,
@@ -10,6 +12,7 @@ pub(super) fn project(
     textures: Vec<super::textures::Texture>,
 ) -> Result<Model, String> {
     let view = view::View::new(&triangles, options)?;
+    let triangles = order::triangles(triangles, &view);
     let lighting = super::lighting::Lighting::new(view.eye, options)?;
     let unlit = matches!(field(options, "unlit"), Value::Bool(true));
     let count = triangles.len();
@@ -18,15 +21,7 @@ pub(super) fn project(
     let mut materials = vec![];
     for mut t in triangles {
         t.material.unlit |= unlit;
-        let slot = if let Some(i) = materials.iter().position(|m| m == &t.material) {
-            i
-        } else {
-            if materials.len() >= 256 {
-                return Err("gltf: rendered material count exceeds 256".into());
-            }
-            materials.push(t.material.clone());
-            materials.len() - 1
-        };
+        let slot = materials::slot(&mut materials, &t.material)?;
         batch::append(&mut batches, slot, vertices.len() as u32);
         for i in 0..3 {
             vertices.push(Vertex {

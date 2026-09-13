@@ -64,10 +64,10 @@ third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
 - Optional Tera-compatible rendering via `tera_render` (`--features tera`).
 - Optional Vulkan hardware access (`--features gpu-vulkan`, `--grant-gpu <index>`)
   exposes selected-adapter info, bounded GPU buffer fill/readback, and static
-  opaque glTF/GLB preview rendering with depth testing, PNG/JPEG base-color
+  glTF/GLB preview rendering with OPAQUE/MASK/BLEND coverage, depth testing, PNG/JPEG base-color
   textures, core metallic-roughness PBR/normal/emissive/occlusion channels,
   samplers/mipmaps and PNG output. No software fallback. Full PBR extensions/IBL,
-  transparency, animation, browser/WebGL acceleration, and CUDA
+  transmission, animation, browser/WebGL acceleration, and CUDA
   remain open; see `docs/gltf.md`.
   See `docs/gpu.md`. Full access and authority headers do not grant GPU access.
 - Experimental browser track: HTML/CSS parsing, layout, text rendering, and a

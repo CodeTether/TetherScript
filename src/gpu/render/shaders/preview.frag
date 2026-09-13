@@ -15,8 +15,13 @@ layout(set=0,binding=4) uniform sampler2D emissiveMap;
 layout(push_constant) uniform Material {vec4 eye;vec4 light;vec4 lightColor;vec4 emissive;vec4 factors;vec4 flags;} p;
 void main(){
     if(!gl_FrontFacing && p.flags.y<0.5)discard;
-    vec3 base=clamp(tint.rgb*texture(baseColor,uv).rgb,0.0,1.0);
-    if(p.factors.w>0.5){color=vec4(toSRGB(base),1.0);return;}
+    vec4 texel=texture(baseColor,uv);
+    float coverage=clamp(tint.a*texel.a,0.0,1.0);
+    if(p.flags.z>0.5 && p.flags.z<1.5 && coverage<p.flags.w)discard;
+    float alpha=p.flags.z>1.5?coverage:1.0;
+    if(p.flags.z>1.5 && alpha<=0.0)discard;
+    vec3 base=clamp(tint.rgb*texel.rgb,0.0,1.0);
+    if(p.factors.w>0.5){color=vec4(base,alpha);return;}
     vec3 n=unitOr(worldNormal,vec3(0.0,0.0,1.0));
     vec3 t=worldTangent.xyz-dot(n,worldTangent.xyz)*n;
     if(p.flags.x>0.5 && dot(t,t)>1e-12){
@@ -33,5 +38,5 @@ void main(){
     float ao=mix(1.0,texture(occlusionMap,uv).r,p.factors.z);
     vec3 ambient=base*(1.0-metal)*p.lightColor.w*ao;
     vec3 radiance=max(direct+ambient+p.emissive.rgb*texture(emissiveMap,uv).rgb,vec3(0.0))*p.eye.w;
-    color=vec4(toSRGB(radiance/(vec3(1.0)+radiance)),1.0);
+    color=vec4(radiance/(vec3(1.0)+radiance),alpha);
 }

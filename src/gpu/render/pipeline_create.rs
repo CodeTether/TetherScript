@@ -10,6 +10,7 @@ pub(super) fn create(
     pass: vk::RenderPass,
     width: u32,
     height: u32,
+    transparent: bool,
 ) -> Result<vk::Pipeline, String> {
     let stages = stages::get(p);
     let bindings = state::binding();
@@ -24,11 +25,10 @@ pub(super) fn create(
         .viewports(&viewports)
         .scissors(&scissors);
     let raster = state::raster();
-    let depth = state::depth();
+    let depth = state::depth(transparent);
     let multisample = vk::PipelineMultisampleStateCreateInfo::default()
         .rasterization_samples(vk::SampleCountFlags::TYPE_1);
-    let attachments = [vk::PipelineColorBlendAttachmentState::default()
-        .color_write_mask(vk::ColorComponentFlags::RGBA)];
+    let attachments = [super::pipeline_blend::attachment(transparent)];
     let blend = vk::PipelineColorBlendStateCreateInfo::default().attachments(&attachments);
     let info = vk::GraphicsPipelineCreateInfo::default()
         .stages(&stages)

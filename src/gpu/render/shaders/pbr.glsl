@@ -14,6 +14,5 @@ vec3 brdf(vec3 base,float metal,float rough,vec3 n,vec3 v,vec3 l){
     vec3 diffuse=(vec3(1.0)-f)*(1.0-metal)*base/PI;
     return (diffuse+distribution*visibility*f)*nl;
 }
-vec3 toSRGB(vec3 value){return mix(12.92*value,1.055*pow(value,vec3(1.0/2.4))-0.055,greaterThan(value,vec3(0.0031308)));}
 
 vec3 unitOr(vec3 v,vec3 fallback){float m=max(max(abs(v.x),abs(v.y)),abs(v.z));return m>0.0&&!isinf(m)&&!isnan(m)?normalize(v/m):fallback;}

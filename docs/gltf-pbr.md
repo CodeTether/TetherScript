@@ -1,6 +1,6 @@
 # Native glTF metallic-roughness PBR
 
-`gpu.render_gltf` now uses a static, opaque metallic-roughness pipeline rather
+`gpu.render_gltf` now uses a static metallic-roughness pipeline rather
 than the previous flat-lighting approximation. Vulkan evaluates the BRDF,
 normal maps, and material texture channels on the explicitly granted GPU.
 There is no software rendering fallback.
@@ -71,8 +71,8 @@ term. This is not an environment map or image-based lighting implementation.
 | `ambient` | `0.03` | Diffuse ambient approximation, 0–1 |
 | `exposure` | `1` | Linear multiplier before tone mapping, 0–16 |
 
-Lit output uses per-channel Reinhard tone mapping followed by one sRGB output
-conversion. `KHR_materials_unlit` and `options.unlit=true` bypass the BRDF,
+Lit output uses per-channel Reinhard tone mapping. Vulkan blends linear display
+RGB and performs one sRGB attachment conversion. See [MASK/BLEND coverage](gltf-alpha.md). `KHR_materials_unlit` and `options.unlit=true` bypass the BRDF,
 ambient, emissive, exposure and tone mapping, retaining direct base-color output.
 The returned `material_mode` is `unlit` when all materials are unlit; otherwise
 it is `metallic-roughness-pbr`.
@@ -84,7 +84,7 @@ hardware-only selection retain their existing checks.
 
 ## Remaining scope
 
-MASK/BLEND transparency, transmission, clearcoat/IOR/specular extensions, IBL,
+Transmission, clearcoat/IOR/specular extensions, IBL,
 shadows, full MikkTSpace generation, animation and skinning remain unsupported.
 This is a defined static core-material renderer, not full glTF conformance.
 

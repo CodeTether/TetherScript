@@ -3,7 +3,7 @@ use super::*;
 mod setup;
 pub(super) struct View {
     pub(super) eye: [f32; 3],
-    forward: [f32; 3],
+    pub(super) forward: [f32; 3],
     right: [f32; 3],
     up: [f32; 3],
     scale: f32,

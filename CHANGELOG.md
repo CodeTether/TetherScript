@@ -13,6 +13,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Native glTF rendering now supports OPAQUE, MASK and BLEND coverage, including
+  material/vertex/texture alpha, cutoff depth behavior, solid-first and stable
+  back-to-front transparent ordering, and linear-light Vulkan alpha blending.
+  Added a combined PBR/cutout/translucent scene and pixel/state/order regression
+  tests. Intersecting-surface ordering and transmission remain explicit limits
+  (`docs/gltf-alpha.md`).
+
 - Native glTF rendering now evaluates core metallic-roughness PBR on Vulkan,
   including inverse-transpose normals, authored/generated tangent frames, normal
   maps, linear metallic/roughness and occlusion channels, sRGB emissive, sidedness,

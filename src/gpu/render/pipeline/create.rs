@@ -11,6 +11,7 @@ impl<'a> Pipeline<'a> {
         let mut pipeline = Self {
             device,
             raw: vk::Pipeline::null(),
+            blended: vk::Pipeline::null(),
             layout: vk::PipelineLayout::null(),
             vertex: vk::ShaderModule::null(),
             fragment: vk::ShaderModule::null(),
@@ -30,7 +31,10 @@ impl<'a> Pipeline<'a> {
             )
         }
         .map_err(|e| failure("create pipeline layout", e))?;
-        pipeline.raw = super::super::pipeline_create::create(&pipeline, pass, width, height)?;
+        pipeline.raw =
+            super::super::pipeline_create::create(&pipeline, pass, width, height, false)?;
+        pipeline.blended =
+            super::super::pipeline_create::create(&pipeline, pass, width, height, true)?;
         Ok(pipeline)
     }
 }

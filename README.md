@@ -730,7 +730,7 @@ with PNG output. It does not silently fall back to software. See
 [native glTF rendering](docs/gltf.md) and [GPU access](docs/gpu.md). The existing
 browser/WebGL renderer remains software-based. Native PNG/JPEG base-color
 textures, samplers and mipmaps plus [core metallic-roughness PBR](docs/gltf-pbr.md)
-are supported; full PBR extensions/IBL, transparency, animation,
+are supported, including [MASK/BLEND transparency](docs/gltf-alpha.md); full PBR extensions/IBL, transmission, animation,
 and CUDA remain separate work.
 
 ## What is not done yet

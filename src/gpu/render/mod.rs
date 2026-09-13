@@ -6,6 +6,7 @@ mod image;
 mod image_allocate;
 mod material_push;
 mod pipeline;
+mod pipeline_blend;
 mod pipeline_create;
 mod pipeline_state;
 mod render_pass;

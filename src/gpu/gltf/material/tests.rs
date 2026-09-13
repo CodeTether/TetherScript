@@ -5,6 +5,8 @@ use super::*;
 fn missing_material_uses_core_metallic_roughness_defaults() {
     let m = parse::material(&Value::Nil).unwrap();
     assert_eq!(m.base, [1.; 4]);
+    assert_eq!(m.alpha, Alpha::Opaque);
+    assert_eq!(m.alpha_cutoff, 0.5);
     assert_eq!((m.metallic, m.roughness), (1., 1.));
     assert_eq!(m.emissive, [0.; 3]);
     assert_eq!(m.textures, [None; 5]);
@@ -24,7 +26,7 @@ fn all_five_texture_channels_and_factors_are_recorded() {
 fn malformed_flags_and_unsupported_modes_are_named() {
     for source in [
         r#"{"doubleSided":1}"#,
-        r#"{"alphaMode":"BLEND"}"#,
+        r#"{"alphaMode":"ADDITIVE"}"#,
         r#"{"pbrMetallicRoughness":{"metallicFactor":2}}"#,
     ] {
         assert!(parse::material(&crate::json::parse_str(source).unwrap()).is_err());

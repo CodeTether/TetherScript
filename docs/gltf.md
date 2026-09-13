@@ -1,6 +1,6 @@
 # Native Vulkan glTF/GLB rendering
 
-`gpu.render_gltf(data, options)` renders a **static, opaque metallic-roughness PBR view**
+`gpu.render_gltf(data, options)` renders a **static metallic-roughness PBR view with OPAQUE/MASK/BLEND coverage**
 of a glTF 2.0 scene on the explicitly granted Vulkan hardware device. This is
 actual GPU rasterization with a depth attachment and fenced image readback—not
 a software renderer, browser-engine delegation, or a device-info probe.
@@ -66,14 +66,15 @@ Options:
   FLOAT VEC3 positions; interleaved strides/offsets; VEC3/VEC4 `COLOR_0` using
   floats or normalized unsigned byte/short components.
 - `baseColorFactor`, vertex colors, PNG/JPEG base-color textures via `TEXCOORD_0`,
-  sampler filtering/wrapping and mipmaps, opaque output and `KHR_materials_unlit`.
+  sampler filtering/wrapping and mipmaps, OPAQUE/MASK/BLEND materials and `KHR_materials_unlit`.
+  See [coverage and draw ordering](gltf-alpha.md) for compositing semantics and limitations.
   Metallic-roughness, normal, occlusion and emissive channels are evaluated by
   the PBR shader with glTF sidedness and authored or generated normal frames.
 - Perspective projection, GPU clipping, interpolation, fragment color conversion
   and depth testing. CPU code loads/transforms the mesh and prepares clip-space
   vertices/normals; Vulkan performs material lighting, rasterization and depth ordering.
 
-Transparent/masked materials, sparse accessors, morph targets,
+Sparse accessors, morph targets,
 animation, skinning, and unsupported required extensions return explicit errors.
 Full glTF/PBR-extension conformance, IBL/shadows, compressed assets, embedded camera selection,
 interactive presentation and animation are not implemented by this API.

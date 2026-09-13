@@ -1,7 +1,9 @@
 //! Core glTF metallic-roughness material parameters and texture channels.
 use super::{json::*, Asset};
 use crate::value::Value;
+mod alpha;
 mod parse;
+pub(in crate::gpu) use alpha::Alpha;
 mod texture;
 #[derive(Clone, Debug, PartialEq)]
 pub(in crate::gpu) struct Material {
@@ -13,6 +15,8 @@ pub(in crate::gpu) struct Material {
     pub occlusion: f32,
     pub unlit: bool,
     pub double_sided: bool,
+    pub alpha: Alpha,
+    pub alpha_cutoff: f32,
     pub textures: [Option<usize>; 5],
 }
 pub(super) fn load(asset: &Asset, primitive: &Value) -> Result<Material, String> {

@@ -9,6 +9,17 @@ pub(super) fn record(
     let batches = &model.batches;
     unsafe {
         for batch in batches {
+            let blend =
+                model.materials[batch.material].alpha == crate::gpu::gltf::material::Alpha::Blend;
+            t.device.raw.cmd_bind_pipeline(
+                t.command,
+                vk::PipelineBindPoint::GRAPHICS,
+                if blend {
+                    pipeline.blended
+                } else {
+                    pipeline.raw
+                },
+            );
             super::super::material_push::write(
                 t,
                 pipeline.layout,

@@ -14,7 +14,7 @@ pub(super) fn get() -> [vk::AttachmentDescription; 2] {
     };
     [
         attachment(
-            vk::Format::R8G8B8A8_UNORM,
+            vk::Format::R8G8B8A8_SRGB,
             vk::ImageLayout::TRANSFER_SRC_OPTIMAL,
             vk::AttachmentStoreOp::STORE,
         ),

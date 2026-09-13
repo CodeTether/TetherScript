@@ -10,7 +10,7 @@ impl<'a> Image<'a> {
         let format = if depth {
             vk::Format::D32_SFLOAT
         } else {
-            vk::Format::R8G8B8A8_UNORM
+            vk::Format::R8G8B8A8_SRGB
         };
         let properties = unsafe {
             device
@@ -22,6 +22,7 @@ impl<'a> Image<'a> {
             vk::FormatFeatureFlags::DEPTH_STENCIL_ATTACHMENT
         } else {
             vk::FormatFeatureFlags::COLOR_ATTACHMENT
+                | vk::FormatFeatureFlags::COLOR_ATTACHMENT_BLEND
         };
         if !properties.optimal_tiling_features.contains(needed) {
             return Err("gpu.render_gltf: render attachment format is unsupported".into());

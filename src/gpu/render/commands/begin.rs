@@ -4,7 +4,12 @@ pub(super) fn pass(t: &Transfer<'_>, target: &Targets<'_>) {
     let clears = [
         vk::ClearValue {
             color: vk::ClearColorValue {
-                float32: [0.025, 0.035, 0.055, 1.],
+                float32: [
+                    6.0 / 255.0 / 12.92,
+                    9.0 / 255.0 / 12.92,
+                    ((14.0f32 / 255.0 + 0.055) / 1.055).powf(2.4),
+                    1.,
+                ],
             },
         },
         vk::ClearValue {

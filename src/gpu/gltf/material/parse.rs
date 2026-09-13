@@ -3,11 +3,7 @@ use super::*;
 mod scalar;
 pub(super) fn material(m: &Value) -> Result<Material, String> {
     let pbr = field(m, "pbrMetallicRoughness");
-    if !matches!(field(m, "alphaMode"), Value::Nil)
-        && text(&field(m, "alphaMode")).as_deref() != Some("OPAQUE")
-    {
-        return Err("gltf: transparent/masked materials remain unsupported".into());
-    }
+    let (alpha, alpha_cutoff) = alpha::parse(m)?;
     let base = vector(&field(&pbr, "baseColorFactor"), [1.; 4], "baseColorFactor")?;
     let emissive = vector(&field(m, "emissiveFactor"), [0.; 3], "emissiveFactor")?;
     if base
@@ -29,6 +25,8 @@ pub(super) fn material(m: &Value) -> Result<Material, String> {
         textures[i] = texture::index_of(info)?;
     }
     Ok(Material {
+        alpha,
+        alpha_cutoff,
         base,
         emissive,
         textures,

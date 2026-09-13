@@ -3,7 +3,8 @@
 The opt-in `gpu-vulkan` backend renders PNG/JPEG base-color textures through
 `gpu.render_gltf`. Texture sampling is performed by Vulkan on the granted GPU;
 there is no CPU rasterizer fallback. Core metallic-roughness PBR channels are now supported; see [PBR](gltf-pbr.md).
-Animation, transparency and full PBR extensions remain separate work.
+MASK/BLEND coverage is supported; see [transparency](gltf-alpha.md). Animation,
+transmission and full PBR extensions remain separate work.
 
 ## Run a textured GLB
 
@@ -55,9 +56,9 @@ Mipmapped filters generate the full mip chain using GPU linear blits.
 
 Base-color images use `R8G8B8A8_SRGB` GPU storage. Vulkan decodes sRGB before
 filtering; the fragment shader multiplies sampled linear color by baseColorFactor
-and vertex color/preview lighting, then converts once to sRGB output. Texture
-alpha is ignored for OPAQUE materials, as required by that mode. Alpha MASK/BLEND
-remain unsupported. Normal, metallic-roughness, occlusion and emissive channels
+and vertex color/preview lighting, then emits linear display RGB for Vulkan
+blending and sRGB attachment conversion. Texture
+alpha is ignored for OPAQUE materials and contributes to MASK/BLEND coverage. Normal, metallic-roughness, occlusion and emissive channels
 now use the PBR path, with color-role-specific texture formats.
 
 ## Bounds and lifecycle

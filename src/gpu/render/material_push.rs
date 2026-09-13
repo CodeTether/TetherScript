@@ -20,8 +20,12 @@ pub(super) fn write(t: &Transfer<'_>, layout: vk::PipelineLayout, m: &Material, 
         [
             if m.textures[2].is_some() { 1. } else { 0. },
             if m.double_sided { 1. } else { 0. },
-            0.,
-            0.,
+            match m.alpha {
+                crate::gpu::gltf::material::Alpha::Opaque => 0.,
+                crate::gpu::gltf::material::Alpha::Mask => 1.,
+                crate::gpu::gltf::material::Alpha::Blend => 2.,
+            },
+            m.alpha_cutoff,
         ],
     ];
     let mut bytes = [0u8; SIZE as usize];

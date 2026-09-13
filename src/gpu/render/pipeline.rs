@@ -4,6 +4,7 @@ use ash::vk;
 pub(super) struct Pipeline<'a> {
     pub device: &'a Device,
     pub raw: vk::Pipeline,
+    pub blended: vk::Pipeline,
     pub layout: vk::PipelineLayout,
     pub vertex: vk::ShaderModule,
     pub fragment: vk::ShaderModule,
@@ -12,6 +13,9 @@ mod create;
 impl Drop for Pipeline<'_> {
     fn drop(&mut self) {
         unsafe {
+            if self.blended != vk::Pipeline::null() {
+                self.device.raw.destroy_pipeline(self.blended, None);
+            }
             if self.raw != vk::Pipeline::null() {
                 self.device.raw.destroy_pipeline(self.raw, None);
             }
