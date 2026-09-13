@@ -2,8 +2,8 @@
 
 The opt-in `gpu-vulkan` backend renders PNG/JPEG base-color textures through
 `gpu.render_gltf`. Texture sampling is performed by Vulkan on the granted GPU;
-there is no CPU rasterizer fallback. It remains an opaque static preview, not
-full PBR, animation, or transparency support.
+there is no CPU rasterizer fallback. Core metallic-roughness PBR channels are now supported; see [PBR](gltf-pbr.md).
+Animation, transparency and full PBR extensions remain separate work.
 
 ## Run a textured GLB
 
@@ -57,13 +57,14 @@ Base-color images use `R8G8B8A8_SRGB` GPU storage. Vulkan decodes sRGB before
 filtering; the fragment shader multiplies sampled linear color by baseColorFactor
 and vertex color/preview lighting, then converts once to sRGB output. Texture
 alpha is ignored for OPAQUE materials, as required by that mode. Alpha MASK/BLEND
-and PBR normal/metallic-roughness/emissive texture channels remain unsupported.
+remain unsupported. Normal, metallic-roughness, occlusion and emissive channels
+now use the PBR path, with color-role-specific texture formats.
 
 ## Bounds and lifecycle
 
 The GPU grant has a separate `max_texture_bytes` limit, default **16 MiB**.
 It charges the decoded RGBA8 texels for every referenced texture including all
-mip levels; repeated uses of the same texture index are cached. A narrowed grant
+mip levels; repeated uses of the same texture index and color role are cached. A narrowed grant
 can lower this limit to zero, but cannot increase it. The untextured path uses
 an internal 1×1 white image that is not charged as a user texture.
 

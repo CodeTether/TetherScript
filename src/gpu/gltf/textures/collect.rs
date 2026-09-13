@@ -1,6 +1,7 @@
-//! Cache by texture index; charge the full mip chain before decoding pixels.
+//! Texture storage is cached by index AND color role, never by image alone.
 use super::*;
 use std::collections::HashMap;
+mod one;
 pub(super) fn load(
     asset: &Asset,
     triangles: &mut [Triangle],
@@ -10,41 +11,31 @@ pub(super) fn load(
     let mut textures = vec![Texture::white()];
     let mut cache = HashMap::new();
     for triangle in triangles {
-        let Some(id) = triangle.texture else {
-            continue;
-        };
-        if budget < 4 && !cache.contains_key(&id) {
-            return Err("gltf: texture grant has no remaining storage".into());
-        }
-        let slot = if let Some(&slot) = cache.get(&id) {
-            slot
-        } else {
-            if textures.len() > 16 {
-                return Err("gltf: referenced texture count exceeds 16".into());
-            }
-            let descriptor = item(&asset.root, "textures", id)?;
-            let sampler = match field(&descriptor, "sampler") {
-                Value::Nil => Sampler::parse(&Value::Nil)?,
-                v => Sampler::parse(&item(
-                    &asset.root,
-                    "samplers",
-                    index(&v, "texture.sampler")?,
-                )?)?,
+        for channel in 0..5 {
+            let Some(id) = triangle.material.textures[channel] else {
+                continue;
             };
-            let image = item(
-                &asset.root,
-                "images",
-                index(&field(&descriptor, "source"), "texture.source")?,
-            )?;
-            let (data, mime) = source::bytes(asset, &image, options)?;
-            let (texture, cost) = decode::image(&data, mime.as_deref(), sampler, budget)?;
-            budget -= cost;
-            let slot = textures.len();
-            textures.push(texture);
-            cache.insert(id, slot);
-            slot
-        };
-        triangle.texture = Some(slot);
+            let srgb = channel == 0 || channel == 4;
+            let key = (id, srgb);
+            let slot = if let Some(&slot) = cache.get(&key) {
+                slot
+            } else {
+                if budget < 4 {
+                    return Err("gltf: texture grant has no remaining storage".into());
+                }
+                if textures.len() > 16 {
+                    return Err("gltf: referenced texture/color-role count exceeds 16".into());
+                }
+                let (mut texture, cost) = one::load(asset, id, options, budget)?;
+                texture.srgb = srgb;
+                budget -= cost;
+                let slot = textures.len();
+                textures.push(texture);
+                cache.insert(key, slot);
+                slot
+            };
+            triangle.material.textures[channel] = Some(slot);
+        }
     }
     Ok(textures)
 }

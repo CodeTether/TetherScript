@@ -1,6 +1,10 @@
 //! Create bounded images/samplers, upload their texels, then write descriptor sets.
 use super::*;
-pub(super) fn new<'a>(device: &'a Device, textures: &[Texture]) -> Result<Textures<'a>, String> {
+pub(super) fn new<'a>(
+    device: &'a Device,
+    textures: &[Texture],
+    materials: &[crate::gpu::gltf::material::Material],
+) -> Result<Textures<'a>, String> {
     let mut result = Textures {
         device,
         images: vec![],
@@ -14,6 +18,6 @@ pub(super) fn new<'a>(device: &'a Device, textures: &[Texture]) -> Result<Textur
         upload::texture(device, &image, texture)?;
         result.images.push(image);
     }
-    descriptors::create(&mut result)?;
+    descriptors::create(&mut result, materials)?;
     Ok(result)
 }

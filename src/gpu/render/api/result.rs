@@ -7,12 +7,20 @@ pub(super) fn value(
     triangles: usize,
     png: Vec<u8>,
     rgba: Vec<u8>,
+    unlit: bool,
 ) -> Value {
     let text = |s: &str| Value::Str(Rc::new(s.into()));
     let bytes = |b| Value::Bytes(Rc::new(RefCell::new(b)));
     let fields = [
         ("backend", text("vulkan")),
-        ("material_mode", text("base-color-preview")),
+        (
+            "material_mode",
+            text(if unlit {
+                "unlit"
+            } else {
+                "metallic-roughness-pbr"
+            }),
+        ),
         ("width", Value::Int(width as i64)),
         ("height", Value::Int(height as i64)),
         ("triangles", Value::Int(triangles as i64)),

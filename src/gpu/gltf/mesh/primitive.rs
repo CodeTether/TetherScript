@@ -5,6 +5,8 @@ pub(super) struct Data<'a> {
     pub indices: Option<Accessor<'a>>,
     pub colors: Option<Accessor<'a>>,
     pub count: usize,
+    pub normals: Option<Accessor<'a>>,
+    pub tangents: Option<Accessor<'a>>,
 }
 impl<'a> Data<'a> {
     pub(super) fn new(asset: &'a Asset, p: &Value) -> Result<Self, String> {
@@ -31,12 +33,15 @@ impl<'a> Data<'a> {
         }) {
             return Err("gltf: COLOR_0 must match positions with VEC3/VEC4 values".into());
         }
+        let (normals, tangents) = attributes::frame(asset, &attrs, positions.count)?;
         let count = indices.as_ref().map_or(positions.count, |a| a.count);
         Ok(Self {
             positions,
             indices,
             colors,
             count,
+            normals,
+            tangents,
         })
     }
 }

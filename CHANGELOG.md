@@ -13,6 +13,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Native glTF rendering now evaluates core metallic-roughness PBR on Vulkan,
+  including inverse-transpose normals, authored/generated tangent frames, normal
+  maps, linear metallic/roughness and occlusion channels, sRGB emissive, sidedness,
+  and explicit preview lighting/exposure. Color-role-aware texture caching avoids
+  reusing sRGB images for data channels. Full PBR extensions/IBL, transparency and
+  animation remain open (`docs/gltf-pbr.md`).
+
 - Native glTF previews now sample bounded PNG/JPEG base-color textures on Vulkan,
   with TEXCOORD_0, filtering/wrap modes, GPU mip generation and correct sRGB
   conversion. External images remain explicitly supplied; texture budgets can

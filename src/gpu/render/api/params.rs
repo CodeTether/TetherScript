@@ -8,21 +8,7 @@ pub(super) fn dimensions(
         return Err("gpu.render_gltf: options must be a map".into());
     };
     let fields = fields.borrow();
-    for key in fields.keys() {
-        if ![
-            "width", "height", "buffers", "images", "eye", "target", "up", "fov", "unlit",
-        ]
-        .contains(&key.as_str())
-        {
-            return Err(format!("gpu.render_gltf: unknown option {key}"));
-        }
-    }
-    if fields
-        .get("unlit")
-        .is_some_and(|v| !matches!(v, Value::Bool(_)))
-    {
-        return Err("gpu.render_gltf: unlit must be boolean".into());
-    }
+    super::options::validate(&fields)?;
     let dimension = |name| -> Result<usize, String> {
         match fields.get(name) {
             None => Ok(256),

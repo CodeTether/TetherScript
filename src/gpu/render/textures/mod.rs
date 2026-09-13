@@ -2,6 +2,7 @@
 mod allocation;
 mod create;
 mod descriptors;
+mod format;
 mod image;
 mod mips;
 mod sampler;
@@ -19,8 +20,12 @@ pub(super) struct Textures<'a> {
     pub sets: Vec<vk::DescriptorSet>,
 }
 impl<'a> Textures<'a> {
-    pub(super) fn new(device: &'a Device, textures: &[Texture]) -> Result<Self, String> {
-        create::new(device, textures)
+    pub(super) fn new(
+        device: &'a Device,
+        textures: &[Texture],
+        materials: &[crate::gpu::gltf::material::Material],
+    ) -> Result<Self, String> {
+        create::new(device, textures, materials)
     }
 }
 impl Drop for Textures<'_> {

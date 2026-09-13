@@ -12,6 +12,7 @@ pub(in crate::gpu) struct Texture {
     pub pixels: Vec<u8>,
     pub sampler: Sampler,
     pub levels: u32,
+    pub srgb: bool,
 }
 pub(super) fn load(
     asset: &Asset,
@@ -29,6 +30,7 @@ impl Texture {
             pixels: vec![255; 4],
             sampler: Sampler::white(),
             levels: 1,
+            srgb: true,
         }
     }
 }

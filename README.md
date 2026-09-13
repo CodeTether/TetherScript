@@ -729,7 +729,8 @@ fill/readback, and `gpu.render_gltf` for depth-tested static glTF/GLB previews
 with PNG output. It does not silently fall back to software. See
 [native glTF rendering](docs/gltf.md) and [GPU access](docs/gpu.md). The existing
 browser/WebGL renderer remains software-based. Native PNG/JPEG base-color
-textures, samplers and mipmaps are supported; full PBR, animation,
+textures, samplers and mipmaps plus [core metallic-roughness PBR](docs/gltf-pbr.md)
+are supported; full PBR extensions/IBL, transparency, animation,
 and CUDA remain separate work.
 
 ## What is not done yet

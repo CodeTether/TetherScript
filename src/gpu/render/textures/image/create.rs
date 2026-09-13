@@ -26,7 +26,7 @@ impl<'a> Image<'a> {
         let view = vk::ImageViewCreateInfo::default()
             .image(raw)
             .view_type(vk::ImageViewType::TYPE_2D)
-            .format(vk::Format::R8G8B8A8_SRGB)
+            .format(format::of(texture))
             .subresource_range(range);
         image.view = unsafe { device.raw.create_image_view(&view, None) }
             .map_err(|e| failure("create texture view", e))?;

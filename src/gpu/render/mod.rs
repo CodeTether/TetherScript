@@ -4,6 +4,7 @@ mod commands;
 mod copy;
 mod image;
 mod image_allocate;
+mod material_push;
 mod pipeline;
 mod pipeline_create;
 mod pipeline_state;
@@ -23,17 +24,11 @@ fn draw(
     let input = vertices::upload(&device, model)?;
     let output = Buffer::new(&device, width as usize * height as usize * 4)?;
     let targets = targets::Targets::new(&device, width, height)?;
-    let textures = textures::Textures::new(&device, &model.textures)?;
+    let textures = textures::Textures::new(&device, &model.textures, &model.materials)?;
     let pipeline = pipeline::Pipeline::new(&device, targets.pass, width, height, textures.layout)?;
     let mut transfer = Transfer::new(&device)?;
     commands::record(
-        &transfer,
-        &targets,
-        &pipeline,
-        &input,
-        &output,
-        &model.batches,
-        &textures,
+        &transfer, &targets, &pipeline, &input, &output, &textures, model,
     )?;
     transfer.submit()?;
     output.read()

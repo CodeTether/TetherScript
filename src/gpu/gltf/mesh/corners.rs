@@ -5,8 +5,11 @@ pub(super) fn fill(
     data: &primitive::Data<'_>,
     uv: &Option<Accessor<'_>>,
     world: matrix::Matrix,
+    normal_transform: &normals::Transform,
     start: usize,
 ) -> Result<(), String> {
+    let mut ids = [0; 3];
+    let mut local = [[0.; 3]; 3];
     for corner in 0..3 {
         let id = if let Some(a) = &data.indices {
             a.index(start + corner)?
@@ -17,7 +20,9 @@ pub(super) fn fill(
             let values = a.values(id)?;
             triangle.uv[corner] = [values[0], values[1]];
         }
+        ids[corner] = id;
         let p = data.positions.values(id)?;
+        local[corner] = [p[0], p[1], p[2]];
         triangle.points[corner] = matrix::point(world, [p[0], p[1], p[2]])?;
         if let Some(a) = &data.colors {
             for (channel, v) in a.values(id)?.iter().enumerate() {
@@ -28,5 +33,5 @@ pub(super) fn fill(
             }
         }
     }
-    Ok(())
+    frame::fill(triangle, data, normal_transform, ids, local)
 }

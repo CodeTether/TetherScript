@@ -20,7 +20,7 @@ for u in range(49):
         points.append([r*math.cos(a),.27*math.sin(b),r*math.sin(a)]); uv.append([u/48*3,v/24])
 for u in range(48):
     for v in range(24):
-        a=u*25+v; b=(u+1)*25+v; indices.extend([a,b,b+1,a,b+1,a+1])
+        a=u*25+v; b=(u+1)*25+v; indices.extend([a,b+1,b,a,a+1,b+1])
 doc['meshes'][0]['primitives'][0].update(attributes={'POSITION':accessor(points,5126,'VEC3'),'TEXCOORD_0':accessor(uv,5126,'VEC2')},indices=accessor(indices,5123,'SCALAR'))
 checker=Image.new('RGB',(128,128)); draw=ImageDraw.Draw(checker)
 for y in range(8):

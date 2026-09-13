@@ -17,10 +17,15 @@ impl<'a> Pipeline<'a> {
         };
         pipeline.vertex = shader(device, include_bytes!("../shaders/preview.vert.spv"))?;
         pipeline.fragment = shader(device, include_bytes!("../shaders/preview.frag.spv"))?;
+        let push = [vk::PushConstantRange::default()
+            .stage_flags(vk::ShaderStageFlags::FRAGMENT)
+            .size(super::super::material_push::SIZE)];
         let layouts = [texture_layout];
         pipeline.layout = unsafe {
             device.raw.create_pipeline_layout(
-                &vk::PipelineLayoutCreateInfo::default().set_layouts(&layouts),
+                &vk::PipelineLayoutCreateInfo::default()
+                    .set_layouts(&layouts)
+                    .push_constant_ranges(&push),
                 None,
             )
         }

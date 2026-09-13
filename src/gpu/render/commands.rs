@@ -3,14 +3,15 @@ use super::{pipeline::Pipeline, targets::Targets};
 use crate::gpu::{instance::failure, memory::Buffer, transfer::Transfer};
 use ash::vk;
 mod begin;
+mod draws;
 pub(super) fn record(
     t: &Transfer<'_>,
     target: &Targets<'_>,
     pipeline: &Pipeline<'_>,
     input: &Buffer<'_>,
     output: &Buffer<'_>,
-    batches: &[crate::gpu::gltf::Batch],
     textures: &super::textures::Textures<'_>,
+    model: &crate::gpu::gltf::Model,
 ) -> Result<(), String> {
     let begin =
         vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT);
@@ -24,19 +25,7 @@ pub(super) fn record(
         t.device
             .raw
             .cmd_bind_vertex_buffers(t.command, 0, &[input.raw], &[0]);
-        for batch in batches {
-            t.device.raw.cmd_bind_descriptor_sets(
-                t.command,
-                vk::PipelineBindPoint::GRAPHICS,
-                pipeline.layout,
-                0,
-                &[textures.sets[batch.texture]],
-                &[],
-            );
-            t.device
-                .raw
-                .cmd_draw(t.command, batch.count, 1, batch.first, 0);
-        }
+        draws::record(t, pipeline, textures, model);
         t.device.raw.cmd_end_render_pass(t.command);
     }
     super::copy::record(t, target, output);

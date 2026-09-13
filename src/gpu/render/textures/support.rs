@@ -6,10 +6,7 @@ pub(super) fn supported(device: &Device, t: &Texture) -> Result<(), String> {
         device
             .context
             .instance
-            .get_physical_device_format_properties(
-                device.context.physical,
-                vk::Format::R8G8B8A8_SRGB,
-            )
+            .get_physical_device_format_properties(device.context.physical, format::of(t))
     };
     let mut needed = vk::FormatFeatureFlags::SAMPLED_IMAGE;
     if t.levels > 1 {
@@ -24,7 +21,7 @@ pub(super) fn supported(device: &Device, t: &Texture) -> Result<(), String> {
         needed |= vk::FormatFeatureFlags::SAMPLED_IMAGE_FILTER_LINEAR;
     }
     if !props.optimal_tiling_features.contains(needed) {
-        return Err("gpu.render_gltf: SRGB texture sampling/blit format unsupported".into());
+        return Err("gpu.render_gltf: material texture sampling/blit format unsupported".into());
     }
     Ok(())
 }

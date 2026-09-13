@@ -5,21 +5,27 @@ pub(in crate::gpu) struct Model {
     pub triangles: usize,
     pub textures: Vec<textures::Texture>,
     pub batches: Vec<Batch>,
+    pub materials: Vec<super::material::Material>,
+    pub lighting: super::lighting::Lighting,
 }
 pub(in crate::gpu) struct Batch {
     pub first: u32,
     pub count: u32,
-    pub texture: usize,
+    pub material: usize,
 }
 pub(in crate::gpu) struct Vertex {
     pub position: [f32; 4],
     pub color: [f32; 4],
     pub uv: [f32; 2],
+    pub world: [f32; 3],
+    pub normal: [f32; 3],
+    pub tangent: [f32; 4],
 }
 pub(super) struct Triangle {
     pub points: [[f32; 3]; 3],
     pub colors: [[f32; 4]; 3],
-    pub unlit: bool,
-    pub texture: Option<usize>,
+    pub material: super::material::Material,
+    pub normals: [[f32; 3]; 3],
+    pub tangents: [[f32; 4]; 3],
     pub uv: [[f32; 2]; 3],
 }

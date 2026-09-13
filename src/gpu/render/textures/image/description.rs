@@ -3,7 +3,7 @@ use super::*;
 pub(super) fn get(texture: &Texture) -> vk::ImageCreateInfo<'static> {
     vk::ImageCreateInfo::default()
         .image_type(vk::ImageType::TYPE_2D)
-        .format(vk::Format::R8G8B8A8_SRGB)
+        .format(format::of(texture))
         .extent(vk::Extent3D {
             width: texture.width,
             height: texture.height,

@@ -1,6 +1,6 @@
 # Native Vulkan glTF/GLB rendering
 
-`gpu.render_gltf(data, options)` renders a **static, opaque base-color preview**
+`gpu.render_gltf(data, options)` renders a **static, opaque metallic-roughness PBR view**
 of a glTF 2.0 scene on the explicitly granted Vulkan hardware device. This is
 actual GPU rasterization with a depth attachment and fenced image readback—not
 a software renderer, browser-engine delegation, or a device-info probe.
@@ -40,14 +40,16 @@ fn main() {
 
 The result includes `png` bytes, tightly packed top-to-bottom `rgba` bytes,
 `width`, `height`, `triangles`, `backend: "vulkan"`, and
-`material_mode: "base-color-preview"`.
+`material_mode: "metallic-roughness-pbr"` (or `unlit`). See [PBR materials](gltf-pbr.md).
 
 Options:
 - `width`, `height`: positive integer dimensions, default 256×256.
 - `eye`, `target`, `up`: three-number camera vectors. The default camera fits
   world-space scene bounds. `up` defaults to `[0, 1, 0]`.
 - `fov`: vertical field of view in degrees, strictly between 1 and 179; default 45.
-- `unlit`: set `true` to disable the fixed preview lighting.
+- `unlit`: set `true` for direct base-color output without PBR/tone mapping.
+- `light_direction`, `light_color`, `light_intensity`, `ambient`, `exposure`:
+  explicit preview lighting settings; see [PBR lighting](gltf-pbr.md).
 - `images`: map of external image URIs to explicitly supplied PNG/JPEG bytes.
   See [base-color textures](gltf-textures.md) for sources, filtering and budgets.
 - `buffers`: map of URI strings to supplied bytes (or raw UTF-8 strings). For a
@@ -65,14 +67,15 @@ Options:
   floats or normalized unsigned byte/short components.
 - `baseColorFactor`, vertex colors, PNG/JPEG base-color textures via `TEXCOORD_0`,
   sampler filtering/wrapping and mipmaps, opaque output and `KHR_materials_unlit`.
-  The default preview uses two-sided flat lighting; it is **not PBR**.
+  Metallic-roughness, normal, occlusion and emissive channels are evaluated by
+  the PBR shader with glTF sidedness and authored or generated normal frames.
 - Perspective projection, GPU clipping, interpolation, fragment color conversion
   and depth testing. CPU code loads/transforms the mesh and prepares clip-space
-  vertices; Vulkan performs the rasterization and depth ordering.
+  vertices/normals; Vulkan performs material lighting, rasterization and depth ordering.
 
-Non-base-color texture channels, transparent/masked materials, sparse accessors, morph targets,
+Transparent/masked materials, sparse accessors, morph targets,
 animation, skinning, and unsupported required extensions return explicit errors.
-Full material/PBR conformance, compressed assets, embedded camera selection,
+Full glTF/PBR-extension conformance, IBL/shadows, compressed assets, embedded camera selection,
 interactive presentation and animation are not implemented by this API.
 
 ## Limits and safety boundaries

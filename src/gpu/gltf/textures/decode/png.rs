@@ -43,6 +43,7 @@ pub(super) fn decode(
             pixels,
             sampler,
             levels,
+            srgb: true,
         },
         cost,
     ))
