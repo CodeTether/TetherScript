@@ -1,8 +1,10 @@
 //! Expand validated triangle primitives into bounded world-space geometry.
 use super::{accessor::Accessor, json::*, material, matrix, Asset, Triangle};
 use crate::value::Value;
+mod corners;
 mod optional;
 mod primitive;
+mod uv;
 use optional::optional_accessor;
 pub(super) fn append(
     asset: &Asset,
@@ -16,30 +18,18 @@ pub(super) fn append(
         if data.count % 3 != 0 || data.count / 3 > asset.maximum.saturating_sub(out.len()) {
             return Err("gltf: triangle count invalid or exceeds grant".into());
         }
+        let texture = material::texture(asset, &primitive)?;
+        let uv = uv::accessor(asset, &primitive, data.positions.count, texture.is_some())?;
         let (base, unlit) = material::color(asset, &primitive)?;
         for start in (0..data.count).step_by(3) {
             let mut triangle = Triangle {
                 points: [[0.; 3]; 3],
                 colors: [base; 3],
                 unlit,
+                texture,
+                uv: [[0.; 2]; 3],
             };
-            for corner in 0..3 {
-                let id = if let Some(a) = &data.indices {
-                    a.index(start + corner)?
-                } else {
-                    start + corner
-                };
-                let p = data.positions.values(id)?;
-                triangle.points[corner] = matrix::point(world, [p[0], p[1], p[2]])?;
-                if let Some(a) = &data.colors {
-                    for (channel, v) in a.values(id)?.iter().enumerate() {
-                        if !(0.0..=1.0).contains(v) {
-                            return Err("gltf: COLOR_0 components must be in 0..=1".into());
-                        }
-                        triangle.colors[corner][channel] *= v;
-                    }
-                }
-            }
+            corners::fill(&mut triangle, &data, &uv, world, start)?;
             out.push(triangle);
         }
     }

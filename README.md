@@ -728,7 +728,8 @@ The `gpu` capability exposes device information, bounded Vulkan buffer
 fill/readback, and `gpu.render_gltf` for depth-tested static glTF/GLB previews
 with PNG output. It does not silently fall back to software. See
 [native glTF rendering](docs/gltf.md) and [GPU access](docs/gpu.md). The existing
-browser/WebGL renderer remains software-based; full PBR/textures, animation,
+browser/WebGL renderer remains software-based. Native PNG/JPEG base-color
+textures, samplers and mipmaps are supported; full PBR, animation,
 and CUDA remain separate work.
 
 ## What is not done yet

@@ -3,10 +3,10 @@ use ash::vk;
 pub(super) fn binding() -> [vk::VertexInputBindingDescription; 1] {
     [vk::VertexInputBindingDescription::default()
         .binding(0)
-        .stride(32)
+        .stride(40)
         .input_rate(vk::VertexInputRate::VERTEX)]
 }
-pub(super) fn attributes() -> [vk::VertexInputAttributeDescription; 2] {
+pub(super) fn attributes() -> [vk::VertexInputAttributeDescription; 3] {
     [
         vk::VertexInputAttributeDescription::default()
             .location(0)
@@ -18,6 +18,11 @@ pub(super) fn attributes() -> [vk::VertexInputAttributeDescription; 2] {
             .binding(0)
             .format(vk::Format::R32G32B32A32_SFLOAT)
             .offset(16),
+        vk::VertexInputAttributeDescription::default()
+            .location(2)
+            .binding(0)
+            .format(vk::Format::R32G32_SFLOAT)
+            .offset(32),
     ]
 }
 pub(super) fn raster() -> vk::PipelineRasterizationStateCreateInfo<'static> {

@@ -7,14 +7,14 @@ fn loads_the_indexed_transformed_glb_scene() {
     let data = Value::Bytes(Rc::new(RefCell::new(
         include_bytes!("../../../examples/gltf_scene.glb").to_vec(),
     )));
-    let model = load(&data, &Value::Nil, 3000).unwrap();
+    let model = load(&data, &Value::Nil, 3000, 16 * 1024 * 1024).unwrap();
     assert_eq!(model.triangles, 2340);
     assert_eq!(model.vertices.len(), 7020);
     assert!(model
         .vertices
         .iter()
         .all(|v| v.position.iter().all(|n| n.is_finite())));
-    assert!(load(&data, &Value::Nil, 100)
+    assert!(load(&data, &Value::Nil, 100, 16 * 1024 * 1024)
         .err()
         .unwrap()
         .contains("grant"));

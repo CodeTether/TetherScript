@@ -42,3 +42,5 @@ fn narrowing_cannot_expand_payload_limits_or_select_another_device() {
 fn zero_fill_never_opens_a_driver() {
     assert!(fill::run(usize::MAX, 0, 7).unwrap().is_empty());
 }
+
+mod texture_limits;

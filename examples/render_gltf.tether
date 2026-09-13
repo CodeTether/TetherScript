@@ -18,5 +18,5 @@ fn main() {
     println("Image:", image.width, image.height, output)
 }
 
-// Static base-color preview, not full PBR. Unsupported textures, skinning,
+// Static textured base-color preview, not full PBR. Unsupported skinning,
 // animation and required extensions return errors instead of fake success.

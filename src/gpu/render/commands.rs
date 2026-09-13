@@ -9,7 +9,8 @@ pub(super) fn record(
     pipeline: &Pipeline<'_>,
     input: &Buffer<'_>,
     output: &Buffer<'_>,
-    count: u32,
+    batches: &[crate::gpu::gltf::Batch],
+    textures: &super::textures::Textures<'_>,
 ) -> Result<(), String> {
     let begin =
         vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT);
@@ -23,7 +24,19 @@ pub(super) fn record(
         t.device
             .raw
             .cmd_bind_vertex_buffers(t.command, 0, &[input.raw], &[0]);
-        t.device.raw.cmd_draw(t.command, count, 1, 0, 0);
+        for batch in batches {
+            t.device.raw.cmd_bind_descriptor_sets(
+                t.command,
+                vk::PipelineBindPoint::GRAPHICS,
+                pipeline.layout,
+                0,
+                &[textures.sets[batch.texture]],
+                &[],
+            );
+            t.device
+                .raw
+                .cmd_draw(t.command, batch.count, 1, batch.first, 0);
+        }
         t.device.raw.cmd_end_render_pass(t.command);
     }
     super::copy::record(t, target, output);

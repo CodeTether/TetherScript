@@ -58,10 +58,12 @@ fn main() {
   Driver allocations/metadata can exceed payload size. This is not a total
   process/VRAM budget. A zero-count fill is an empty no-op without driver access.
 - `gpu.narrow(limits)` is expressed with a tetherscript map as above.
-  It can only lower the limit; it cannot select another adapter or expand access.
+  It can only lower limits; it cannot select another adapter or expand access.
+  `max_texture_bytes` independently narrows the default 16 MiB texture/mip budget.
   Normal capability revocation applies to the grant and its children.
 
-Instances, logical devices, buffers, memory, command pools, and fences have
+The loader/instance is initialized lazily and retained for the process lifetime.
+Logical devices, buffers, images, memory, command pools, and fences have
 operation-scoped lifetimes and Rust cleanup paths. There are no raw pointers,
 arbitrary shaders, register access, or device-file handles exposed to scripts.
 Driver waits are synchronous: VM instruction budgets do not preempt them, and
@@ -72,8 +74,8 @@ this interface does not promise a hard wall-time deadline or driver isolation.
 The capability now also exposes `gpu.render_gltf(data, options)` for static
 opaque glTF/GLB previews with actual Vulkan rasterization and depth testing.
 See [native glTF rendering](gltf.md) for examples, supported geometry, camera
-options, PNG output, and explicit limitations. It is not full PBR/texture or
-animation support, a general Vulkan binding, or CUDA. Persistent script-owned
+options, PNG output, and explicit limitations. PNG/JPEG base-color textures are
+supported; see [textures](gltf-textures.md). It is not full PBR or animation support, a general Vulkan binding, or CUDA. Persistent script-owned
 GPU buffers and asynchronous submission remain future work.
 
 Normal tests do not require hardware. Run the opt-in real-device test explicitly:

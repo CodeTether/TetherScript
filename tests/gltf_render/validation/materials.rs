@@ -1,7 +1,7 @@
 //! validation regression case.
 use super::*;
 #[test]
-fn texture_materials_fail_explicitly_instead_of_rendering_untextured() {
+fn textured_materials_require_uv_coordinates() {
     let model = fixture();
     let Value::List(materials) = field(&model, "materials") else {
         panic!("materials")
@@ -14,5 +14,5 @@ fn texture_materials_fail_explicitly_instead_of_rendering_untextured() {
     );
     assert!(call(encoded(&model), options(64))
         .unwrap_err()
-        .contains("textured materials"));
+        .contains("TEXCOORD_0"));
 }

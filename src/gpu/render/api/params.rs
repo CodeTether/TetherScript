@@ -10,7 +10,7 @@ pub(super) fn dimensions(
     let fields = fields.borrow();
     for key in fields.keys() {
         if ![
-            "width", "height", "buffers", "eye", "target", "up", "fov", "unlit",
+            "width", "height", "buffers", "images", "eye", "target", "up", "fov", "unlit",
         ]
         .contains(&key.as_str())
         {

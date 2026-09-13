@@ -13,6 +13,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Native glTF previews now sample bounded PNG/JPEG base-color textures on Vulkan,
+  with TEXCOORD_0, filtering/wrap modes, GPU mip generation and correct sRGB
+  conversion. External images remain explicitly supplied; texture budgets can
+  be narrowed. Optional codecs leave the default build dependency-free. A lazy
+  shared Vulkan instance avoids repeated-render driver initialization churn.
+  Full PBR/transparency and animation remain separate work (`docs/gltf-textures.md`).
+
 - Added actual Vulkan rendering of bounded static glTF/GLB scenes through
   `gpu.render_gltf`: scene transforms, indexed triangle geometry, base-color/
   vertex-color previews, perspective camera, GPU depth testing and PNG readback.

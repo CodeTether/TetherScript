@@ -31,6 +31,10 @@ pub(super) fn get(authority: &GpuAuthority) -> Result<Value, String> {
             )),
         ),
         (
+            "max_texture_bytes",
+            Value::Int(authority.max_texture_bytes as i64),
+        ),
+        (
             "max_fill_bytes",
             Value::Int((authority.max_words * 4) as i64),
         ),

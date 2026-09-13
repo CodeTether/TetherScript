@@ -48,6 +48,8 @@ Options:
   world-space scene bounds. `up` defaults to `[0, 1, 0]`.
 - `fov`: vertical field of view in degrees, strictly between 1 and 179; default 45.
 - `unlit`: set `true` to disable the fixed preview lighting.
+- `images`: map of external image URIs to explicitly supplied PNG/JPEG bytes.
+  See [base-color textures](gltf-textures.md) for sources, filtering and budgets.
 - `buffers`: map of URI strings to supplied bytes (or raw UTF-8 strings). For a
   `.gltf` file, supply each external `.bin` explicitly. The loader never opens
   a filesystem path or network URL from model contents. Base64 data URIs and
@@ -61,13 +63,14 @@ Options:
 - TRIANGLES primitives, indexed or non-indexed; unsigned 8/16/32-bit indices;
   FLOAT VEC3 positions; interleaved strides/offsets; VEC3/VEC4 `COLOR_0` using
   floats or normalized unsigned byte/short components.
-- `baseColorFactor`, vertex colors, opaque output and `KHR_materials_unlit`.
+- `baseColorFactor`, vertex colors, PNG/JPEG base-color textures via `TEXCOORD_0`,
+  sampler filtering/wrapping and mipmaps, opaque output and `KHR_materials_unlit`.
   The default preview uses two-sided flat lighting; it is **not PBR**.
 - Perspective projection, GPU clipping, interpolation, fragment color conversion
   and depth testing. CPU code loads/transforms the mesh and prepares clip-space
   vertices; Vulkan performs the rasterization and depth ordering.
 
-Textures, transparent/masked materials, sparse accessors, morph targets,
+Non-base-color texture channels, transparent/masked materials, sparse accessors, morph targets,
 animation, skinning, and unsupported required extensions return explicit errors.
 Full material/PBR conformance, compressed assets, embedded camera selection,
 interactive presentation and animation are not implemented by this API.
@@ -77,7 +80,8 @@ interactive presentation and animation are not implemented by this API.
 The GPU grant's `max_words` limits both pixel count and expanded vertex payload:
 by default at most 262,144 pixels (512×512), and 1 MiB of vertex data. Each
 dimension is capped at 2,048. A smaller narrowed grant reduces these bounds.
-Documents and individual buffers are limited to 16 MiB, combined buffers to
+A separate 16 MiB decoded texture/mip limit is attenuated with `max_texture_bytes`;
+see [texture bounds](gltf-textures.md). Documents and individual buffers are limited to 16 MiB, combined buffers to
 32 MiB across at most 256 buffers, JSON nesting to 128, and scene traversal to 10,000 nodes / depth 64.
 Host JSON representation and GPU allocation overhead can exceed payload sizes.
 

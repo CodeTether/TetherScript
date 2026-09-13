@@ -6,6 +6,7 @@ impl<'a> Pipeline<'a> {
         pass: vk::RenderPass,
         width: u32,
         height: u32,
+        texture_layout: vk::DescriptorSetLayout,
     ) -> Result<Self, String> {
         let mut pipeline = Self {
             device,
@@ -16,10 +17,12 @@ impl<'a> Pipeline<'a> {
         };
         pipeline.vertex = shader(device, include_bytes!("../shaders/preview.vert.spv"))?;
         pipeline.fragment = shader(device, include_bytes!("../shaders/preview.frag.spv"))?;
+        let layouts = [texture_layout];
         pipeline.layout = unsafe {
-            device
-                .raw
-                .create_pipeline_layout(&vk::PipelineLayoutCreateInfo::default(), None)
+            device.raw.create_pipeline_layout(
+                &vk::PipelineLayoutCreateInfo::default().set_layouts(&layouts),
+                None,
+            )
         }
         .map_err(|e| failure("create pipeline layout", e))?;
         pipeline.raw = super::super::pipeline_create::create(&pipeline, pass, width, height)?;

@@ -10,35 +10,32 @@ mod material;
 mod matrix;
 mod mesh;
 mod scene;
+pub(in crate::gpu) mod textures;
 mod transform;
 use crate::value::Value;
-pub(super) struct Model {
-    pub vertices: Vec<Vertex>,
-    pub triangles: usize,
-}
-pub(super) struct Vertex {
-    pub position: [f32; 4],
-    pub color: [f32; 4],
-}
+mod geometry;
+use geometry::Triangle;
+pub(super) use geometry::{Batch, Model, Vertex};
 struct Asset {
     root: Value,
     buffers: Vec<Vec<u8>>,
     maximum: usize,
 }
-struct Triangle {
-    points: [[f32; 3]; 3],
-    colors: [[f32; 4]; 3],
-    unlit: bool,
-}
-pub(super) fn load(data: &Value, options: &Value, maximum: usize) -> Result<Model, String> {
+pub(super) fn load(
+    data: &Value,
+    options: &Value,
+    maximum: usize,
+    texture_budget: usize,
+) -> Result<Model, String> {
     let (root, bin) = container::parse(data)?;
     let asset = Asset {
         buffers: buffers::load(&root, bin, options)?,
         root,
         maximum,
     };
-    let triangles = scene::load(&asset)?;
-    camera::project(triangles, options)
+    let mut triangles = scene::load(&asset)?;
+    let textures = textures::load(&asset, &mut triangles, options, texture_budget)?;
+    camera::project(triangles, options, textures)
 }
 
 #[cfg(test)]

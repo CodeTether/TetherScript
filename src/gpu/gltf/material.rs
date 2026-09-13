@@ -1,6 +1,8 @@
 //! Explicit base-color preview materials, with unsupported effects rejected.
 use super::{json::*, Asset};
 use crate::value::Value;
+mod texture;
+pub(super) use texture::texture;
 pub(super) fn color(asset: &Asset, primitive: &Value) -> Result<([f32; 4], bool), String> {
     let id = field(primitive, "material");
     if matches!(id, Value::Nil) {
@@ -8,9 +10,6 @@ pub(super) fn color(asset: &Asset, primitive: &Value) -> Result<([f32; 4], bool)
     }
     let material = item(&asset.root, "materials", index(&id, "material")?)?;
     let pbr = field(&material, "pbrMetallicRoughness");
-    if !matches!(field(&pbr, "baseColorTexture"), Value::Nil) {
-        return Err("gltf: textured materials are not yet supported by base-color preview".into());
-    }
     if text(&field(&material, "alphaMode")).is_some_and(|s| s != "OPAQUE") {
         return Err("gltf: transparent/masked materials are not yet supported".into());
     }
