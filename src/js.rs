@@ -14,6 +14,8 @@ use std::rc::Rc;
 
 use crate::value::Value;
 
+mod hex_number;
+
 thread_local! {
     static ARRAY_PROPS: RefCell<HashMap<usize, HashMap<String, JsValue>>> =
         RefCell::new(HashMap::new());
@@ -2138,11 +2140,10 @@ impl Lexer {
     }
 
     fn number(&mut self, first: char) -> Result<TokenKind, String> {
-        let mut s = String::new();
-        if first == '.' {
-            s.push('0');
+        if let Some(number) = hex_number::lex(self, first)? {
+            return Ok(TokenKind::Number(number));
         }
-        s.push(first);
+        let mut s = first.to_string();
         while matches!(self.peek(), Some(c) if c.is_ascii_digit() || c == '.') {
             s.push(self.advance().unwrap());
         }
