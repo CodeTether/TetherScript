@@ -13,8 +13,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 5
         with:
-          fetch-depth: 0
+          github-server-url: https://forgejo.quantum-forge.io
+          fetch-depth: 32
       - uses: https://github.com/dtolnay/rust-toolchain@stable
         with:
           # Reproduce the source snapshot's development toolchain, not a floating release.
