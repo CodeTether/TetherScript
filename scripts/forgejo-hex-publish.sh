@@ -5,6 +5,9 @@ set -euo pipefail
 : "${FORGEJO_TOKEN:?Forgejo job token is required}"
 : "${GITHUB_API_URL:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_SHA:?}"
 test "$(cat release-artifacts/SOURCE_REVISION)" = "$GITHUB_SHA"
+# An older successful run must not publish after a newer fix was pushed.
+latest=$(git ls-remote origin refs/heads/fix/js-hex-literals | cut -f1)
+test "$latest" = "$GITHUB_SHA"
 (cd release-artifacts && sha256sum --check SHA256SUMS && sha256sum --check ARCHIVE_SHA256SUMS)
 api="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
 tag="js-hex-literals-${GITHUB_SHA:0:12}"

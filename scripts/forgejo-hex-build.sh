@@ -11,9 +11,9 @@ cargo --version
 # Include the lexer change, not just the subsequent CI-only commit, in the ratchet.
 bash check_file_limits.sh 2177677^
 cargo fmt --check
-cargo clippy --locked -- -D warnings
 cargo test --locked --lib js::hex_number
 cargo test --locked --test js_hex_literals
+cargo clippy --locked -- -D warnings
 cargo test --locked
 cargo test --locked --doc
 RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps
