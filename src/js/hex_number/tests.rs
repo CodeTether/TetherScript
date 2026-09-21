@@ -1,6 +1,15 @@
 use super::super::{Lexer, TokenKind};
 
 #[test]
+fn unicode_whitespace_delimits_hexadecimal_numbers() {
+    for space in ['\u{a0}', '\u{2028}', '\u{2029}'] {
+        let tokens = Lexer::new(&format!("0xFF{space}+1")).tokenize().unwrap();
+        assert_eq!(tokens[0].kind, TokenKind::Number(255.0));
+        assert_eq!(tokens[1].kind, TokenKind::Plus);
+    }
+}
+
+#[test]
 fn hex_tokens_preserve_delimiters_and_locations() {
     let tokens = Lexer::new("\n  0x1000000:0XfF+0x0;").tokenize().unwrap();
     assert_eq!(tokens[0].kind, TokenKind::Number(16777216.0));

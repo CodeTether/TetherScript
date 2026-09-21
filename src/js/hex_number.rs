@@ -18,7 +18,7 @@ pub(super) fn lex(lexer: &mut Lexer, first: char) -> Result<Option<f64>, String>
         lexer.advance();
     }
     if lexer.pos == start
-        || matches!(lexer.peek(), Some(c) if c.is_alphanumeric() || c == '_' || c == '$' || c == '\\' || !c.is_ascii())
+        || matches!(lexer.peek(), Some(c) if c.is_alphanumeric() || c == '_' || c == '$' || c == '\\' || (!c.is_ascii() && !c.is_whitespace()))
     {
         return Err(format!("Invalid hexadecimal number at {line}:{col}"));
     }
