@@ -13,6 +13,7 @@ cargo --version
 bash check_file_limits.sh 2177677^
 cargo fmt --check
 cargo test --locked --lib js::hex_number
+bash scripts/forgejo-browser-diagnose.sh
 cargo test --locked --test js_hex_literals
 cargo clippy --locked -- -D warnings
 # Diagnose the two browser-host stalls independently before the full serial gate.
