@@ -6,6 +6,8 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Avoid the custom default image that stalls even on `id -u` in DinD.
+    container: node:20-bookworm
     timeout-minutes: 120
     permissions:
       contents: write

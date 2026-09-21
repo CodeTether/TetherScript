@@ -6,6 +6,7 @@ mkdir -p release-evidence release-artifacts
 exec > >(tee release-evidence/build.log) 2>&1
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 git rev-parse HEAD | tee release-artifacts/SOURCE_REVISION
+test "$(uname -m)" = x86_64
 rustc --version
 cargo --version
 # Include the lexer change, not just the subsequent CI-only commit, in the ratchet.
