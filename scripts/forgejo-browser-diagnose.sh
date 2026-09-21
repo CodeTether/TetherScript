@@ -2,9 +2,9 @@
 # Capture a bounded, symbolized unit-suite stall in Forgejo, without logging arguments.
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'Run diagnostics in Forgejo Actions.' >&2; exit 1; }
-if ! command -v gdb >/dev/null; then
+if ! command -v gdb >/dev/null || ! command -v jq >/dev/null; then
   apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gdb
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gdb jq
 fi
 cargo test --locked --lib --no-run --message-format=json > release-evidence/unit-artifacts.jsonl
 binary=$(jq -r 'select(.reason == "compiler-artifact" and .profile.test and .target.kind == ["lib"]) | .executable // empty' release-evidence/unit-artifacts.jsonl | tail -1)
