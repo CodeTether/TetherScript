@@ -15,6 +15,8 @@ jobs:
           fetch-depth: 0
       - uses: https://github.com/dtolnay/rust-toolchain@stable
         with:
+          # Reproduce the source snapshot's development toolchain, not a floating release.
+          toolchain: '1.97.1'
           components: clippy,rustfmt
       - name: Check, test, and build the exact revision
         env:
