@@ -9,11 +9,14 @@ git rev-parse HEAD | tee release-artifacts/SOURCE_REVISION
 test "$(uname -m)" = x86_64
 rustc --version
 cargo --version
+if ! command -v jq >/dev/null; then
+  apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq jq
+fi
 # Include the lexer change, not just the subsequent CI-only commit, in the ratchet.
 bash check_file_limits.sh 2177677^
 cargo fmt --check
 cargo test --locked --lib js::hex_number
-bash scripts/forgejo-browser-diagnose.sh
 cargo test --locked --test js_hex_literals
 cargo clippy --locked -- -D warnings
 # Diagnose the two browser-host stalls independently before the full serial gate.
