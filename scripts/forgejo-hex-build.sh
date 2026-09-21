@@ -15,7 +15,10 @@ cargo fmt --check
 cargo test --locked --lib js::hex_number
 cargo test --locked --test js_hex_literals
 cargo clippy --locked -- -D warnings
-cargo test --locked
+# Diagnose the two browser-host stalls independently before the full serial gate.
+timeout 180s cargo test --locked --lib keyboard_type_appends_to_the_focused_element -- --test-threads=1
+timeout 180s cargo test --locked --lib traversal_restores_page_script_globals -- --test-threads=1
+timeout 20m cargo test --locked -- --test-threads=1
 cargo test --locked --doc
 RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps
 features=gpu-vulkan,openssl-tls,tera
