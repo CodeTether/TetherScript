@@ -11,8 +11,12 @@ binary=$(jq -r 'select(.reason == "compiler-artifact" and .profile.test and .tar
 test -x "$binary"
 set +e
 timeout --signal=INT --kill-after=30s 180s gdb --batch \
-  -ex 'set pagination off' -ex 'set print frame-arguments none' \
-  -ex run -ex 'thread apply all bt 35' \
+  -ex 'set pagination off' -ex 'set confirm off' -ex 'set print frame-arguments none' \
+  -ex start \
+  -ex 'python import os, signal, threading; pid = gdb.selected_inferior().pid; assert pid > 0; timer = threading.Timer(60, lambda: os.kill(pid, signal.SIGSTOP)); timer.daemon = True; timer.start()' \
+  -ex continue -ex 'python timer.cancel()' \
+  -ex 'thread apply all bt 35' \
+  -ex 'python gdb.execute("quit 124" if gdb.selected_inferior().pid else "quit")' \
   --args "$binary" --test-threads=1 --nocapture 2>&1 | tee release-evidence/browser-unit-backtrace.log
 status=${PIPESTATUS[0]}
 set -e
