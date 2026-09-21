@@ -1,0 +1,33 @@
+name: Hexadecimal literal prerelease
+on:
+  push:
+    branches: [fix/js-hex-literals]
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy,rustfmt
+      - name: Check, test, and build the exact revision
+        env:
+          CARGO_BUILD_JOBS: '4'
+          CARGO_TERM_COLOR: never
+        run: bash scripts/forgejo-hex-build.sh
+      - name: Publish checksummed prerelease
+        env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/forgejo-hex-publish.sh
+      - name: Retain build and publication evidence
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: hex-release-evidence
+          path: release-evidence/
