@@ -22,7 +22,7 @@ cargo clippy --locked -- -D warnings
 # Diagnose the two browser-host stalls independently before the full serial gate.
 timeout 180s cargo test --locked --lib keyboard_type_appends_to_the_focused_element -- --test-threads=1
 timeout 180s cargo test --locked --lib traversal_restores_page_script_globals -- --test-threads=1
-timeout 20m cargo test --locked -- --test-threads=1
+bash scripts/forgejo-nextest.sh
 cargo test --locked --doc
 RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps
 features=gpu-vulkan,openssl-tls,tera

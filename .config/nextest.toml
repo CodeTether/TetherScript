@@ -1,0 +1,8 @@
+# Each test runs in a fresh process; do not filter out browser or lexer coverage.
+[profile.ci]
+fail-fast = false
+test-threads = 2
+slow-timeout = { period = "30s", terminate-after = 6 }
+
+[profile.ci.junit]
+path = "junit.xml"
