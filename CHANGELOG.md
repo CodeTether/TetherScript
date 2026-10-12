@@ -13,6 +13,10 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- The terminal coding workbench now enables GPU previews by default. The explicit
+  runtime `--grant-gpu` permission remains required; `--no-gpu` selects editor-only
+  mode. The old script-side `--gpu` flag remains accepted for compatibility.
+
 - Added a modular terminal-only coding workbench example with scoped project
   browsing, transactional line edits, undo, save-conflict detection, and explicit
   check/run. Optional Vulkan glTF previews display directly in terminal cells.

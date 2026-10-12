@@ -23,6 +23,6 @@ fi
 export KV_PROVIDER_CONFIG
 root="${KV_PROJECT_ROOT:-$PWD}"
 if [[ "${KV_GPU:-0}" == off ]]; then
-    exec tetherscript run --grant-fs "$root" "$repo/examples/coding_tui.tether" -- --provider-env "$@"
+    exec tetherscript run --grant-fs "$root" "$repo/examples/coding_tui.tether" -- --provider-env --no-gpu "$@"
 fi
-exec tetherscript run --grant-fs "$root" --grant-gpu "${KV_GPU:-0}" "$repo/examples/coding_tui.tether" -- --provider-env --gpu "$@"
+exec tetherscript run --grant-fs "$root" --grant-gpu "${KV_GPU:-0}" "$repo/examples/coding_tui.tether" -- --provider-env "$@"

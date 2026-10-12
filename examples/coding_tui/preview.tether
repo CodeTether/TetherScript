@@ -4,7 +4,7 @@ import "./state.tether" as state
 import "./bounds.tether" as bounds
 fn render(previous, path) {
     let mut s = state.copy(previous)
-    if !s.gpu_enabled { return Err("GPU disabled: launch with --grant-gpu 0 before the script and -- --gpu after it") }
+    if !s.gpu_enabled { return Err("GPU disabled: remove --no-gpu and launch with --grant-gpu 0 before the script") }
     if path == "" { return Err("Usage: :preview PATH.glb (self-contained glTF also accepted)") }
     let data = fs.read(path)?
     let size = tui_size()

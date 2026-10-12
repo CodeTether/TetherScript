@@ -13,7 +13,7 @@ fn create(root) {
     s.pane = "files"
     s.output = "No output yet. c checks a saved file; r asks before running it."
     s.status = "Ready"
-    s.gpu = "disabled; launch with --grant-gpu 0 ... -- --gpu"
+    s.gpu = "not initialized"
     s.gpu_enabled = false
     s.preview = []
     s.running = true

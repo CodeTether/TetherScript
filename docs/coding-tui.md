@@ -60,15 +60,19 @@ repository build policy unless the maintainer explicitly overrides it.
 
 ```bash
 # GPU + terminal UI, no provider configuration needed:
-tetherscript run --grant-fs . --grant-gpu 0 examples/coding_tui.tether -- --gpu
+tetherscript run --grant-fs . --grant-gpu 0 examples/coding_tui.tether
 
 # Deliberately disable GPU features:
-tetherscript run --grant-fs . examples/coding_tui.tether
+tetherscript run --grant-fs . examples/coding_tui.tether -- --no-gpu
 ```
 
-The `--gpu` script switch requires the explicit `--grant-gpu` CLI grant. Driver or
-adapter failure is an error, never a switch to CPU rendering. The GPU renders
-**asset previews**; it does not accelerate text editing or open a native window.
+GPU previews are enabled by default; the extra script-side `--gpu` is no longer
+needed (it remains accepted for compatibility). The runtime still requires the
+explicit `--grant-gpu` grant. Missing grants, drivers or adapters stop startup with
+an error; the app never silently switches to editor-only mode. Use `--no-gpu`
+explicitly for that mode; `--gpu` and `--no-gpu` together are rejected. `--plain`
+only changes terminal presentation. The GPU renders **asset previews**; it does
+not accelerate text editing or open a native window.
 Use an ANSI truecolor terminal with a Unicode half-block glyph (`▀`). Set
 `COLUMNS` and `LINES` to the desired dimensions; the runtime's size API reads
 these environment variables rather than live terminal resize events.

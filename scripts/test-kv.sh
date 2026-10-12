@@ -10,6 +10,12 @@ for version in 1 2; do
     grep -q 'Vault configuration loaded (not contacted)' "$evidence/kv-v$version.log"
     grep -q 'Workbench closed.' "$evidence/kv-v$version.log"
 done
+if [[ "${TEST_GPU:-0}" == 1 ]]; then
+    printf 'q\n' | env -u KV_GPU bash ./kv --plain > "$evidence/kv-default-gpu.log" 2>&1
+    grep -q 'GPU: ' "$evidence/kv-default-gpu.log"
+    ! grep -q 'GPU: Not enabled' "$evidence/kv-default-gpu.log"
+    grep -q 'Workbench closed.' "$evidence/kv-default-gpu.log"
+fi
 for failure in token read invalid; do
     if KV_TEST_FAILURE="$failure" bash ./kv --plain < /dev/null > "$evidence/kv-$failure.log" 2>&1; then
         echo "kv unexpectedly accepted $failure" >&2

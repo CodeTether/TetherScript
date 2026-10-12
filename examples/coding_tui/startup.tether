@@ -1,0 +1,25 @@
+// GPU previews default on; authorization still comes only from the runtime grant.
+import "./state.tether" as state
+fn gpu_enabled(args) {
+    if args.contains("--gpu") && args.contains("--no-gpu") {
+        return Err("Choose either --gpu or --no-gpu, not both")
+    }
+    return Ok(!args.contains("--no-gpu"))
+}
+fn configure(previous, args) {
+    let mut s = state.copy(previous)
+    if !gpu_enabled(args)? {
+        s.gpu = "disabled explicitly (--no-gpu)"
+        s.gpu_enabled = false
+        return Ok(s)
+    }
+    if !global_defined("gpu") {
+        return Err("GPU is enabled by default. Add --grant-gpu 0 before the script, or -- --no-gpu for editor-only mode.")
+    }
+    let info = gpu.info()?
+    s.gpu = info.name
+    s.gpu_enabled = true
+    return Ok(s)
+}
+export gpu_enabled
+export configure

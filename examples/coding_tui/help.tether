@@ -29,8 +29,9 @@ fn text() {
         "WARNING: runtime ambient host tools mean run is NOT sandboxed.\n" +
         ":preview PATH       Vulkan glTF/GLB -> truecolor terminal pixels\n" +
         ":quit / :quit!      quit / explicitly discard unsaved changes\n" +
-        "Launch: tetherscript run --grant-fs . examples/coding_tui.tether\n" +
-        "GPU: add --grant-gpu 0 before script, -- --gpu after script\n" +
+        "Launch: tetherscript run --grant-fs . --grant-gpu 0 examples/coding_tui.tether\n" +
+        "GPU previews default on; --gpu remains accepted for compatibility.\n" +
+        "Add -- --no-gpu for an explicit editor-only session.\n" +
         "--plain after script prints frames without alternate screen."
 }
 export text

@@ -10,17 +10,18 @@ for backend in vm interp; do
     mkdir "$evidence/$backend"
     VAULT_TOKEN=test-only KV_PROVIDER_CONFIG=test-only tetherscript run "--$backend" --grant-fs "$evidence/$backend" examples/coding_tui/io_test.tether > "$evidence/io-$backend.log" 2>&1
     printf ':open examples/hello.tether\n:replace 1 // not saved\n:quit\n:undo\n:quit\n' |
-        tetherscript run "--$backend" --grant-fs . examples/coding_tui.tether > "$evidence/session-$backend.ansi" 2> "$evidence/session-$backend.stderr"
+        tetherscript run "--$backend" --grant-fs . examples/coding_tui.tether -- --no-gpu > "$evidence/session-$backend.ansi" 2> "$evidence/session-$backend.stderr"
     grep -q 'UNSAVED' "$evidence/session-$backend.ansi"
     grep -q 'Workbench closed.' "$evidence/session-$backend.ansi"
     test ! -s "$evidence/session-$backend.stderr"
 done
 bash scripts/test-coding-tui-guided.sh "$evidence"
+bash scripts/test-coding-tui-startup.sh "$evidence"
 bash scripts/test-kv.sh "$evidence"
 if [[ "${TEST_GPU:-0}" == 1 ]]; then
     for backend in vm interp; do
         printf 'p\nexamples/gltf_pbr_scene.glb\nq\n' |
-            tetherscript run "--$backend" --grant-fs . --grant-gpu "${KV_GPU:-0}" examples/coding_tui.tether -- --gpu > "$evidence/gpu-$backend.ansi" 2> "$evidence/gpu-$backend.stderr"
+            tetherscript run "--$backend" --grant-fs . --grant-gpu "${KV_GPU:-0}" examples/coding_tui.tether > "$evidence/gpu-$backend.ansi" 2> "$evidence/gpu-$backend.stderr"
         grep -q 'vulkan | 3168 triangles' "$evidence/gpu-$backend.ansi"
         grep -q '38;2;' "$evidence/gpu-$backend.ansi"
         test ! -s "$evidence/gpu-$backend.stderr"

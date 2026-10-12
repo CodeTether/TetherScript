@@ -648,7 +648,7 @@ fallback unless `CODETETHER_DISABLE_ENV_FALLBACK=1` is set.
 ## Terminal coding workbench
 
 `examples/coding_tui.tether` is a modular, terminal-only editor with project
-browsing, line edits/undo, guarded saving, explicit check/run, and real Vulkan
+browsing, line edits/undo, guarded saving, explicit check/run, and default-on Vulkan
 glTF previews displayed as truecolor terminal cells. It uses the installed
 runtime, not a native window. The `./kv` launcher creates a Vault role token and
 loads `api_key` and `base_url` from the explicitly configured `KV_PROVIDER_PATH`;

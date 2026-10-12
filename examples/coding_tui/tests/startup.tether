@@ -1,0 +1,18 @@
+// Default selection is pure; explicit opt-out never needs a GPU grant or driver.
+import "../startup.tether" as startup
+import "../state.tether" as state
+fn run() {
+    assert(startup.gpu_enabled([]).unwrap(), "GPU defaults on")
+    assert(startup.gpu_enabled(["--plain"]).unwrap(), "plain output does not disable GPU")
+    assert(startup.gpu_enabled(["--gpu"]).unwrap(), "legacy explicit GPU flag")
+    assert(!startup.gpu_enabled(["--no-gpu"]).unwrap(), "explicit editor-only mode")
+    assert(startup.gpu_enabled(["--gpu", "--no-gpu"]).is_err(), "conflicting flags")
+    let mut original = state.create(".")
+    original.gpu_enabled = true
+    original.gpu = "fixture adapter"
+    let disabled = startup.configure(original, ["--no-gpu"]).unwrap()
+    assert(!disabled.gpu_enabled, "opt-out clears capability-dependent UI state")
+    assert(disabled.gpu.contains("explicitly"), "opt-out is named")
+    assert(original.gpu_enabled && original.gpu == "fixture adapter", "original unchanged")
+}
+export run

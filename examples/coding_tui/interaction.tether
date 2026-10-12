@@ -30,7 +30,7 @@ fn dispatch(previous, input) {
     prompts["f"] = "find"; prompts["g"] = "goto"
     if prompts.contains(key) {
         if ["e", "i", "d", "f", "g"].contains(key) { state.require_buffer(s)? }
-        if key == "p" && !s.gpu_enabled { return Err("GPU preview is disabled. Restart with --grant-gpu 0 and -- --gpu.") }
+        if key == "p" && !s.gpu_enabled { return Err("GPU disabled. Remove --no-gpu and restart with --grant-gpu 0 before the script.") }
         s.intent = prompts[key]
         s.status = "Follow the prompt below. /cancel returns without changes."
         return Ok(s)
