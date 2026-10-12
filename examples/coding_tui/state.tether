@@ -19,6 +19,7 @@ fn create(root) {
     s.running = true
     s.provider = nil
     s.registry = nil
+    s.agent = nil
     s.provider_status = "not configured"
     s.intent = ""
     s.edit_line = 0

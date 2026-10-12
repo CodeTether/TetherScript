@@ -1,0 +1,34 @@
+// Mirrors resolved_chatgpt_account_id + extract_chatgpt_account_id_from_jwt.
+fn decode_segment(segment) {
+    let mut b64 = segment.replace("-", "+").replace("_", "/")
+    while b64.len() % 4 != 0 { b64 = b64 + "=" }
+    let raw = base64_decode(b64)
+    if raw.is_err() { return nil }
+    let text = raw.unwrap()
+    if type_of(text) != "str" { return nil }
+    let value = json_parse(text)
+    return if type_of(value) == "map" { value } else { nil }
+}
+fn from_jwt(jwt) {
+    if type_of(jwt) != "str" { return nil }
+    let parts = jwt.split(".")
+    if parts.len() < 2 { return nil }
+    let claims = decode_segment(parts[1])
+    if claims == nil { return nil }
+    let auth = claims["https://api.openai.com/auth"]
+    if type_of(auth) == "map" && type_of(auth.chatgpt_account_id) == "str" { return auth.chatgpt_account_id }
+    if type_of(claims.chatgpt_account_id) == "str" { return claims.chatgpt_account_id }
+    let orgs = claims.organizations
+    if type_of(orgs) == "list" && orgs.len() > 0 && type_of(orgs[0]) == "map" && type_of(orgs[0].id) == "str" { return orgs[0].id }
+    return nil
+}
+fn resolve(c) {
+    if type_of(c.chatgpt_account_id) == "str" && c.chatgpt_account_id != "" { return Ok(c.chatgpt_account_id) }
+    let from_id = from_jwt(c.id_token)
+    if from_id != nil { return Ok(from_id) }
+    let from_access = from_jwt(c.access_token)
+    if from_access != nil { return Ok(from_access) }
+    return Err("ChatGPT account ID unavailable; re-run `codetether auth codex`.")
+}
+export resolve
+export from_jwt

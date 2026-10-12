@@ -1,0 +1,22 @@
+// Mirrors the output_item.done / failure arms of parse_responses_event.
+fn item_done(r, item) {
+    if item.type == "reasoning" && type_of(item.encrypted_content) == "str" { r.reasoning.push(item) }
+    if item.type == "function_call" {
+        let mut c = map()
+        c.id = if type_of(item.call_id) == "str" { item.call_id } else { item.id }
+        c.name = item.name
+        c.arguments = if type_of(item.arguments) == "str" { item.arguments } else { "\{\}" }
+        r.calls.push(c)
+    }
+    if item.type == "message" && type_of(item.content) == "list" {
+        for part in item.content { if part.type == "output_text" { r.message_text = r.message_text + part.text } }
+    }
+}
+fn failure(e, label) {
+    let resp = e.response
+    if type_of(resp) == "map" && type_of(resp.error) == "map" && type_of(resp.error.message) == "str" { return label + ": " + resp.error.message }
+    if type_of(resp) == "map" && type_of(resp.incomplete_details) == "map" { return label + ": " + str(resp.incomplete_details.reason) }
+    return label
+}
+export item_done
+export failure

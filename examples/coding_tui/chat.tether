@@ -1,0 +1,48 @@
+// Chat input: plain text is a prompt; y/n answer approvals; /commands switch views.
+import "./state.tether" as state
+import "./agent/agent.tether" as agent
+import "./interaction.tether" as interaction
+fn command(s, input) {
+    let words = input.trim().split(" ")
+    let name = words[0]
+    let rest = input.trim().replace(name, "").trim()
+    if name == "/model" {
+        if rest == "" { return Err("Usage: /model NAME (current: " + s.agent.model + ")") }
+        s.agent.model = rest
+        s.status = "Model set to " + rest
+        return Ok(s)
+    }
+    if name == "/clear" { s.agent.history = []; s.agent.transcript = []; s.agent.pending = []; s.status = "Conversation cleared"; return Ok(s) }
+    let mut keys = map()
+    keys["/files"] = "b"; keys["/editor"] = "v"; keys["/home"] = "h"; keys["/help"] = "?"
+    keys["/quit"] = "q"; keys["/providers"] = "l"; keys["/output"] = "t"
+    if keys.contains(name) { return interaction.dispatch(s, keys[name]) }
+    return Err("Unknown command " + name + ". Try /files /editor /model /clear /help /quit")
+}
+fn turn_env(base, provider) {
+    let mut e = map()
+    e.root = base.root
+    e.send = base.send
+    e.provider = provider
+    return e
+}
+fn dispatch(previous, base, input) {
+    let mut s = state.copy(previous)
+    let text = input.trim()
+    if text == "" { return Ok(s) }
+    if text.starts_with("/") { return command(s, text) }
+    if text.starts_with(":") || ["q", "quit", "exit"].contains(text.lower()) { return interaction.dispatch(s, text) }
+    if s.agent == nil { return Err("No provider loaded. Start with ./kv.") }
+    let env = turn_env(base, s.provider)
+    if s.agent.pending.len() > 0 {
+        if text == "y" || text == "yes" { agent.decide(env, s.agent, true)? } else if text == "n" || text == "no" { agent.decide(env, s.agent, false)? } else {
+            return Err("Approve with y or deny with n first.")
+        }
+    } else {
+        agent.prompt(env, s.agent, text)?
+    }
+    s.status = if s.agent.pending.len() > 0 { "Approval needed (y/n)" } else { "Ready. Model: " + s.agent.model }
+    s.top = 999999
+    return Ok(s)
+}
+export dispatch

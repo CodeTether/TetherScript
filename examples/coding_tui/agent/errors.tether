@@ -1,0 +1,18 @@
+// Mirrors format_openai_api_error + validate_http_response retry annotation.
+import "./strings.tether" as strings
+fn format(status, body, model) {
+    if status == 401 && body.contains("Missing scopes: model.request") {
+        return "OpenAI Codex OAuth token is missing required scope `model.request` for model `" + model + "`. Re-run `codetether auth codex`."
+    }
+    if status == 401 && (body.contains("chatgpt-account-id") || body.contains("ChatGPT-Account-ID") || body.contains("workspace")) {
+        return "OpenAI Codex auth is missing a ChatGPT workspace/account identifier. Re-run `codetether auth codex --device-code`."
+    }
+    return "OpenAI API error (" + str(status) + "): " + strings.clip(body, 2000)
+}
+fn annotate(message, headers) {
+    let retry = headers["retry-after"]
+    if type_of(retry) == "str" && parse_int(retry.trim()).is_ok() { return message + " [retry_after_seconds=" + retry.trim() + "]" }
+    return message
+}
+export format
+export annotate

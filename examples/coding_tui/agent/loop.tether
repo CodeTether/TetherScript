@@ -1,0 +1,44 @@
+// Agent turn driver: provider rounds + tool execution; pauses for approvals.
+import "./client.tether" as client
+import "./session.tether" as session
+import "./records.tether" as records
+import "./tools.tether" as tools
+fn max_steps() { return 25 }
+// Runs until the model replies without tool calls, needs approval, or fails.
+fn advance(env, a, turn) {
+    while a.pending.len() == 0 {
+        if a.steps >= max_steps() { a.transcript.push(records.log("error", "Stopped after " + str(max_steps()) + " model rounds.")); return }
+        a.steps = a.steps + 1
+        let result = client.complete(env.send, env.provider, session.request(a), turn)
+        if result.is_err() { a.transcript.push(records.log("error", result.err())); return }
+        let r = result.unwrap()
+        a.history.push(records.assistant(r))
+        if r.text != "" { a.transcript.push(records.log("assistant", r.text)) }
+        if r.calls.len() == 0 { return }
+        for call in r.calls { a.pending.push(call) }
+        run_safe(env, a)
+    }
+}
+// Execute queued read-only calls in order; stop at the first that needs approval.
+fn run_safe(env, a) {
+    while a.pending.len() > 0 && !tools.mutating(a.pending[0].name) {
+        let call = shift(a)
+        finish(env, a, call, tools.execute(env.root, call))
+    }
+}
+fn finish(env, a, call, output) {
+    a.transcript.push(records.log("tool", tools.describe(call) + "\n" + output))
+    a.history.push(records.tool(call.id, output))
+}
+fn shift(a) {
+    let first = a.pending[0]
+    let mut rest = []
+    let mut i = 1
+    while i < a.pending.len() { rest.push(a.pending[i]); i = i + 1 }
+    a.pending = rest
+    return first
+}
+export advance
+export run_safe
+export finish
+export shift

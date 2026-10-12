@@ -1,0 +1,37 @@
+// Tool loop with fixture transport: read runs, write waits for approval, replay is correct.
+import "../agent/agent.tether" as agent
+import "../agent/session.tether" as session
+import "./agent_fixture.tether" as fx
+import "./agent_transport.tether" as transport
+fn run() {
+    let env = transport.env([
+        transport.response(200, fx.sse(fx.call_events("c1", "list_files", "\{\"path\":\".\"\}"))),
+        transport.response(200, fx.sse(fx.call_events("c2", "write_file", "\{\"path\":\"x\",\"content\":\"y\"\}"))),
+        transport.response(200, fx.sse(fx.text_events("All done.")))
+    ])
+    let mut a = session.create(".", "openai-codex")
+    a.model = "gpt-5.5"
+    agent.prompt(env, a, "hello").unwrap()
+    let sent = env.sent
+    assert(sent.len() == 2, "read tool ran automatically, write paused")
+    assert(a.pending.len() == 1 && agent.waiting(a) == "write x (1 bytes)", "approval pending")
+    assert(sent[0].url == "https://chatgpt.com/backend-api/codex/responses", "endpoint")
+    assert(!sent[0].headers.contains("x-codex-turn-state"), "no turn state on first request")
+    assert(sent[1].headers["x-codex-turn-state"] == "fixture-turn-state", "sticky turn state")
+    let second = sent[1].body.input
+    assert(second[0].role == "user" && second[1].type == "reasoning", "reasoning replayed before calls")
+    assert(second[2].type == "function_call" && second[3].type == "function_call_output", "call/output pairing")
+    assert(second[3].call_id == "c1", "output paired to call id")
+    agent.decide(env, a, false).unwrap()
+    assert(env.sent.len() == 3 && a.pending.len() == 0, "denial continues turn")
+    let last = env.sent[2].body.input
+    assert(last[last.len() - 1].output == "error: the user denied this action", "denial sent to model")
+    assert(a.transcript[a.transcript.len() - 1].text == "All done.", "final answer shown")
+    assert(!fs.exists("x").unwrap(), "denied write did not touch disk")
+    assert(agent.decide(env, a, true).is_err(), "nothing pending")
+    let failing = transport.env([transport.response(401, "Missing scopes: model.request")])
+    let mut b = session.create(".", "openai-codex")
+    agent.prompt(failing, b, "hi").unwrap()
+    assert(b.transcript[b.transcript.len() - 1].kind == "error", "401 surfaced as error")
+}
+export run

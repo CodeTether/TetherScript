@@ -1,0 +1,29 @@
+// Executes tool calls; mutating tools pause the turn until the user approves.
+import "./tools_read.tether" as reader
+import "./tools_write.tether" as writer
+fn mutating(name) { return ["write_file", "edit_file", "run_command"].contains(name) }
+fn describe(call) {
+    let args = json_parse(call.arguments)
+    if type_of(args) != "map" { return call.name }
+    if call.name == "run_command" {
+        let rest = if type_of(args.args) == "list" { " " + args.args.join(" ") } else { "" }
+        return "run: " + str(args.command) + rest
+    }
+    if call.name == "write_file" { return "write " + str(args.path) + " (" + str(str(args.content).len()) + " bytes)" }
+    if call.name == "edit_file" { return "edit " + str(args.path) }
+    return call.name + " " + str(args.path)
+}
+fn execute(root, call) {
+    let args = json_parse(call.arguments)
+    if type_of(args) != "map" { return "error: tool arguments were not a JSON object" }
+    let mut result = Err("unknown tool: " + call.name)
+    if call.name == "list_files" { result = reader.list(args) }
+    if call.name == "read_file" { result = reader.read(args) }
+    if call.name == "write_file" { result = writer.write(args) }
+    if call.name == "edit_file" { result = writer.edit(args) }
+    if call.name == "run_command" { result = writer.run(root, args) }
+    return if result.is_ok() { result.unwrap() } else { "error: " + result.err() }
+}
+export mutating
+export describe
+export execute

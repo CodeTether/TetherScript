@@ -1,0 +1,26 @@
+// Small string helpers that iterate characters (str indexing is byte-based).
+fn take(text, limit) {
+    if text.len() <= limit { return text }
+    let mut out = ""
+    for c in text {
+        if out.len() + c.len() > limit { return out }
+        out = out + c
+    }
+    return out
+}
+fn clip(text, limit) {
+    if text.len() <= limit { return text }
+    return take(text, limit) + "\n[truncated " + str(text.len() - limit) + " bytes]"
+}
+fn after(text, marker) {
+    let parts = text.split(marker)
+    let mut rest = []
+    let mut i = 1
+    while i < parts.len() { rest.push(parts[i]); i = i + 1 }
+    return rest.join(marker)
+}
+fn count(text, needle) { return text.split(needle).len() - 1 }
+export take
+export clip
+export after
+export count

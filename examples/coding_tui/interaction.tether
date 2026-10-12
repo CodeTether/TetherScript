@@ -10,6 +10,7 @@ fn dispatch(previous, input) {
     let key = input.trim().lower()
     if key == "" { return Ok(s) }
     if key == "h" || key == "home" { s.pane = "home"; s.top = 0; s.status = "Choose an action below"; return Ok(s) }
+    if key == "k" || key == "/chat" { s.pane = "chat"; s.top = 999999; s.status = "Chat with the agent"; return Ok(s) }
     if key == "b" { return browse.enter(s, s.directory) }
     if key == ".." { return browse.parent(s) }
     if key == "a" && s.pane == "files" { return browse.hidden(s) }

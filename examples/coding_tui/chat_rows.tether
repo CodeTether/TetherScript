@@ -1,0 +1,39 @@
+// Chat pane: wraps transcript entries into display rows.
+import "./text.tether" as text
+import "./wrap.tether" as wrap
+import "./agent/agent.tether" as agent
+fn label(kind) {
+    if kind == "user" { return "you" }
+    if kind == "assistant" { return "agent" }
+    if kind == "tool" { return "tool" }
+    return "error"
+}
+fn rows(s, width) {
+    let mut out = []
+    if s.agent == nil {
+        out.push("No provider loaded. Start with ./kv so Vault credentials are available.")
+        return out
+    }
+    if s.agent.transcript.len() == 0 {
+        out.push("Ask the agent to inspect, change or run something in this project.")
+        out.push("Model: " + text.safe(s.agent.model) + "   Provider: " + text.safe(s.provider_status))
+        out.push("/files browse   /editor open buffer   /model NAME   /help   /quit")
+    }
+    for entry in s.agent.transcript {
+        out.push("[" + label(entry.kind) + "]")
+        let limit = if entry.kind == "tool" { 12 } else { 400 }
+        let mut n = 0
+        for line in str(entry.text).split("\n") {
+            for part in wrap.lines(line, width - 4, 50) {
+                if n < limit { out.push("  " + part) }
+                n = n + 1
+            }
+        }
+        if n > limit { out.push("  ... (" + str(n - limit) + " more lines)") }
+        out.push("")
+    }
+    let waiting = agent.waiting(s.agent)
+    if waiting != "" { out.push(">> Approve: " + text.safe(waiting) + "  (y = allow, n = deny)") }
+    return out
+}
+export rows

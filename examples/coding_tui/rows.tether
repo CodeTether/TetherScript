@@ -1,7 +1,9 @@
 // Pane content. Sanitize all untrusted strings before giving them to tui_render.
 import "./text.tether" as text
 import "./home.tether" as home
-fn content(s) {
+import "./chat_rows.tether" as chat_rows
+fn content(s, width) {
+    if s.pane == "chat" { return chat_rows.rows(s, width) }
     if s.pane == "home" { return home.rows(s) }
     let mut rows = []
     if s.pane == "preview" { return s.preview }

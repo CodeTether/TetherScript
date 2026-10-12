@@ -1,0 +1,47 @@
+// Mirrors build_http_responses_body + convert_responses_tools + reasoning_request.
+import "./model.tether" as model
+import "./convert.tether" as convert
+fn tool_json(t) {
+    let mut out = map()
+    out.type = "function"
+    out.name = t.name
+    out.description = t.description
+    out.strict = false
+    out.parameters = t.parameters
+    return out
+}
+fn body(request) {
+    let resolved = model.resolve(request.model, request.thinking)
+    let instructions = if request.instructions == "" { model.default_instructions() } else { request.instructions }
+    let mut b = map()
+    b.model = resolved[0]
+    b.instructions = instructions
+    b.input = convert.input(request.history)
+    b.include = ["reasoning.encrypted_content"]
+    b.prompt_cache_key = "codetether:" + first_hex(sha256_hex(instructions).unwrap(), 32)
+    b.stream = true
+    b.store = false
+    b.tool_choice = "auto"
+    b.parallel_tool_calls = true
+    if request.tools.len() > 0 {
+        let mut tools = []
+        for t in request.tools { tools.push(tool_json(t)) }
+        b.tools = tools
+    }
+    if resolved[1] != "" {
+        let mut r = map()
+        r.effort = resolved[1]
+        r.summary = "auto"
+        b.reasoning = r
+    }
+    if resolved[2] != "" { b.service_tier = resolved[2] }
+    return b
+}
+// sha256 hex digest[..16] == first 32 hex characters.
+fn first_hex(hex, n) {
+    let mut out = ""
+    for c in hex { if out.len() < n { out = out + c } }
+    return out
+}
+export body
+export first_hex

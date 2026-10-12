@@ -1,6 +1,9 @@
 // User-facing command reference; command arguments are literal, not shell syntax.
 fn text() {
-    return "tetherscript coding workbench (terminal only)\n" +
+    return "tetherscript coding agent + workbench (terminal only)\n" +
+        "CHAT (default with ./kv): type a request, Enter. The agent reads files freely;\n" +
+        "writes, edits and commands wait for y (allow) or n (deny).\n" +
+        "/model NAME  /clear  /files  /editor  /providers  /help  /quit   k: back to chat\n\n" +
         "Choose a letter and press Enter. No command memorization needed.\n" +
         "b browse: type a file/folder number; .. goes up; a shows hidden\n" +
         "o open / n new: enter a path when prompted\n" +

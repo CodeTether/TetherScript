@@ -1,0 +1,44 @@
+// Agent session state: history (wire), transcript (display), pending approvals.
+import "./model.tether" as model
+import "./tool_defs.tether" as tool_defs
+fn instructions(root) {
+    return model.default_instructions() + "\n\nWorkspace root: " + root + "\nUse the provided tools to inspect and change files. Paths are relative to the workspace root."
+}
+fn configured(name, default) {
+    let value = env_get(name).unwrap_or(nil)
+    return if type_of(value) == "str" && value.trim() != "" { value.trim() } else { default }
+}
+fn default_model(provider_id) {
+    let configured_model = configured("CODETETHER_DEFAULT_MODEL", "")
+    if configured_model.contains("/") {
+        let parts = configured_model.split("/")
+        if parts[0] == provider_id || (["chatgpt", "codex"].contains(provider_id) && parts[0] == "openai-codex") {
+            return configured_model.replace(parts[0] + "/", "")
+        }
+    }
+    return "gpt-5.5"
+}
+fn create(root, provider_id) {
+    let mut a = map()
+    a.history = []
+    a.transcript = []
+    a.pending = []
+    a.busy = false
+    a.model = default_model(provider_id)
+    a.thinking = configured("CODETETHER_OPENAI_CODEX_THINKING_LEVEL", configured("CODETETHER_OPENAI_CODEX_REASONING_EFFORT", "")).lower()
+    a.instructions = instructions(root)
+    a.tools = tool_defs.definitions()
+    a.steps = 0
+    return a
+}
+fn request(a) {
+    let mut r = map()
+    r.model = a.model
+    r.thinking = a.thinking
+    r.instructions = a.instructions
+    r.history = a.history
+    r.tools = a.tools
+    return r
+}
+export create
+export request

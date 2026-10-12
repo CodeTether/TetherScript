@@ -1,0 +1,44 @@
+// Fixture transport: queued responses, recorded requests (body + headers).
+fn response(status, body) {
+    let mut r = map()
+    r.status = status
+    r.ok = status >= 200 && status < 300
+    r.headers = map()
+    r.headers["x-codex-turn-state"] = "fixture-turn-state"
+    r.body = body
+    return r
+}
+fn oauth_provider() {
+    let mut c = map()
+    c.access_token = "fixture-access"
+    c.chatgpt_account_id = "acct-fixture"
+    let mut p = map()
+    p.auth = "oauth"
+    p.credentials = c
+    return p
+}
+// Returns env; env.sent collects {body, headers}, env.queue holds responses.
+fn env(queue) {
+    let mut e = map()
+    e.root = "."
+    e.provider = oauth_provider()
+    e.sent = []
+    e.queue = queue
+    e.send = fn (method, url, payload, headers) {
+        let mut record = map()
+        record.url = url
+        record.body = json_parse(payload)
+        record.headers = headers
+        e.sent.push(record)
+        let next = e.queue[0]
+        let mut rest = []
+        let mut i = 1
+        while i < e.queue.len() { rest.push(e.queue[i]); i = i + 1 }
+        e.queue = rest
+        return Ok(next)
+    }
+    return e
+}
+export response
+export oauth_provider
+export env

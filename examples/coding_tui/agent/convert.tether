@@ -1,0 +1,47 @@
+// Mirrors convert_messages_to_responses_input / append_responses_* conversions.
+// History items: {role:"user"|"assistant"|"tool"|"developer", ...} as stored by the session.
+fn text_part(kind, text) {
+    let mut p = map()
+    p.type = kind
+    p.text = text
+    return p
+}
+fn message(role, kind, text) {
+    let mut m = map()
+    m.type = "message"
+    m.role = role
+    m.content = [text_part(kind, text)]
+    return m
+}
+fn call(c) {
+    let mut m = map()
+    m.type = "function_call"
+    m.call_id = c.id
+    m.name = c.name
+    m.arguments = c.arguments
+    return m
+}
+fn output(call_id, text) {
+    let mut m = map()
+    m.type = "function_call_output"
+    m.call_id = call_id
+    m.output = text
+    return m
+}
+fn input(history) {
+    let mut items = []
+    let mut known = []
+    for h in history {
+        if h.role == "user" && h.text != "" { items.push(message("user", "input_text", h.text)) }
+        if h.role == "developer" { items.push(message("developer", "input_text", h.text)) }
+        if h.role == "assistant" {
+            for r in h.reasoning { items.push(r) }
+            if h.text != "" { items.push(message("assistant", "output_text", h.text)) }
+            for c in h.calls { known.push(c.id); items.push(call(c)) }
+        }
+        if h.role == "tool" && known.contains(h.call_id) { items.push(output(h.call_id, h.text)) }
+    }
+    if items.len() == 0 { items.push(message("user", "input_text", "Continue from the available conversation context.")) }
+    return items
+}
+export input

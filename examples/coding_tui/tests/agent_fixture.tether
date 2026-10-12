@@ -1,0 +1,44 @@
+// Fixture Responses SSE builders (credential-free).
+fn sse(events) {
+    let mut out = ""
+    for e in events { out = out + "event: " + e.type + "\ndata: " + json_encode(e) + "\n\n" }
+    return out
+}
+fn ev(kind) {
+    let mut e = map()
+    e.type = kind
+    return e
+}
+fn completed(id) {
+    let mut c = ev("response.completed")
+    c.response = map()
+    c.response.id = id
+    return c
+}
+fn done(item) {
+    let mut d = ev("response.output_item.done")
+    d.item = item
+    return d
+}
+fn text_events(text) {
+    let mut d = ev("response.output_text.delta")
+    d.delta = text
+    return [d, completed("resp_fixture")]
+}
+fn call_events(id, name, arguments) {
+    let mut item = map()
+    item.type = "function_call"
+    item.id = "fc_" + id
+    item.call_id = id
+    item.name = name
+    item.arguments = arguments
+    let mut reason = map()
+    reason.type = "reasoning"
+    reason.id = "rs_" + id
+    reason.encrypted_content = "fixture-encrypted"
+    reason.summary = []
+    return [done(reason), done(item), completed("resp_" + id)]
+}
+export sse
+export text_events
+export call_events

@@ -7,6 +7,8 @@ echo "Evidence retained: $evidence"
 for backend in vm interp; do
     tetherscript check examples/coding_tui.tether > "$evidence/check-$backend.log" 2>&1
     tetherscript run "--$backend" examples/coding_tui/selftest.tether > "$evidence/unit-$backend.log" 2>&1
+    mkdir "$evidence/agent-$backend"
+    tetherscript run "--$backend" --grant-fs "$evidence/agent-$backend" examples/coding_tui/agent_test.tether > "$evidence/agent-$backend.log" 2>&1
     mkdir "$evidence/$backend"
     VAULT_TOKEN=test-only KV_PROVIDER_CONFIG=test-only tetherscript run "--$backend" --grant-fs "$evidence/$backend" examples/coding_tui/io_test.tether > "$evidence/io-$backend.log" 2>&1
     printf ':open examples/hello.tether\n:replace 1 // not saved\n:quit\n:undo\n:quit\n' |

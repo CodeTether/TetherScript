@@ -1,0 +1,37 @@
+// Mirrors parse_responses_event: assemble text, reasoning replay items and tool calls.
+import "./strings.tether" as strings
+import "./sse_items.tether" as items
+fn new_result() {
+    let mut r = map()
+    r.text = ""
+    r.message_text = ""
+    r.reasoning = []
+    r.calls = []
+    r.done = false
+    r.error = ""
+    r.usage = nil
+    return r
+}
+fn event(r, e) {
+    let t = e.type
+    if t == "response.output_text.delta" { r.text = r.text + e.delta }
+    if t == "response.output_item.done" && type_of(e.item) == "map" { items.item_done(r, e.item) }
+    if t == "response.completed" { r.done = true; if type_of(e.response) == "map" { r.usage = e.response.usage } }
+    if t == "response.failed" { r.error = items.failure(e, "Response failed") }
+    if t == "response.incomplete" { r.error = items.failure(e, "Response incomplete") }
+    if t == "error" { r.error = if type_of(e.message) == "str" { e.message } else { "stream error" } }
+}
+fn parse(body) {
+    let mut r = new_result()
+    for line in body.split("\n") {
+        let l = line.trim()
+        if l.starts_with("data:") {
+            let data = strings.after(l, "data:").trim()
+            if data.starts_with("\{") { let e = json_parse(data); if type_of(e) == "map" { event(r, e) } }
+        }
+    }
+    if r.text == "" { r.text = r.message_text }
+    if r.error == "" && !r.done { r.error = "stream ended before response.completed" }
+    return r
+}
+export parse

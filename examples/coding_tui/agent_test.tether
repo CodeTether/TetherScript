@@ -1,0 +1,10 @@
+// Agent tests without network. Run with: tetherscript run --grant-fs <empty dir> agent_test.tether
+import "./tests/agent_request.tether" as request
+import "./tests/agent_headers.tether" as headers
+import "./tests/agent_loop.tether" as agent_loop
+fn main() {
+    request.run()
+    headers.run()
+    agent_loop.run()
+    println("coding-tui agent tests: ok")
+}

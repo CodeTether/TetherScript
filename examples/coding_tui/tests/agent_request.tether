@@ -1,0 +1,28 @@
+// Model alias + body parity with codetether-agent openai_codex (no network).
+import "../agent/model.tether" as model
+import "../agent/body.tether" as body
+fn run() {
+    let r = model.resolve("gpt-6-astra-fast:high", "")
+    assert(r[0] == "gpt-6-astra" && r[1] == "high" && r[2] == "priority", "fast alias + level")
+    let u = model.resolve("gpt-6-astra-ultrafast", "medium")
+    assert(u[0] == "gpt-6-astra" && u[1] == "medium" && u[2] == "ultrafast", "ultrafast + configured level")
+    assert(model.resolve("gpt-5.5:ultra", "")[1] == "max", "ultra wire value")
+    assert(model.resolve("claude-x:high", "")[1] == "", "no reasoning for non-gpt")
+    assert(model.resolve("gpt-5.5:bogus", "")[0] == "gpt-5.5:bogus", "unknown level kept in model")
+    assert(model.resolve("gpt-5.4-mini-fast", "")[2] == "", "no fast tier for unlisted model")
+    let mut req = map()
+    req.model = "gpt-6-astra-fast:high"
+    req.thinking = ""
+    req.instructions = "fixture instructions"
+    req.history = []
+    req.tools = []
+    let b = body.body(req)
+    assert(b.model == "gpt-6-astra" && b.service_tier == "priority", "body model/tier")
+    assert(b.reasoning.effort == "high" && b.reasoning.summary == "auto", "reasoning object")
+    assert(b.stream && !b.store && b.parallel_tool_calls && b.tool_choice == "auto", "flags")
+    assert(b.include[0] == "reasoning.encrypted_content", "include")
+    assert(b.input[0].content[0].text == "Continue from the available conversation context.", "empty anchor")
+    assert(b.prompt_cache_key == "codetether:" + body.first_hex(sha256_hex("fixture instructions").unwrap(), 32), "cache key")
+    assert(b.prompt_cache_key.len() == 43 && !b.contains("tools"), "key length, no empty tools")
+}
+export run

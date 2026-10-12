@@ -1,0 +1,31 @@
+// Mutating tools. Callers must obtain user approval before invoking these.
+import "./strings.tether" as strings
+fn write(args) {
+    if type_of(args.path) != "str" || type_of(args.content) != "str" { return Err("write_file requires path and content") }
+    fs.write(args.path, args.content)?
+    return Ok("wrote " + str(args.content.len()) + " bytes to " + args.path)
+}
+fn edit(args) {
+    if type_of(args.path) != "str" || type_of(args.old_string) != "str" || type_of(args.new_string) != "str" {
+        return Err("edit_file requires path, old_string and new_string")
+    }
+    if args.old_string == "" { return Err("old_string must not be empty") }
+    let content = fs.read(args.path)?
+    if type_of(content) != "str" { return Err("binary file: " + args.path) }
+    let n = strings.count(content, args.old_string)
+    if n != 1 { return Err("old_string must occur exactly once; found " + str(n)) }
+    fs.write(args.path, content.replace(args.old_string, args.new_string))?
+    return Ok("edited " + args.path)
+}
+fn run(root, args) {
+    if type_of(args.command) != "str" || args.command == "" { return Err("run_command requires command") }
+    let mut argv = ["-C", root, "-u", "VAULT_TOKEN", "-u", "KV_PROVIDER_CONFIG", args.command]
+    if type_of(args.args) == "list" { for a in args.args { argv.push(str(a)) } }
+    let result = process_run("env", argv, "", 120000)?
+    let mut out = "exit=" + str(result.code) + " timed_out=" + str(result.timed_out) + "\n" + result.stdout
+    if result.stderr != "" { out = out + "\n[stderr]\n" + result.stderr }
+    return Ok(strings.clip(out, 30000))
+}
+export write
+export edit
+export run

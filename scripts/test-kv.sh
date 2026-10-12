@@ -9,7 +9,8 @@ for backend in vm interp; do
     tetherscript run "--$backend" scripts/kv/selftest.tether > "$evidence/kv-unit-$backend.log" 2>&1
     VAULT_TOKEN=fixture-token-never-real KV_PROVIDER_CONFIG="$(VAULT_TOKEN=fixture-token-never-real tetherscript run "--$backend" scripts/kv/provider.tether)" tetherscript run "--$backend" scripts/kv/tests/check_registry.tether > "$evidence/kv-fields-$backend.log" 2>&1
 done
-printf 'q\n' | env -u KV_GPU bash ./kv --plain > "$evidence/kv-default-no-gpu.log" 2>&1
+printf '/home\nq\n' | env -u KV_GPU bash ./kv --plain > "$evidence/kv-default-no-gpu.log" 2>&1
+grep -q 'you> ' "$evidence/kv-default-no-gpu.log"
 grep -q 'GPU: Not enabled' "$evidence/kv-default-no-gpu.log"
 grep -q 'Workbench closed.' "$evidence/kv-default-no-gpu.log"
 for version in 1 2; do
@@ -32,7 +33,7 @@ for failure in token list read invalid empty; do
     ! grep -q 'CODING WORKBENCH' "$evidence/kv-$failure.log"
 done
 if [[ "${TEST_GPU:-0}" == 1 ]]; then
-    printf 'q\n' | KV_GPU=0 bash ./kv --plain > "$evidence/kv-explicit-gpu.log" 2>&1
+    printf '/home\nq\n' | KV_GPU=0 bash ./kv --plain > "$evidence/kv-explicit-gpu.log" 2>&1
     grep -q 'GPU: ' "$evidence/kv-explicit-gpu.log"
     ! grep -q 'GPU: Not enabled' "$evidence/kv-explicit-gpu.log"
 fi

@@ -1,0 +1,32 @@
+// Conversation record shapes stored in session history.
+fn user(text) {
+    let mut h = map()
+    h.role = "user"
+    h.text = text
+    return h
+}
+fn assistant(result) {
+    let mut h = map()
+    h.role = "assistant"
+    h.text = result.text
+    h.reasoning = result.reasoning
+    h.calls = result.calls
+    return h
+}
+fn tool(call_id, text) {
+    let mut h = map()
+    h.role = "tool"
+    h.call_id = call_id
+    h.text = text
+    return h
+}
+fn log(kind, text) {
+    let mut l = map()
+    l.kind = kind
+    l.text = text
+    return l
+}
+export user
+export assistant
+export tool
+export log

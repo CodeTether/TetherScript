@@ -1,0 +1,31 @@
+// Public agent operations used by the TUI: send a prompt, approve/deny a tool call.
+import "./loop.tether" as loop
+import "./records.tether" as records
+import "./tools.tether" as tools
+fn new_turn() {
+    let mut t = map()
+    t.state = ""
+    return t
+}
+fn prompt(env, a, text) {
+    if a.pending.len() > 0 { return Err("Approve (y) or deny (n) the pending action first.") }
+    a.history.push(records.user(text))
+    a.transcript.push(records.log("user", text))
+    a.steps = 0
+    a.turn = new_turn()
+    loop.advance(env, a, a.turn)
+    return Ok(nil)
+}
+fn decide(env, a, approved) {
+    if a.pending.len() == 0 { return Err("Nothing is waiting for approval.") }
+    let call = loop.shift(a)
+    let output = if approved { tools.execute(env.root, call) } else { "error: the user denied this action" }
+    loop.finish(env, a, call, output)
+    loop.run_safe(env, a)
+    if a.pending.len() == 0 { loop.advance(env, a, a.turn) }
+    return Ok(nil)
+}
+fn waiting(a) { return if a.pending.len() > 0 { tools.describe(a.pending[0]) } else { "" } }
+export prompt
+export decide
+export waiting

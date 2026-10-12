@@ -1,0 +1,17 @@
+// Read-only tools: always allowed, scoped by the fs capability grant.
+import "./strings.tether" as strings
+fn list(args) {
+    let path = if type_of(args.path) == "str" && args.path != "" { args.path } else { "." }
+    let names = fs.list(path)?
+    let mut out = []
+    for n in names { if n != ".git" { out.push(n) } }
+    return Ok(strings.clip(out.join("\n"), 20000))
+}
+fn read(args) {
+    if type_of(args.path) != "str" { return Err("read_file requires path") }
+    let content = fs.read(args.path)?
+    if type_of(content) != "str" { return Err("binary file: " + args.path) }
+    return Ok(strings.clip(content, 60000))
+}
+export list
+export read

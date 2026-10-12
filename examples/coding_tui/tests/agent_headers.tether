@@ -1,0 +1,28 @@
+// Header/endpoint parity with send_chatgpt_http_response and the API-key path.
+import "../agent/request.tether" as request
+import "../agent/account.tether" as account
+import "./agent_transport.tether" as transport
+fn run() {
+    let p = transport.oauth_provider()
+    assert(request.endpoint(p) == "https://chatgpt.com/backend-api/codex/responses", "chatgpt endpoint")
+    let h = request.headers(p, "ts-1").unwrap()
+    assert(h.Authorization == "Bearer fixture-access" && h["chatgpt-account-id"] == "acct-fixture", "oauth headers")
+    assert(h.version == "0.159.1" && h["x-codex-turn-state"] == "ts-1", "version + turn state")
+    assert(h["Content-Type"] == "application/json", "content type")
+    let claims = base64_encode("\{\"https://api.openai.com/auth\":\{\"chatgpt_account_id\":\"acct-jwt\"\}\}").unwrap()
+    assert(account.from_jwt("h." + claims.replace("=", "") + ".s") == "acct-jwt", "jwt account claim")
+    let mut no_id = map()
+    no_id.access_token = "not-a-jwt"
+    assert(account.resolve(no_id).is_err(), "missing account id is an error")
+    let mut key = map()
+    key.api_key = "fixture-key"
+    key.organization = "org-fixture"
+    let mut api = map()
+    api.auth = "api-key"
+    api.credentials = key
+    assert(request.endpoint(api) == "https://api.openai.com/v1/responses", "api-key endpoint")
+    let ah = request.headers(api, "").unwrap()
+    assert(ah.Authorization == "Bearer fixture-key" && !ah.contains("version"), "api-key headers")
+    assert(ah["OpenAI-Organization"] == "org-fixture", "organization header")
+}
+export run

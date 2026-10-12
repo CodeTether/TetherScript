@@ -1,14 +1,19 @@
 // Cooked-mode input preserves terminal line editing and Unicode paste.
 // No raw mode, native window, browser or external editor is used.
 import "./interaction.tether" as interaction
+import "./chat.tether" as chat
 import "./guidance.tether" as guidance
 import "./view.tether" as view
 import "./state.tether" as state
 import "./text.tether" as text
-fn run(initial, plain) {
+fn step(s, env, input) {
+    if s.pane == "chat" && s.intent == "" { return chat.dispatch(s, env, input) }
+    return interaction.dispatch(s, input)
+}
+fn run(initial, env, plain) {
     let mut s = state.copy(initial)
-    s.pane = "home"
-    s.status = "Welcome. Start with b to browse, or o to open a file."
+    s.pane = if s.agent != nil { "chat" } else { "home" }
+    s.status = if s.agent != nil { "Ready. Model: " + s.agent.model } else { "Welcome. Start with b to browse, or o to open a file." }
     if !plain { print(tui_enter()) }
     let mut eof = false
     while s.running {
@@ -16,7 +21,7 @@ fn run(initial, plain) {
         if plain { print(tui_render(frame)) } else { tui_present(frame) }
         let event = tui_read_event(guidance.prompt(s))
         if event.is_err() { eof = true; s.running = false } else {
-            let result = interaction.dispatch(s, event.unwrap().text)
+            let result = step(s, env, event.unwrap().text)
             if result.is_err() { s.status = result.err() } else { s = result.unwrap() }
         }
     }

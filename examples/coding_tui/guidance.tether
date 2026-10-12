@@ -9,6 +9,7 @@ fn prompt(s) {
     if s.intent == "replace_text" || s.intent == "insert_text" { return "Text for line " + str(s.edit_line) + "> " }
     if s.intent == "quit" { return "Save / discard / cancel> " }
     if s.intent == "run" { return "Run trusted code? yes / no> " }
+    if s.pane == "chat" { return if s.agent != nil && s.agent.pending.len() > 0 { "Allow? y / n> " } else { "you> " } }
     if s.pane == "files" { return "File number or action> " }
     return "Action (then Enter)> "
 }
@@ -18,9 +19,10 @@ fn hints(s) {
     if s.intent == "replace_text" || s.intent == "insert_text" { return "Type the whole line; spaces are preserved. Enter = empty line. /cancel = back." }
     if ["replace", "insert", "delete", "goto"].contains(s.intent) { return "Enter a source line number. /cancel = back without changes." }
     if s.intent != "" { return "Enter the requested value. Paths are project-relative. /cancel = back." }
+    if s.pane == "chat" { return "Type a request and press Enter. /files /editor /model NAME /clear /help /quit" }
     if s.pane == "files" { return "Number: open   ..: parent   a: hidden   o: path   n: new   h: home   q: quit" }
-    if s.pane == "editor" { return "e: edit   i: insert   d: delete   s: save   u: undo   c: check   r: run   q: quit" }
-    return "b: browse   o: open   n: new   p: GPU preview   v: editor   h: home   q: quit"
+    if s.pane == "editor" { return "e: edit   i: insert   d: delete   s: save   u: undo   c: check   r: run   k: chat   q: quit" }
+    return "k: chat   b: browse   o: open   n: new   v: editor   h: home   q: quit"
 }
 export prompt
 export hints

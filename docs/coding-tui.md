@@ -51,9 +51,43 @@ startup with sanitized diagnostics, not raw Vault output. Tokens follow the
 Vault role's TTL; the launcher does not renew or revoke them at exit. Helper
 scripts in `scripts/kv/` use private stdout pipes; do not run them directly.
 
-The TUI reports **“NAME / AUTH (loaded, not contacted)”**. Loading credentials
-does not contact an AI provider or prove authentication succeeds. Provider
-requests are not wired into the editor yet.
+## Agent chat (default view)
+
+With a provider loaded, `./kv` opens the **agent chat**. Type a request and press
+Enter. Requests are built like codetether-agent's `openai_codex` provider:
+
+- `POST {base}/responses` with `model`, `instructions`, `input`,
+  `include: ["reasoning.encrypted_content"]`, `prompt_cache_key`
+  (`codetether:` + first 16 bytes of SHA-256(instructions)), `stream: true`,
+  `store: false`, `tool_choice: "auto"`, `parallel_tool_calls: true`, `tools`.
+- Model strings like `gpt-6-astra-fast:high` resolve to model, `reasoning`
+  (`effort`, `summary: "auto"`) and `service_tier` (`priority`/`ultrafast`) with
+  the same alias rules; `ultra` is sent as `max`.
+- OAuth entries go to `https://chatgpt.com/backend-api/codex/responses` with
+  `Authorization: Bearer`, `chatgpt-account-id` (stored, or decoded from the
+  id/access JWT) and `version: 0.159.1`; API-key entries use `base_url` (default
+  `https://api.openai.com/v1`). `x-codex-turn-state` is captured from the first
+  response of a turn and sent on later rounds of that turn.
+- History replays reasoning items, assistant text, `function_call` and paired
+  `function_call_output` items; an empty input gets the same continuation anchor.
+- Error text for 401 scope/account problems and `retry-after` annotation match.
+
+The default model is the `CODETETHER_DEFAULT_MODEL` model when its provider
+matches the selected one, otherwise `gpt-5.5`; `/model NAME` changes it. Reasoning
+effort honors `CODETETHER_OPENAI_CODEX_THINKING_LEVEL` /
+`..._REASONING_EFFORT`.
+
+Agent tools: `list_files` and `read_file` run automatically through the `fs`
+grant. `write_file`, `edit_file` (exact single replacement) and `run_command`
+(argv, no shell, 120s timeout, run in the project root with Vault variables
+removed) show **Approve: ... (y/n)** and run only after `y`; `n` tells the model
+the action was denied. A turn stops after 25 model rounds.
+
+**Not ported:** WebSocket transport and pooling, streamed token-by-token display
+(the reply appears when the response completes), the 401 refresh-and-retry and
+Vault persistence of rotated OAuth tokens, live `/models` discovery and stream
+recovery. A 401 shows an error; refresh tokens with CodeTether. Requests block the
+UI while running.
 
 Launcher settings:
 

@@ -1,0 +1,28 @@
+// Mirrors send_chatgpt_http_response / complete_stream_with_openai_http_responses.
+import "./model.tether" as model
+import "./account.tether" as account
+fn endpoint(provider) {
+    let base = provider.credentials.base_url
+    if provider.auth == "api-key" {
+        return (if type_of(base) == "str" && base != "" { base.trim() } else { model.openai_url() }) + "/responses"
+    }
+    return model.chatgpt_url() + "/responses"
+}
+fn headers(provider, turn_state) {
+    let c = provider.credentials
+    let mut h = map()
+    h["Content-Type"] = "application/json"
+    if provider.auth == "api-key" {
+        h["Authorization"] = "Bearer " + c.api_key
+        if type_of(c.organization) == "str" && c.organization != "" { h["OpenAI-Organization"] = c.organization }
+    } else {
+        h["Authorization"] = "Bearer " + c.access_token
+        h["chatgpt-account-id"] = account.resolve(c)?
+        h["version"] = model.client_version()
+    }
+    if type_of(c.headers) == "map" { for name in c.headers { h[name] = c.headers[name] } }
+    if turn_state != "" { h["x-codex-turn-state"] = turn_state }
+    return Ok(h)
+}
+export endpoint
+export headers
