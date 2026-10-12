@@ -1,0 +1,22 @@
+// Explicit provider choices never silently resolve to a different backend.
+import "./settings.tether" as settings
+fn preferred(providers) {
+    let mut requested = settings.env("TETHERSCRIPT_PROVIDER", settings.env("TETHERSCRIPT_AGENT_PROVIDER", ""))
+    if requested == "" {
+        let model = settings.env("CODETETHER_DEFAULT_MODEL", "")
+        if model.contains("/") { requested = model.split("/")[0] }
+    }
+    return resolve(providers, requested)
+}
+fn resolve(providers, requested) {
+    if requested != "" {
+        if providers.contains(requested) { return Ok(requested) }
+        for id in providers { if providers[id].backend == requested { return Ok(id) } }
+        return Err("kv: requested provider was not loaded; inspect provider discovery")
+    }
+    if providers.len() == 0 { return Err("kv: no providers are loaded") }
+    for id in providers { return Ok(id) }
+    return Err("kv: no providers are loaded")
+}
+export preferred
+export resolve

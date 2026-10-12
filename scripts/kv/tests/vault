@@ -1,21 +1,34 @@
 #!/usr/bin/env bash
-# Mocked local fixture. Never contacts Vault and contains no real credentials.
+# Mocked local Vault. No real credentials or network requests.
 set -eu
 [[ "${VAULT_FORMAT:-}" == json ]] || exit 51
 if [[ "$*" == 'token create -role=dev-role -entity-alias=dd997fa5-a226-c7c7-c584-09896a1936cf -policy=default -policy=codetether -policy=codetether-providers' ]]; then
     [[ "${KV_TEST_FAILURE:-}" != token ]] || { echo fixture-secret-must-not-leak >&2; exit 52; }
     printf '%s\n' '{"auth":{"client_token":"fixture-token-never-real"}}'
-elif [[ "$*" == 'kv get -format=json secret/test/provider' ]]; then
-    [[ "${VAULT_TOKEN:-}" == fixture-token-never-real ]] || exit 53
-    [[ "${KV_TEST_FAILURE:-}" != read ]] || { echo fixture-secret-must-not-leak >&2; exit 54; }
-    if [[ "${KV_TEST_FAILURE:-}" == invalid ]]; then
-        printf '%s\n' '{"data":{"data":{"api_key":"fixture-secret-must-not-leak"}}}'
-    elif [[ "${KV_TEST_VERSION:-2}" == 1 ]]; then
-        printf '%s\n' '{"data":{"api_key":"fixture-key-never-real","base_url":"https://fixture.invalid/v1"}}'
+    exit
+fi
+[[ "${VAULT_TOKEN:-}" == fixture-token-never-real ]] || exit 53
+if [[ "$*" == 'kv list -format=json secret/codetether/providers' || "$*" == 'kv list -format=json custom/agents/providers' ]]; then
+    [[ "${KV_TEST_FAILURE:-}" != list ]] || { echo fixture-secret-must-not-leak >&2; exit 54; }
+    if [[ "${KV_TEST_FAILURE:-}" == empty ]]; then
+        printf '%s\n' '[]'
     else
-        printf '%s\n' '{"data":{"data":{"api_key":"fixture-key-never-real","base_url":"https://fixture.invalid/v1"}}}'
+        printf '%s\n' '["openai","chatgpt","openai-codex","bedrock","broken","unreadable","nested/","../escape"]'
+    fi
+elif [[ "$1 $2 $3" == 'kv get -format=json' ]]; then
+    case "$4" in
+        secret/test/provider|secret/codetether/providers/*|custom/agents/providers/*) ;; *) exit 59 ;;
+    esac
+    [[ "${KV_TEST_FAILURE:-}" != read ]] || { echo fixture-secret-must-not-leak >&2; exit 55; }
+    id="${4##*/}"
+    payload="$(bash "$(dirname "$0")/payload.sh" "$id")"
+    if [[ "${KV_TEST_FAILURE:-}" == invalid ]]; then payload='{}'; fi
+    if [[ "${KV_TEST_VERSION:-2}" == 1 ]]; then
+        printf '{"data":%s}\n' "$payload"
+    else
+        printf '{"data":{"data":%s}}\n' "$payload"
     fi
 else
     echo 'unexpected Vault fixture argv' >&2
-    exit 55
+    exit 56
 fi

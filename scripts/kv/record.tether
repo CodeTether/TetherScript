@@ -1,0 +1,39 @@
+// Preserve ProviderSecrets fields, including headers and flattened provider extras.
+fn text(value, name) { return type_of(value[name]) == "str" && value[name].trim() != "" }
+fn parse(id, value) {
+    if type_of(value) != "map" || value.len() == 0 { return Err("empty provider record") }
+    shape(value)?
+    let mut out = map()
+    out.id = id
+    out.credentials = value
+    out.auth = "provider-specific"
+    out.backend = id
+    if text(value, "api_key") { out.auth = "api-key" }
+    if ["openai-codex", "codex", "chatgpt"].contains(id) {
+        out.backend = "openai-codex"
+        if text(value, "api_key") {
+            out.auth = "api-key"
+        } else {
+            if !text(value, "access_token") || !text(value, "refresh_token") || type_of(value.expires_at) != "int" || value.expires_at < 0 {
+                return Err("Codex entry needs api_key or access_token, refresh_token and expires_at")
+            }
+            out.auth = "oauth"
+        }
+    } else if !text(value, "api_key") && !(value.contains("access_token") || value.contains("aws_access_key_id") || value.contains("service_account_json") || value.contains("credentials")) {
+        return Err("no recognized credential fields")
+    }
+    return Ok(out)
+}
+fn shape(value) {
+    for name in ["api_key", "base_url", "organization"] {
+        if value[name] != nil && type_of(value[name]) != "str" { return Err("invalid provider string field") }
+    }
+    if value.headers != nil {
+        if type_of(value.headers) != "map" { return Err("invalid provider headers") }
+        for name in value.headers {
+            if type_of(value.headers[name]) != "str" { return Err("invalid provider header value") }
+        }
+    }
+    return Ok(nil)
+}
+export parse

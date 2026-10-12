@@ -1,0 +1,19 @@
+// Inspect fixture values only in process memory; output contains no credentials.
+fn main() {
+    let registry = json_parse(env_get("KV_PROVIDER_CONFIG").unwrap())
+    assert(registry.schema == 1 && registry.providers.len() == 4, "four valid entries")
+    assert(registry.skipped.len() == 4, "bad/unreadable/nested entries skipped")
+    let api = registry.providers.openai.credentials
+    assert(api.api_key == "fixture-key-never-real", "API credential loaded")
+    assert(api.headers["x-test"] == "fixture-header-never-real", "bound headers retained")
+    assert(api.custom_option == 42, "provider extras retained")
+    let codex = registry.providers["openai-codex"]
+    assert(codex.auth == "api-key", "key takes precedence")
+    let oauth = registry.providers.chatgpt.credentials
+    assert(oauth.access_token == "fixture-access-never-real", "access token loaded")
+    assert(oauth.refresh_token == "fixture-refresh-never-real", "refresh token retained")
+    assert(oauth.expires_at == 4102444800, "expiry retained")
+    assert(oauth.chatgpt_account_id == "fixture-account-never-real", "account retained")
+    assert(registry.providers.bedrock.credentials.region == "fixture-region", "provider-specific extras")
+    println("Vault provider registry fixture checks: ok")
+}

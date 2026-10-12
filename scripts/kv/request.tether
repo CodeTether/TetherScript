@@ -1,0 +1,24 @@
+// Vault CLI protocol. Tokens stay in the environment, never argv or diagnostics.
+fn json(args) {
+    let result = process_run("vault", args, "", 15000)
+    if result.is_err() { return Err("kv: Vault command could not execute (details suppressed)") }
+    let response = result.unwrap()
+    if !response.success { return Err("kv: Vault request failed (details suppressed)") }
+    if response.stdout_truncated { return Err("kv: Vault response exceeded output limit") }
+    return Ok(json_parse(response.stdout))
+}
+fn read(path) {
+    let value = json(["kv", "get", "-format=json", path])?
+    if type_of(value) != "map" || type_of(value.data) != "map" { return Err("kv: provider response missing data") }
+    return Ok(if type_of(value.data.data) == "map" { value.data.data } else { value.data })
+}
+fn list(path) {
+    let value = json(["kv", "list", "-format=json", path])?
+    if type_of(value) == "list" { return Ok(value) }
+    if type_of(value) == "map" && type_of(value.data) == "map" && type_of(value.data.keys) == "list" {
+        return Ok(value.data.keys)
+    }
+    return Err("kv: provider listing must contain keys")
+}
+export read
+export list

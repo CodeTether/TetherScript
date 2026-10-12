@@ -4,11 +4,13 @@ import "./tests/commands.tether" as commands
 import "./tests/display.tether" as display
 import "./tests/guided.tether" as guided
 import "./tests/startup.tether" as startup
+import "./tests/providers.tether" as providers
 fn main() {
     edits.run()
     commands.run()
     display.run()
     guided.run()
     startup.run()
+    providers.run()
     println("coding-tui unit tests: ok")
 }

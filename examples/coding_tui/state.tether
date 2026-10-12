@@ -18,6 +18,7 @@ fn create(root) {
     s.preview = []
     s.running = true
     s.provider = nil
+    s.registry = nil
     s.provider_status = "not configured"
     s.intent = ""
     s.edit_line = 0

@@ -1,11 +1,21 @@
-// Consume the private launcher handoff without displaying credentials or URL.
+// Consume the private Vault registry handoff; validate structure without logging values.
 fn load() {
     let raw = env_get("KV_PROVIDER_CONFIG").unwrap_or("")
     if type_of(raw) != "str" || raw == "" { return Err("Provider configuration missing; launch with kv") }
     let config = json_parse(raw)
-    if type_of(config) != "map" { return Err("Provider configuration must be an object") }
-    if type_of(config.api_key) != "str" || config.api_key.trim() == "" { return Err("Provider api_key is missing") }
-    if type_of(config.base_url) != "str" || config.base_url.trim() == "" { return Err("Provider base_url is missing") }
+    if type_of(config) != "map" || config.schema != 1 || type_of(config.providers) != "map" {
+        return Err("Provider registry has an unsupported shape")
+    }
+    if type_of(config.selected) != "str" || !config.providers.contains(config.selected) {
+        return Err("Provider registry has no selected entry")
+    }
+    for id in config.providers.keys() {
+        let item = config.providers[id]
+        if type_of(item) != "map" || type_of(item.credentials) != "map" || type_of(item.auth) != "str" || type_of(item.backend) != "str" {
+            return Err("Provider registry contains an invalid entry")
+        }
+    }
+    if type_of(config.skipped) != "list" { return Err("Provider registry missing discovery diagnostics") }
     return Ok(config)
 }
 export load

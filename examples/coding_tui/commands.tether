@@ -8,12 +8,16 @@ import "./navigation.tether" as navigation
 import "./execute.tether" as execute
 import "./preview.tether" as preview
 import "./help.tether" as help
+import "./providers.tether" as providers
 fn dispatch(previous, input) {
     let mut s = state.copy(previous)
     let parts = text.head(input)
     let cmd = parts[0]
     let arg = parts[1]
     if cmd == "" { return Ok(s) }
+    if cmd == ":providers" && arg != "" { return Err(":providers takes no arguments") }
+    if cmd == ":providers" { return providers.show(s, "") }
+    if cmd == ":provider" { return providers.show(s, arg) }
     if [":save", ":undo", ":discard", ":quit", ":quit!", ":check", ":run!", ":clear-undo", ":help", ":editor", ":output", ":next", ":prev"].contains(cmd) && arg != "" {
         return Err(cmd + " takes no arguments")
     }

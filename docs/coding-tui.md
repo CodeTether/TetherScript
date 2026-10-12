@@ -9,13 +9,24 @@ no native window, browser, external editor, or remote rendering service.
 From this checkout, start with:
 
 ```bash
-export KV_PROVIDER_PATH='secret/your-provider-entry'
 ./kv
+./kv --providers   # redacted list of discovered providers, no TUI
 ```
 
-`KV_PROVIDER_PATH` must be the actual Vault KV entry holding `api_key` and
-`base_url`. There is deliberately no guessed provider path. Once selected,
-export it in your shell configuration. To use the command name `kv` from other
+Providers are discovered the same way as CodeTether's `ProviderRegistry::from_vault`:
+list `VAULT_MOUNT` (default `secret`) / `VAULT_SECRETS_PATH` (default
+`codetether/providers`), then read every entry. KV v1 and v2 responses are accepted.
+Each record keeps all of its fields (`api_key`, `base_url`, `organization`,
+`headers`, and provider-specific extras). For `openai-codex`, `codex` and
+`chatgpt`, an `api_key` takes precedence; otherwise `access_token`,
+`refresh_token` and `expires_at` are required (OAuth). Unreadable, invalid,
+nested or unsafe-named entries are skipped and reported by name only.
+`KV_PROVIDER_PATH` optionally restricts loading to one entry.
+
+Selection follows `TETHERSCRIPT_PROVIDER`, `TETHERSCRIPT_AGENT_PROVIDER`, then the
+provider part of `CODETETHER_DEFAULT_MODEL`; a requested provider that did not load
+stops startup instead of silently switching. In the TUI, `l` or `:providers`
+lists entries and `:provider NAME` selects one. To use the command name `kv` from other
 directories, put this checkout on `PATH` (or symlink its `kv` into a PATH directory).
 The launcher resolves its own location; the current directory is the project root.
 
@@ -27,9 +38,10 @@ vault token create     -role=dev-role     -entity-alias=dd997fa5-a226-c7c7-c584-
 
 `VAULT_FORMAT=json` requests machine-readable output without changing those
 arguments. Existing Vault authentication and `VAULT_ADDR` must already be
-configured. The minted token is used for
-`vault kv get -format=json "$KV_PROVIDER_PATH"`. Both KV v1 and KV v2 response
-shapes are accepted. Missing/empty values or a non-HTTP(S) URL stop startup.
+configured. The minted token is used only for `vault kv list` / `vault kv get`.
+No loaded provider is an error. OAuth token refresh, refreshed-token persistence
+and Vault lease renewal from the reference implementation are **not** ported:
+expired OAuth access tokens must be refreshed by CodeTether or another tool.
 
 Neither token, API key, nor base URL is printed or written to a credential file.
 The token and selected configuration are handed to the process in environment
@@ -39,17 +51,19 @@ startup with sanitized diagnostics, not raw Vault output. Tokens follow the
 Vault role's TTL; the launcher does not renew or revoke them at exit. Helper
 scripts in `scripts/kv/` use private stdout pipes; do not run them directly.
 
-The TUI reports **“Vault configuration loaded (not contacted)”**. Loading these
-values does not contact an AI provider or claim authentication succeeded. This
-version is an editor/workbench, not an autonomous coding agent or chat client.
+The TUI reports **“NAME / AUTH (loaded, not contacted)”**. Loading credentials
+does not contact an AI provider or prove authentication succeeds. Provider
+requests are not wired into the editor yet.
 
 Launcher settings:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `KV_PROVIDER_PATH` | required | Explicit Vault KV path |
+| `VAULT_MOUNT` / `VAULT_SECRETS_PATH` | `secret` / `codetether/providers` | Provider prefix |
+| `KV_PROVIDER_PATH` | unset (discover all) | Restrict loading to one Vault entry |
+| `TETHERSCRIPT_PROVIDER` | unset | Preferred provider name or backend |
 | `KV_PROJECT_ROOT` | current directory | Scope for project filesystem access |
-| `KV_GPU` | `0` | Hardware Vulkan adapter index; `off` explicitly disables previews |
+| `KV_GPU` | `off` | Set an adapter index (e.g. `0`) to enable model previews |
 
 `./kv --plain` retains printed frames in scrollback. `./kv --help` needs no Vault
 access. The launcher targets Linux/POSIX tools: Bash, `readlink -f`, `env -u`, Vault,

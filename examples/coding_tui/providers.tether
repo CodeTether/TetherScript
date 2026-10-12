@@ -1,0 +1,34 @@
+// Display/select loaded provider entries without exposing any credential field values.
+import "./state.tether" as state
+import "./text.tether" as text
+fn status(registry) {
+    let item = registry.providers[registry.selected]
+    return "Vault: " + text.safe(registry.selected) + " / " + text.safe(item.auth) + " (loaded, not contacted)"
+}
+fn show(previous, requested) {
+    if type_of(previous.registry) != "map" { return Err("No provider registry loaded. Start with kv to discover Vault providers.") }
+    let mut s = state.copy(previous)
+    if requested != "" {
+        if !s.registry.providers.contains(requested) { return Err("Provider not loaded. Use :providers to list available entries.") }
+        let mut changed = map()
+        for key in s.registry.keys() { changed[key] = s.registry[key] }
+        changed.selected = requested
+        s.registry = changed
+        s.provider = changed.providers[requested]
+    }
+    s.provider_status = status(s.registry)
+    s.output = "VAULT PROVIDERS - select with :provider NAME\n"
+    for id in s.registry.providers {
+        let item = s.registry.providers[id]
+        let marker = if id == s.registry.selected { "* " } else { "  " }
+        s.output = s.output + marker + text.safe(id) + " | " + text.safe(item.auth) + " | " + text.safe(item.backend) + "\n"
+    }
+    s.output = s.output + "\nCredentials loaded; provider transports are not connected to chat yet.\n"
+    for message in s.registry.skipped { s.output = s.output + "Skipped: " + text.safe(message) + "\n" }
+    s.pane = "output"
+    s.top = 0
+    s.status = s.provider_status
+    return Ok(s)
+}
+export status
+export show

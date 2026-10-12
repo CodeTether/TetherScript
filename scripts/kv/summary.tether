@@ -1,0 +1,11 @@
+// Non-secret CLI discovery report. Never serialize the private registry to stdout.
+fn main() {
+    let registry = json_parse(env_get("KV_PROVIDER_CONFIG").unwrap())
+    println("Vault provider credentials loaded; no provider contacted")
+    println("Providers:", registry.providers.len(), "Skipped:", registry.skipped.len())
+    for id in registry.providers {
+        let item = registry.providers[id]
+        let marker = if id == registry.selected { "*" } else { "-" }
+        println(marker, id, item.auth, item.backend)
+    }
+}

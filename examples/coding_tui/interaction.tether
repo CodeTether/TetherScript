@@ -24,6 +24,7 @@ fn dispatch(previous, input) {
     shortcuts["v"] = ":editor"; shortcuts["t"] = ":output"; shortcuts["?"] = ":help"
     shortcuts["help"] = ":help"; shortcuts[">"] = ":next"; shortcuts["<"] = ":prev"
     if shortcuts.contains(key) { return commands.dispatch(s, shortcuts[key]) }
+    if key == "l" { return commands.dispatch(s, ":providers") }
     let mut prompts = map()
     prompts["o"] = "open"; prompts["n"] = "new"; prompts["p"] = "preview"
     prompts["e"] = "replace"; prompts["i"] = "insert"; prompts["d"] = "delete"

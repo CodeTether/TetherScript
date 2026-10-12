@@ -1,0 +1,25 @@
+// Match CodeTether's Vault KV mount/prefix defaults; no credentials are rendered.
+fn env(name, default) {
+    let value = env_get(name).unwrap_or(nil)
+    return if type_of(value) == "str" && value.trim() != "" { value.trim() } else { default }
+}
+fn path(value) {
+    if value == "" || value.starts_with("-") || value.starts_with("/") { return Err("kv: invalid Vault path") }
+    let mut parts = []
+    for part in value.split("/") {
+        if part == "." || part == ".." { return Err("kv: invalid Vault path component") }
+        if part != "" { parts.push(part) }
+    }
+    if parts.len() == 0 { return Err("kv: empty Vault path") }
+    return Ok(parts.join("/"))
+}
+fn root() { return path(env("VAULT_MOUNT", "secret") + "/" + env("VAULT_SECRETS_PATH", "codetether/providers")) }
+fn id(value) {
+    if type_of(value) != "str" || value == "" || value == "." || value == ".." { return false }
+    for c in value { if !"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.".contains(c) { return false } }
+    return true
+}
+export env
+export path
+export root
+export id

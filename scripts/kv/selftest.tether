@@ -1,0 +1,35 @@
+// Pure parity checks for the CodeTether provider-secret shape and Codex dispatch.
+import "./record.tether" as record
+import "./select.tether" as select
+import "./settings.tether" as settings
+fn main() {
+    let mut secret = map()
+    secret.api_key = "fixture-key"
+    secret.access_token = "fixture-access"
+    secret.refresh_token = "fixture-refresh"
+    secret.expires_at = 4102444800
+    secret.chatgpt_account_id = "fixture-account"
+    secret.headers = map()
+    secret.headers["x-test"] = "fixture-header"
+    secret.custom_option = 42
+    let api = record.parse("openai-codex", secret).unwrap()
+    assert(api.auth == "api-key", "API key takes priority over OAuth")
+    assert(api.credentials.custom_option == 42, "extra field retained")
+    assert(api.credentials.headers["x-test"] == "fixture-header", "headers retained")
+    secret.api_key = ""
+    let oauth = record.parse("chatgpt", secret).unwrap()
+    assert(oauth.auth == "oauth" && oauth.backend == "openai-codex", "Codex alias")
+    assert(oauth.credentials.refresh_token == "fixture-refresh", "refresh credential retained")
+    let mut providers = map()
+    providers.chatgpt = oauth
+    assert(select.resolve(providers, "openai-codex").unwrap() == "chatgpt", "backend alias selection")
+    assert(select.resolve(providers, "missing").is_err(), "no silent provider switch")
+    secret.refresh_token = ""
+    assert(record.parse("codex", secret).is_err(), "incomplete OAuth rejected")
+    assert(record.parse("openai", map()).is_err(), "empty record rejected")
+    assert(settings.id("openai-codex") && !settings.id("../escape"), "safe provider identifier")
+    assert(!settings.id("nested/"), "nested Vault entries not followed")
+    assert(settings.path("secret/codetether/providers/").unwrap() == "secret/codetether/providers", "prefix cleaning")
+    assert(settings.path("secret/../other").is_err(), "no upward path")
+    println("Vault provider registry unit tests: ok")
+}

@@ -7,7 +7,6 @@ repo="$(cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)"
 if [[ "${1:-}" == --help ]]; then
     exec tetherscript run "$repo/examples/coding_tui.tether" -- --help
 fi
-: "${KV_PROVIDER_PATH:?Set KV_PROVIDER_PATH to the Vault KV entry containing api_key and base_url}"
 export VAULT_FORMAT=json
 if ! VAULT_TOKEN="$(tetherscript run "$repo/scripts/kv/token.tether" 2>/dev/null)"; then
     echo 'kv: Vault token creation failed; startup stopped (secret output suppressed)' >&2
@@ -15,14 +14,17 @@ if ! VAULT_TOKEN="$(tetherscript run "$repo/scripts/kv/token.tether" 2>/dev/null
 fi
 [[ -n "$VAULT_TOKEN" ]] || { echo 'kv: Vault returned no token' >&2; exit 1; }
 export VAULT_TOKEN
-if ! KV_PROVIDER_CONFIG="$(tetherscript run "$repo/scripts/kv/provider.tether" -- "$KV_PROVIDER_PATH" 2>/dev/null)"; then
-    echo 'kv: provider read/validation failed; startup stopped (secret output suppressed)' >&2
+if ! KV_PROVIDER_CONFIG="$(tetherscript run "$repo/scripts/kv/provider.tether" 2>/dev/null)"; then
+    echo 'kv: provider discovery/read/validation failed; startup stopped (secret output suppressed)' >&2
     exit 1
 fi
 [[ -n "$KV_PROVIDER_CONFIG" ]] || { echo 'kv: Vault returned no provider configuration' >&2; exit 1; }
 export KV_PROVIDER_CONFIG
+if [[ "${1:-}" == --providers ]]; then
+    exec tetherscript run "$repo/scripts/kv/summary.tether"
+fi
 root="${KV_PROJECT_ROOT:-$PWD}"
-if [[ "${KV_GPU:-0}" == off ]]; then
+if [[ "${KV_GPU:-off}" == off ]]; then
     exec tetherscript run --grant-fs "$root" "$repo/examples/coding_tui.tether" -- --provider-env --no-gpu "$@"
 fi
 exec tetherscript run --grant-fs "$root" --grant-gpu "${KV_GPU:-0}" "$repo/examples/coding_tui.tether" -- --provider-env "$@"

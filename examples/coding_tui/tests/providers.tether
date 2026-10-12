@@ -1,0 +1,36 @@
+// Provider selection displays metadata only, never credentials, endpoints or headers.
+import "../state.tether" as state
+import "../providers.tether" as providers
+fn run() {
+    let mut s = state.create(".")
+    assert(providers.show(s, "").is_err(), "no implicit credential search")
+    let mut secret = map()
+    secret.api_key = "fixture-private-key"
+    secret.base_url = "https://private-endpoint.invalid"
+    secret.refresh_token = "fixture-private-refresh"
+    let mut first = map()
+    first.id = "first"
+    first.auth = "api-key"
+    first.backend = "openai"
+    first.credentials = secret
+    let mut second = map()
+    second.id = "second"
+    second.auth = "oauth"
+    second.backend = "openai-codex"
+    second.credentials = secret
+    let mut registry = map()
+    registry.providers = map()
+    registry.providers.first = first
+    registry.providers.second = second
+    registry.selected = "first"
+    registry.skipped = []
+    s.registry = registry
+    s.provider = first
+    let chosen = providers.show(s, "second").unwrap()
+    assert(chosen.registry.selected == "second" && s.registry.selected == "first", "selection snapshot")
+    assert(chosen.provider.auth == "oauth", "selected credentials available to client")
+    assert(chosen.output.contains("second | oauth"), "metadata displayed")
+    assert(!chosen.output.contains("fixture-private") && !chosen.output.contains("private-endpoint"), "secret values absent")
+    assert(providers.show(s, "missing").is_err(), "unknown selection rejected")
+}
+export run

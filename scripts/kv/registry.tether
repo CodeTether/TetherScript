@@ -1,0 +1,34 @@
+// CodeTether discovery: list the provider prefix, then load each configured entry.
+import "./settings.tether" as settings
+import "./request.tether" as request
+import "./record.tether" as record
+import "./select.tether" as select
+fn load() {
+    let explicit = settings.env("KV_PROVIDER_PATH", "")
+    let root = settings.root()?
+    let mut ids = []
+    if explicit != "" { ids = [path_basename(settings.path(explicit)?).unwrap()] } else { ids = request.list(root)? }
+    if ids.len() > 128 { return Err("kv: provider discovery exceeds 128 entries") }
+    let mut out = map()
+    out.schema = 1
+    out.providers = map()
+    out.skipped = []
+    for id in ids {
+        if settings.id(id) {
+            let path = if explicit != "" { settings.path(explicit)? } else { root + "/" + id }
+            let loaded = entry(id, path)
+            if loaded.is_ok() { out.providers[id] = loaded.unwrap() } else {
+                out.skipped.push(id + ": " + loaded.err())
+            }
+        } else { out.skipped.push("invalid or nested provider name skipped") }
+    }
+    if out.providers.len() == 0 { return Err("kv: no provider credentials loaded from Vault") }
+    out.selected = select.preferred(out.providers)?
+    if json_encode(out).len() > 65536 { return Err("kv: credential registry exceeds private handoff size limit") }
+    return Ok(out)
+}
+fn entry(id, path) {
+    let secret = request.read(path)?
+    return record.parse(id, secret)
+}
+export load

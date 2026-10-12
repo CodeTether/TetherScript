@@ -8,7 +8,9 @@ fn text() {
         "For e/i, type the complete new line at the next prompt.\n" +
         "s save / u undo / f find / g go to line\n" +
         "c check / r run (asks for confirmation; trusted code only)\n" +
-        "p GPU preview / v editor / t output / h home\n" +
+        "l loaded providers / v editor / t output / h home\n" +
+        ":providers lists Vault entries; :provider NAME selects one\n" +
+        "kv --providers lists discovered credentials without opening the TUI\n" +
         "< previous page / > next page / ? help / q quit safely\n" +
         "During prompts: /cancel leaves the buffer unchanged.\n\n" +
         "Advanced commands (optional):\n" +
