@@ -16,7 +16,7 @@ for backend in vm interp; do
         exit 1
     fi
     grep -q 'not both' "$evidence/gpu-conflict-$backend.log"
-    printf 'q\n' | tetherscript run "--$backend" --grant-fs . examples/coding_tui.tether -- --no-gpu --plain > "$evidence/gpu-disabled-$backend.log" 2>&1
+    printf '/home\nq\n' | tetherscript run "--$backend" --grant-fs . examples/coding_tui.tether -- --no-gpu --plain > "$evidence/gpu-disabled-$backend.log" 2>&1
     grep -q 'GPU: Not enabled' "$evidence/gpu-disabled-$backend.log"
     grep -q 'Workbench closed.' "$evidence/gpu-disabled-$backend.log"
     tetherscript run "--$backend" examples/coding_tui.tether -- --help > "$evidence/gpu-help-$backend.log" 2>&1

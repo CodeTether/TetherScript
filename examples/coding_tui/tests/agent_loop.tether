@@ -5,8 +5,8 @@ import "./agent_fixture.tether" as fx
 import "./agent_transport.tether" as transport
 fn run() {
     let env = transport.env([
-        transport.response(200, fx.sse(fx.call_events("c1", "list_files", "\{\"path\":\".\"\}"))),
-        transport.response(200, fx.sse(fx.call_events("c2", "write_file", "\{\"path\":\"x\",\"content\":\"y\"\}"))),
+        transport.response(200, fx.sse(fx.call_events("c1", "list", "\{\"path\":\".\"\}"))),
+        transport.response(200, fx.sse(fx.call_events("c2", "write", "\{\"path\":\"x\",\"content\":\"y\"\}"))),
         transport.response(200, fx.sse(fx.text_events("All done.")))
     ])
     let mut a = session.create(".", "openai-codex")

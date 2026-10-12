@@ -1,46 +1,39 @@
-// Tool schemas sent to the model (Responses `function` tools).
-fn prop(kind, description) {
+// Tool schemas sent to the model, copied from codetether-agent's read/write/edit/
+// list/bash tools. Morph and access-mode fields are omitted because this client
+// has no Morph backend or access modes.
+import "./tool_schema.tether" as s
+fn read() {
     let mut p = map()
-    p.type = kind
-    p.description = description
-    return p
+    p.path = s.prop("string", "The path to the file to read")
+    p.offset = s.prop("integer", "Line number to start reading from (1-indexed)")
+    p.limit = s.prop("integer", "Maximum number of lines to read")
+    return s.tool("read", "read(path: string, offset?: int, limit?: int) - Read the contents of a file. Provide the file path to read.", p, ["path"])
 }
-fn object(props, required) {
-    let mut s = map()
-    s.type = "object"
-    s.properties = props
-    s.required = required
-    s.additionalProperties = false
-    return s
-}
-fn tool(name, description, props, required) {
-    let mut t = map()
-    t.name = name
-    t.description = description
-    t.parameters = object(props, required)
-    return t
-}
-fn path_props() {
+fn write() {
     let mut p = map()
-    p.path = prop("string", "Project-relative path")
-    return p
+    p.path = s.prop("string", "The path to the file to write")
+    p.content = s.prop("string", "The content to write to the file")
+    return s.tool("write", "write(path: string, content: string) - Write content to a file. Creates the file if it doesn't exist, or overwrites it.", p, ["path", "content"])
 }
-fn definitions() {
-    let mut write_props = path_props()
-    write_props.content = prop("string", "Complete new file content")
-    let mut edit_props = path_props()
-    edit_props.old_string = prop("string", "Exact text to replace; must occur exactly once")
-    edit_props.new_string = prop("string", "Replacement text")
-    let mut run_props = map()
-    run_props.command = prop("string", "Program to execute (no shell)")
-    run_props.args = prop("array", "Argument list")
-    run_props.args.items = prop("string", "Argument")
-    return [
-        tool("list_files", "List a project directory (use \".\" for the root).", path_props(), ["path"]),
-        tool("read_file", "Read a UTF-8 project file.", path_props(), ["path"]),
-        tool("write_file", "Create or overwrite a project file. The user approves each write.", write_props, ["path", "content"]),
-        tool("edit_file", "Replace one exact occurrence in a file. The user approves each edit.", edit_props, ["path", "old_string", "new_string"]),
-        tool("run_command", "Run a program in the project root. The user approves each command.", run_props, ["command", "args"])
-    ]
+fn edit() {
+    let mut p = map()
+    p.path = s.prop("string", "The path to the file to edit")
+    p.old_string = s.prop("string", "The string to replace; exact matching is required")
+    p.new_string = s.prop("string", "The string to replace old_string with")
+    p.replace_all = s.prop("boolean", "Replace every exact occurrence when old_string appears multiple times")
+    return s.tool("edit", "edit(path, old_string, new_string, replace_all?) - Replace text.", p, ["path", "old_string", "new_string"])
 }
+fn list() {
+    let mut p = map()
+    p.path = s.prop("string", "The path to the directory to list")
+    return s.tool("list", "list(path: string) - List the contents of a directory.", p, ["path"])
+}
+fn bash() {
+    let mut p = map()
+    p.command = s.prop("string", "The shell command to execute")
+    p.cwd = s.prop("string", "Working directory for the command (optional)")
+    p.timeout = s.prop("integer", "Timeout in seconds (default: 120)")
+    return s.tool("bash", "bash(command: string, cwd?: string, timeout?: int) - Execute a noninteractive shell command. Password prompts are disabled; use noninteractive credentials or flags such as sudo -n.", p, ["command"])
+}
+fn definitions() { return [read(), write(), edit(), list(), bash()] }
 export definitions

@@ -7,7 +7,7 @@ for backend in vm interp; do
     root="$evidence/guided-$backend"
     mkdir -p "$root/folder"
     printf 'println("original")\n' > "$root/folder/hello.tether"
-    printf 'b\n1\n..\n1\n1\ne\n1\nprintln("guided-ok")\nq\ncancel\ns\nc\nr\nyes\nq\n' |
+    printf '/home\nb\n1\n..\n1\n1\ne\n1\nprintln("guided-ok")\nq\ncancel\ns\nc\nr\nyes\nq\n' |
         tetherscript run "--$backend" --grant-fs "$root" examples/coding_tui.tether -- --no-gpu --plain > "$root/session.ansi" 2> "$root/session.stderr"
     test ! -s "$root/session.stderr"
     grep -q 'WELCOME' "$root/session.ansi"
@@ -18,13 +18,13 @@ for backend in vm interp; do
     grep -q 'run succeeded' "$root/session.ansi"
     grep -q 'Workbench closed.' "$root/session.ansi"
     test "$(cat "$root/folder/hello.tether")" = 'println("guided-ok")'
-    printf 'n\nunsaved.tether\ne\n1\nrecovery text\n' |
+    printf '/home\nn\nunsaved.tether\ne\n1\nrecovery text\n' |
         tetherscript run "--$backend" --grant-fs "$root" examples/coding_tui.tether -- --no-gpu --plain > "$root/eof.ansi" 2> "$root/eof.stderr"
     test ! -s "$root/eof.stderr"
     test ! -e "$root/unsaved.tether"
     grep -q 'Input ended with UNSAVED buffer' "$root/eof.ansi"
     grep -q '"recovery text"' "$root/eof.ansi"
-    printf 'n\ncreated.tether\ne\n1\nprintln("created")\nq\nsave\n' |
+    printf '/home\nn\ncreated.tether\ne\n1\nprintln("created")\nq\nsave\n' |
         tetherscript run "--$backend" --grant-fs "$root" examples/coding_tui.tether -- --no-gpu --plain > "$root/new.ansi" 2> "$root/new.stderr"
     test ! -s "$root/new.stderr"
     test "$(cat "$root/created.tether")" = 'println("created")'

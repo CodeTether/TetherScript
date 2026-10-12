@@ -1,4 +1,4 @@
-// Read-only tools: always allowed, scoped by the fs capability grant.
+// Read-only tools (read, list): always allowed, scoped by the fs capability grant.
 import "./strings.tether" as strings
 fn list(args) {
     let path = if type_of(args.path) == "str" && args.path != "" { args.path } else { "." }
@@ -8,10 +8,20 @@ fn list(args) {
     return Ok(strings.clip(out.join("\n"), 20000))
 }
 fn read(args) {
-    if type_of(args.path) != "str" { return Err("read_file requires path") }
+    if type_of(args.path) != "str" { return Err("read requires path") }
     let content = fs.read(args.path)?
     if type_of(content) != "str" { return Err("binary file: " + args.path) }
-    return Ok(strings.clip(content, 60000))
+    let lines = content.split("\n")
+    let first = if type_of(args.offset) == "int" && args.offset > 1 { args.offset } else { 1 }
+    let limit = if type_of(args.limit) == "int" && args.limit > 0 { args.limit } else { lines.len() }
+    if first == 1 && limit >= lines.len() { return Ok(strings.clip(content, 60000)) }
+    let mut out = []
+    let mut n = 1
+    for line in lines {
+        if n >= first && n < first + limit { out.push(line) }
+        n = n + 1
+    }
+    return Ok(strings.clip(out.join("\n"), 60000))
 }
 export list
 export read

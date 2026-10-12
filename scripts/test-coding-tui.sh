@@ -22,7 +22,7 @@ bash scripts/test-coding-tui-startup.sh "$evidence"
 bash scripts/test-kv.sh "$evidence"
 if [[ "${TEST_GPU:-0}" == 1 ]]; then
     for backend in vm interp; do
-        printf 'p\nexamples/gltf_pbr_scene.glb\nq\n' |
+        printf '/home\np\nexamples/gltf_pbr_scene.glb\nq\n' |
             tetherscript run "--$backend" --grant-fs . --grant-gpu "${KV_GPU:-0}" examples/coding_tui.tether > "$evidence/gpu-$backend.ansi" 2> "$evidence/gpu-$backend.stderr"
         grep -q 'vulkan | 3168 triangles' "$evidence/gpu-$backend.ansi"
         grep -q '38;2;' "$evidence/gpu-$backend.ansi"

@@ -1,0 +1,34 @@
+// System prompt + tool parity with codetether-agent build_system_prompt and tools.
+import "../agent/system_prompt.tether" as system_prompt
+import "../agent/tool_defs.tether" as tool_defs
+import "../agent/tools.tether" as tools
+fn run() {
+    fs.write("AGENTS.md", "fixture rule: be brief").unwrap()
+    let p = system_prompt.build("/fixture/root")
+    assert(p.starts_with("You are CodeTether Agent, an expert software-engineering agent"), "build_base.md first")
+    assert(p.contains("Current working directory: /fixture/root\n"), "cwd substituted")
+    assert(!p.contains("\{cwd\}"), "no placeholder left")
+    assert(p.contains("## Project Instructions (AGENTS.md)") && p.contains("### From /fixture/root/AGENTS.md\n\nfixture rule: be brief"), "AGENTS.md appended")
+    assert(p.contains("assume GitHub authentication is already provisioned"), "github guidance")
+    assert(p.contains("## Managed Worktree Location"), "worktree guidance")
+    assert(p.ends_with("Never respond with \"if you want, I can...\" in build mode."), "guardrail last")
+    let mut names = []
+    for t in tool_defs.definitions() { names.push(t.name) }
+    assert(names.join(",") == "read,write,edit,list,bash", "reference tool names")
+    fs.write("lines.txt", "a\nb\nc\nd").unwrap()
+    let mut call = map()
+    call.name = "read"
+    call.arguments = "\{\"path\":\"lines.txt\",\"offset\":2,\"limit\":2\}"
+    assert(tools.execute(".", call) == "b\nc", "read offset/limit")
+    fs.write("dup.txt", "x x").unwrap()
+    call.name = "edit"
+    call.arguments = "\{\"path\":\"dup.txt\",\"old_string\":\"x\",\"new_string\":\"y\"\}"
+    assert(tools.execute(".", call).contains("occurs 2 times"), "ambiguous edit refused")
+    call.arguments = "\{\"path\":\"dup.txt\",\"old_string\":\"x\",\"new_string\":\"y\",\"replace_all\":true\}"
+    tools.execute(".", call)
+    assert(fs.read("dup.txt").unwrap() == "y y", "replace_all")
+    assert(tools.mutating("bash") && tools.mutating("edit") && !tools.mutating("read"), "approval classes")
+    fs.write("AGENTS.md", "").unwrap()
+    assert(!system_prompt.build("/r").contains("## Project Instructions"), "empty AGENTS.md skipped")
+}
+export run

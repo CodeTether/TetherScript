@@ -12,8 +12,8 @@ fn step(s, env, input) {
 }
 fn run(initial, env, plain) {
     let mut s = state.copy(initial)
-    s.pane = if s.agent != nil { "chat" } else { "home" }
-    s.status = if s.agent != nil { "Ready. Model: " + s.agent.model } else { "Welcome. Start with b to browse, or o to open a file." }
+    s.pane = "chat"
+    s.status = if s.agent != nil { "Ready. Model: " + s.agent.model } else { "No provider loaded: start with kv (loads Vault providers). /files and /editor still work." }
     if !plain { print(tui_enter()) }
     let mut eof = false
     while s.running {

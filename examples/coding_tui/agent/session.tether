@@ -1,9 +1,8 @@
 // Agent session state: history (wire), transcript (display), pending approvals.
 import "./model.tether" as model
 import "./tool_defs.tether" as tool_defs
-fn instructions(root) {
-    return model.default_instructions() + "\n\nWorkspace root: " + root + "\nUse the provided tools to inspect and change files. Paths are relative to the workspace root."
-}
+import "./system_prompt.tether" as system_prompt
+fn instructions(root) { return system_prompt.build(root) }
 fn configured(name, default) {
     let value = env_get(name).unwrap_or(nil)
     return if type_of(value) == "str" && value.trim() != "" { value.trim() } else { default }

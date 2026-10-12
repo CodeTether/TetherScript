@@ -1,0 +1,25 @@
+// Opt-in, non-secret request summary (KV_TRACE_REQUESTS=path) for parity checks.
+// Records only the fields codetether-agent logs plus header names, never values.
+fn record(url, body, headers) {
+    let path = env_get("KV_TRACE_REQUESTS").unwrap_or(nil)
+    if type_of(path) != "str" || path == "" { return }
+    let mut names = []
+    for h in headers { names.push(h) }
+    let mut tools = []
+    if type_of(body.tools) == "list" { for t in body.tools { tools.push(t.name) } }
+    let mut s = map()
+    s.url = url
+    s.model = body.model
+    s.instructions_len = body.instructions.len()
+    s.input_items = body.input.len()
+    s.tools = tools
+    s.reasoning = body.reasoning
+    s.service_tier = body.service_tier
+    s.include = body.include
+    s.prompt_cache_key = body.prompt_cache_key
+    s.header_names = names
+    let previous = process_run("cat", [path], "", 2000)
+    let prior = if previous.is_ok() && previous.unwrap().success { previous.unwrap().stdout } else { "" }
+    process_run("tee", [path], prior + json_encode(s) + "\n", 2000)
+}
+export record

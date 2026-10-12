@@ -5,8 +5,10 @@ import "./request.tether" as request
 import "./errors.tether" as errors
 import "./sse.tether" as sse
 import "./credentials.tether" as credentials
+import "./trace.tether" as trace
 fn post(env, payload, turn) {
     let h = request.headers(env.provider, turn.state)?
+    trace.record(request.endpoint(env.provider), json_parse(payload), h)
     let response = env.send("POST", request.endpoint(env.provider), payload, h)?
     if turn.state == "" && response.ok && type_of(response.headers["x-codex-turn-state"]) == "str" {
         turn.state = response.headers["x-codex-turn-state"]

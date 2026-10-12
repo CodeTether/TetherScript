@@ -3,10 +3,12 @@ import "./tests/agent_request.tether" as request
 import "./tests/agent_headers.tether" as headers
 import "./tests/agent_loop.tether" as agent_loop
 import "./tests/agent_refresh.tether" as refresh
+import "./tests/agent_prompt.tether" as prompt
 fn main() {
     request.run()
     headers.run()
     agent_loop.run()
     refresh.run()
+    prompt.run()
     println("coding-tui agent tests: ok")
 }

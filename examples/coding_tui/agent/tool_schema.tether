@@ -1,0 +1,20 @@
+// JSON-schema builders for tool definitions.
+fn prop(kind, description) {
+    let mut p = map()
+    p.type = kind
+    p.description = description
+    return p
+}
+fn tool(name, description, props, required) {
+    let mut schema = map()
+    schema.type = "object"
+    schema.properties = props
+    schema.required = required
+    let mut t = map()
+    t.name = name
+    t.description = description
+    t.parameters = schema
+    return t
+}
+export prop
+export tool

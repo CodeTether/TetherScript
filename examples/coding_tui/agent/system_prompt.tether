@@ -1,0 +1,26 @@
+// Mirrors build_system_prompt: build_base.md with {cwd}, project AGENTS.md, then the
+// GitHub-auth guidance, worktree guidance and build-mode guardrail suffixes.
+// Only the granted root is visible to the fs capability, so parent AGENTS.md files
+// up to the git root (which the reference also walks) are not read.
+import "./strings.tether" as strings
+import "./build_prompt.tether" as build_prompt
+import "./prompt_suffix.tether" as suffix
+fn agents_md() {
+    for name in ["AGENTS.override.md", "AGENTS.md"] {
+        if fs.exists(name).unwrap_or(false) {
+            let text = fs.read(name)
+            if text.is_ok() && type_of(text.unwrap()) == "str" && text.unwrap().trim() != "" { return [name, strings.take(text.unwrap(), 32768)] }
+        }
+    }
+    return nil
+}
+fn build(root) {
+    let mut prompt = build_prompt.text().replace("\{cwd\}", root)
+    let found = agents_md()
+    if found != nil {
+        prompt = prompt + "\n\n## Project Instructions (AGENTS.md)\n\nThe following instructions were loaded from AGENTS.md or AGENTS.override.md files in the project.\nFollow these project-specific guidelines when working on this codebase.\n\n"
+        prompt = prompt + "### From " + root + "/" + found[0] + "\n\n" + found[1] + "\n\n"
+    }
+    return prompt + suffix.github() + suffix.worktree() + suffix.guardrail()
+}
+export build
