@@ -1,0 +1,37 @@
+// Deterministic terminal rendering tests; pixel fixture is NOT GPU evidence.
+import "../text.tether" as text
+import "../pixels.tether" as pixels
+import "../state.tether" as state
+import "../view.tether" as view
+import "../wrap.tether" as wrap
+fn run() {
+    let esc = b"\x1b".decode_utf8()
+    let hostile = "hello" + esc + "[2J\t世界\n" + b"\xc2\x9b".decode_utf8()
+    let safe = text.safe(hostile)
+    assert(safe == "hello[2J    世界", "strip C0/C1, preserve Unicode")
+    let parts = text.head(":replace 2   padded  ")
+    assert(parts[0] == ":replace" && parts[1] == "2   padded  ", "literal spaces")
+    let mut image = map()
+    image.width = 1
+    image.height = 2
+    image.rgba = b"\xff\x00\x00\xff\x00\x00\xff\xff"
+    let rows = pixels.rows(image)
+    assert(rows.len() == 1, "two pixels per terminal row")
+    assert(rows[0] == esc + "[38;2;255;0;0m" + esc + "[48;2;0;0;255m▀" + esc + "[0m", "truecolor packing")
+    image.height = 1
+    assert(pixels.rows(image)[0].contains("48;2;255;0;0m"), "odd height edge")
+    let mut s = state.create(".")
+    s.status = hostile
+    s.pane = "editor"
+    s.text = hostile
+    let frame = tui_render(view.build(s))
+    assert(!frame.contains(esc), "no untrusted terminal escapes")
+    assert(frame.contains("CODING WORKBENCH"), "structured TUI frame")
+    s.pane = "home"
+    let welcome = tui_render(view.build(s))
+    assert(welcome.contains("WELCOME") && welcome.contains("Browse project"), "discoverable startup")
+    assert(wrap.lines("save discard cancel", 12, 3).join("|") == "save discard|cancel", "word boundaries")
+    assert(wrap.lines("世界世界", 6, 3).join("|") == "世界|世界", "Unicode boundaries")
+    assert(wrap.lines("one two three", 4, 2).len() == 2, "notice row cap")
+}
+export run

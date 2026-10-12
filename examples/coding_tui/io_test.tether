@@ -1,0 +1,11 @@
+// Integration tests require a NEW EMPTY scratch directory as --grant-fs root.
+import "./tests/filesystem.tether" as filesystem
+import "./tests/execution.tether" as execution
+import "./tests/guided_files.tether" as guided
+fn main() {
+    assert(fs.list(".").unwrap().len() == 0, "tests require an empty scratch grant")
+    filesystem.run()
+    execution.run()
+    guided.run()
+    println("coding-tui filesystem/execution tests: ok")
+}

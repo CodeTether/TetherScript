@@ -1,0 +1,24 @@
+// Vulkan RGBA readback -> truecolor half-block rows. No CPU rasterization.
+import "./bounds.tether" as bounds
+fn color(bytes, offset, background) {
+    let code = if background { "48" } else { "38" }
+    return b"\x1b".decode_utf8() + "[" + code + ";2;" + str(bytes[offset]) + ";" + str(bytes[offset + 1]) + ";" + str(bytes[offset + 2]) + "m"
+}
+fn rows(image) {
+    let mut lines = []
+    let mut y = 0
+    while y < image.height {
+        let mut row = ""
+        let mut x = 0
+        while x < image.width {
+            let top = (y * image.width + x) * 4
+            let bottom = (bounds.min(y + 1, image.height - 1) * image.width + x) * 4
+            row = row + color(image.rgba, top, false) + color(image.rgba, bottom, true) + "▀"
+            x = x + 1
+        }
+        lines.push(row + b"\x1b[0m".decode_utf8())
+        y = y + 2
+    }
+    return lines
+}
+export rows

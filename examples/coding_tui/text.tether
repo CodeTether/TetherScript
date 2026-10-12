@@ -1,0 +1,29 @@
+// Command tokenization and terminal-safe display; buffer bytes remain untouched.
+fn head(text) {
+    let parts = text.split(" ")
+    let mut rest = []
+    let mut i = 1
+    while i < parts.len() { rest.push(parts[i]); i = i + 1 }
+    return [parts[0], rest.join(" ")]
+}
+fn safe(text) {
+    let mut out = ""
+    let controls = b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x7f".decode_utf8()
+    let c1 = b"\xc2\x80\xc2\x81\xc2\x82\xc2\x83\xc2\x84\xc2\x85\xc2\x86\xc2\x87\xc2\x88\xc2\x89\xc2\x8a\xc2\x8b\xc2\x8c\xc2\x8d\xc2\x8e\xc2\x8f\xc2\x90\xc2\x91\xc2\x92\xc2\x93\xc2\x94\xc2\x95\xc2\x96\xc2\x97\xc2\x98\xc2\x99\xc2\x9a\xc2\x9b\xc2\x9c\xc2\x9d\xc2\x9e\xc2\x9f".decode_utf8()
+    for c in str(text) {
+        if c == "\t" { out = out + "    " } else if !controls.contains(c) && !c1.contains(c) {
+            out = out + c
+        }
+    }
+    return out
+}
+fn number(text, maximum) {
+    let value = parse_int(text)
+    if value.is_err() { return Err("Expected a line number, got: " + text) }
+    let n = value.unwrap()
+    if n < 1 || n > maximum { return Err("Line must be between 1 and " + str(maximum)) }
+    return Ok(n)
+}
+export head
+export safe
+export number

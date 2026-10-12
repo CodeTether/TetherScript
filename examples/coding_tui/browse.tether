@@ -1,0 +1,37 @@
+// Numbered navigation uses only the granted fs capability, never ambient fs_*.
+import "./state.tether" as state
+import "./files.tether" as files
+import "./text.tether" as text
+fn enter(previous, path) {
+    let mut s = files.browse(previous, path)?
+    let mut names = []
+    for name in s.files {
+        if s.hidden || !name.starts_with(".") { names.push(name) }
+    }
+    s.files = names
+    s.status = "Choose a file/folder number and press Enter. .. goes up; a toggles hidden files."
+    return Ok(s)
+}
+fn select(s, input) {
+    let n = text.number(input, s.files.len())?
+    let path = s.directory + "/" + s.files[n - 1]
+    let directory = fs.list(path)
+    if directory.is_ok() { return enter(s, path) }
+    if path.ends_with(".glb") || path.ends_with(".gltf") {
+        return Err("This is a model. Press p and enter " + path + " to preview it.")
+    }
+    return files.open(s, path, false)
+}
+fn parent(s) {
+    let path = path_dirname(s.directory)?
+    return enter(s, if path == "" { "." } else { path })
+}
+fn hidden(previous) {
+    let mut s = state.copy(previous)
+    s.hidden = !s.hidden
+    return enter(s, s.directory)
+}
+export enter
+export select
+export parent
+export hidden

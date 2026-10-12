@@ -1,0 +1,50 @@
+// Scoped filesystem browsing/loading. Never use the ambient fs_* builtins.
+import "./state.tether" as state
+fn browse(previous, path) {
+    let mut s = state.copy(previous)
+    let directory = if path == "" { "." } else { path }
+    let names = fs.list(directory)?
+    s.directory = directory
+    s.files = names
+    s.pane = "files"
+    s.top = 0
+    s.status = "Project: " + directory
+    return Ok(s)
+}
+fn open(previous, path, fresh) {
+    let mut s = state.copy(previous)
+    if state.dirty(s) { return Err("Unsaved buffer: :save or :discard before opening another file") }
+    if path == "" { return Err("Expected a project-relative path") }
+    let mut content = ""
+    if fresh {
+        if fs.exists(path)? { return Err("File already exists: " + path) }
+    } else {
+        content = fs.read(path)?
+        if type_of(content) != "str" { return Err("Binary file is not editable: " + path) }
+        if content.len() > 262144 { return Err("Editor limit is 256 KiB: " + path) }
+        if content.contains(b"\x00".decode_utf8()) { return Err("NUL-containing file is not editable: " + path) }
+    }
+    s.path = path
+    s.text = content
+    s.saved = content
+    s.fresh = fresh
+    s.undo = []
+    s.pane = "editor"
+    s.top = 0
+    s.status = "Buffer: " + path
+    return Ok(s)
+}
+fn discard(previous) {
+    let mut s = state.copy(previous)
+    s.path = ""
+    s.text = ""
+    s.saved = ""
+    s.fresh = false
+    s.undo = []
+    s.pane = "files"
+    s.top = 0
+    return Ok(s)
+}
+export browse
+export open
+export discard

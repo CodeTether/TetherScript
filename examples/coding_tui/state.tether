@@ -1,0 +1,50 @@
+// Mutable workbench state. Strings are snapshots; list/map aliases are not copied.
+fn create(root) {
+    let mut s = map()
+    s.root = root
+    s.path = ""
+    s.text = ""
+    s.saved = ""
+    s.fresh = false
+    s.undo = []
+    s.directory = "."
+    s.files = []
+    s.top = 0
+    s.pane = "files"
+    s.output = "No output yet. c checks a saved file; r asks before running it."
+    s.status = "Ready"
+    s.gpu = "disabled; launch with --grant-gpu 0 ... -- --gpu"
+    s.gpu_enabled = false
+    s.preview = []
+    s.running = true
+    s.provider = nil
+    s.provider_status = "not configured"
+    s.intent = ""
+    s.edit_line = 0
+    s.hidden = false
+    return s
+}
+fn dirty(s) { return s.fresh || s.text != s.saved }
+fn require_buffer(s) {
+    if s.path == "" { return Err("No buffer: use :open PATH or :new PATH") }
+    return Ok(nil)
+}
+fn clean(s) {
+    require_buffer(s)?
+    if dirty(s) { return Err("Unsaved buffer: :save first (execution never auto-saves)") }
+    return Ok(nil)
+}
+// Copy the mutable containers; other aggregate fields are read-only snapshots.
+fn copy(s) {
+    let mut out = map()
+    for key in s.keys() { out[key] = s[key] }
+    let mut history = []
+    for value in s.undo { history.push(value) }
+    out.undo = history
+    return out
+}
+export create
+export dirty
+export require_buffer
+export clean
+export copy

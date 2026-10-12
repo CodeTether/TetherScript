@@ -1,0 +1,11 @@
+// Consume the private launcher handoff without displaying credentials or URL.
+fn load() {
+    let raw = env_get("KV_PROVIDER_CONFIG").unwrap_or("")
+    if type_of(raw) != "str" || raw == "" { return Err("Provider configuration missing; launch with kv") }
+    let config = json_parse(raw)
+    if type_of(config) != "map" { return Err("Provider configuration must be an object") }
+    if type_of(config.api_key) != "str" || config.api_key.trim() == "" { return Err("Provider api_key is missing") }
+    if type_of(config.base_url) != "str" || config.base_url.trim() == "" { return Err("Provider base_url is missing") }
+    return Ok(config)
+}
+export load

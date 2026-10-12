@@ -1,0 +1,23 @@
+// Optimistic conflict guard: never overwrite a file changed since open/save.
+import "./state.tether" as state
+fn unchanged(s) {
+    if s.fresh {
+        if fs.exists(s.path)? { return Err("Save conflict: file was created externally: " + s.path) }
+    } else {
+        let current = fs.read(s.path)?
+        if current != s.saved { return Err("Disk changed: " + s.path + "; save refused (buffer retained)") }
+    }
+    return Ok(nil)
+}
+fn write(previous) {
+    let mut s = state.copy(previous)
+    state.require_buffer(s)?
+    unchanged(s)?
+    fs.write(s.path, s.text)?
+    s.saved = s.text
+    s.fresh = false
+    s.status = "Saved: " + s.path
+    return Ok(s)
+}
+export unchanged
+export write

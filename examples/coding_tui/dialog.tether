@@ -1,0 +1,31 @@
+// Two-step line editing and prompted paths keep command syntax out of the way.
+import "./state.tether" as state
+import "./commands.tether" as commands
+import "./text.tether" as text
+import "./confirm.tether" as confirm
+fn reply(previous, input) {
+    let mut s = state.copy(previous)
+    let intent = s.intent
+    s.intent = ""
+    s.status = "Ready"
+    if input == "/cancel" { s.status = "Cancelled; buffer unchanged"; return Ok(s) }
+    if intent == "quit" || intent == "run" { return confirm.reply(s, intent, input) }
+    if intent == "replace_text" || intent == "insert_text" {
+        let command = if intent == "replace_text" { ":replace" } else { ":insert" }
+        return commands.dispatch(s, command + " " + str(s.edit_line) + " " + input)
+    }
+    if intent == "replace" || intent == "insert" || intent == "delete" {
+        let maximum = s.text.split("\n").len() + if intent == "insert" { 1 } else { 0 }
+        let n = text.number(input, maximum)?
+        if intent == "delete" { return commands.dispatch(s, ":delete " + str(n)) }
+        s.edit_line = n
+        s.top = n - 1
+        s.pane = "editor"
+        s.intent = intent + "_text"
+        s.status = "Editing line " + str(n) + ". Type replacement text below; /cancel keeps it."
+        return Ok(s)
+    }
+    if input == "" { return Err("Enter a value, or type /cancel to go back.") }
+    return commands.dispatch(s, ":" + intent + " " + input)
+}
+export reply

@@ -1,0 +1,7 @@
+// Integer clamps shared by pane paging and terminal preview sizing.
+fn min(a, b) { return if a < b { a } else { b } }
+fn max(a, b) { return if a > b { a } else { b } }
+fn clamp(value, low, high) { return max(low, min(high, value)) }
+export min
+export max
+export clamp

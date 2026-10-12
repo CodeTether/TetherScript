@@ -1,0 +1,21 @@
+// Only explicit check/run of a saved .tether file; argv, never shell expansion.
+import "./state.tether" as state
+import "./save.tether" as save
+fn run(previous, command) {
+    let mut s = state.copy(previous)
+    state.clean(s)?
+    save.unchanged(s)?
+    if !s.path.ends_with(".tether") { return Err("Check/run requires a .tether file: " + s.path) }
+    let action = if command == ":check" { "check" } else { "run" }
+    let path = path_join([s.root, s.path])?
+    let args = ["-u", "VAULT_TOKEN", "-u", "KV_PROVIDER_CONFIG", "tetherscript", action, path]
+    let result = process_run("env", args, "", 10000)?
+    s.output = action + " " + s.path + " | exit=" + str(result.code)
+    s.output = s.output + " | timeout=" + str(result.timed_out) + "\n" + result.stdout + result.stderr
+    if result.stdout_truncated || result.stderr_truncated { s.output = s.output + "\n[output truncated]" }
+    s.pane = "output"
+    s.top = 0
+    s.status = if result.success { action + " succeeded" } else { action + " failed; see output" }
+    return Ok(s)
+}
+export run

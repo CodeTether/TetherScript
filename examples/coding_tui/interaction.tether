@@ -1,0 +1,41 @@
+// User-facing shortcuts; advanced colon commands remain available unchanged.
+import "./state.tether" as state
+import "./commands.tether" as commands
+import "./dialog.tether" as dialog
+import "./browse.tether" as browse
+fn dispatch(previous, input) {
+    if previous.intent != "" { return dialog.reply(previous, input) }
+    if input.starts_with(":") { return commands.dispatch(previous, input) }
+    let mut s = state.copy(previous)
+    let key = input.trim().lower()
+    if key == "" { return Ok(s) }
+    if key == "h" || key == "home" { s.pane = "home"; s.top = 0; s.status = "Choose an action below"; return Ok(s) }
+    if key == "b" { return browse.enter(s, s.directory) }
+    if key == ".." { return browse.parent(s) }
+    if key == "a" && s.pane == "files" { return browse.hidden(s) }
+    if key == "q" || key == "quit" {
+        if !state.dirty(s) { return commands.dispatch(s, ":quit") }
+        s.intent = "quit"
+        return Ok(s)
+    }
+    if key == "r" { state.clean(s)?; s.intent = "run"; return Ok(s) }
+    let mut shortcuts = map()
+    shortcuts["s"] = ":save"; shortcuts["u"] = ":undo"; shortcuts["c"] = ":check"
+    shortcuts["v"] = ":editor"; shortcuts["t"] = ":output"; shortcuts["?"] = ":help"
+    shortcuts["help"] = ":help"; shortcuts[">"] = ":next"; shortcuts["<"] = ":prev"
+    if shortcuts.contains(key) { return commands.dispatch(s, shortcuts[key]) }
+    let mut prompts = map()
+    prompts["o"] = "open"; prompts["n"] = "new"; prompts["p"] = "preview"
+    prompts["e"] = "replace"; prompts["i"] = "insert"; prompts["d"] = "delete"
+    prompts["f"] = "find"; prompts["g"] = "goto"
+    if prompts.contains(key) {
+        if ["e", "i", "d", "f", "g"].contains(key) { state.require_buffer(s)? }
+        if key == "p" && !s.gpu_enabled { return Err("GPU preview is disabled. Restart with --grant-gpu 0 and -- --gpu.") }
+        s.intent = prompts[key]
+        s.status = "Follow the prompt below. /cancel returns without changes."
+        return Ok(s)
+    }
+    if s.pane == "files" && parse_int(key).is_ok() { return browse.select(s, key) }
+    return Err("Choose a displayed action and press Enter. ? opens help; h returns home.")
+}
+export dispatch

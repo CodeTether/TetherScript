@@ -1,0 +1,33 @@
+// Editing must be transactional and byte-preserving outside the changed line.
+import "../state.tether" as state
+import "../edit.tether" as edit
+fn run() {
+    let mut original = state.create(".")
+    original.path = "sample.tether"
+    original.text = "alpha\r\nbeta\r\n"
+    original.saved = original.text
+    let changed = edit.apply(original, ":replace", "2   世界").unwrap()
+    assert(changed.text == "alpha\r\n  世界\r\n", "CRLF/Unicode/spaces")
+    assert(original.text == original.saved, "original snapshot was mutated")
+    assert(original.undo.len() == 0, "undo list aliased")
+    assert(state.dirty(changed), "changed buffer must be dirty")
+    let restored = edit.undo(changed).unwrap()
+    assert(restored.text == original.text && !state.dirty(restored), "undo")
+    let inserted = edit.apply(original, ":insert", "2 new").unwrap()
+    assert(inserted.text == "alpha\r\nnew\r\nbeta\r\n", "insert before")
+    let deleted = edit.apply(inserted, ":delete", "2").unwrap()
+    assert(deleted.text == original.text, "delete")
+    assert(edit.apply(original, ":replace", "0 bad").is_err(), "zero line")
+    assert(edit.apply(original, ":delete", "99").is_err(), "past end")
+    assert(edit.apply(original, ":delete", "1 extra").is_err(), "extra args")
+    assert(edit.apply(original, ":replace", "bad text").is_err(), "invalid number")
+    let empty_line = edit.apply(original, ":replace", "2").unwrap()
+    assert(empty_line.text == "alpha\r\n\r\n", "empty replacement")
+    let mut no_newline = state.create(".")
+    no_newline.path = "other.tether"
+    no_newline.text = "x"
+    let appended = edit.apply(no_newline, ":insert", "2 y").unwrap()
+    assert(appended.text == "x\ny", "append without trailing newline")
+    assert(edit.undo(original).is_err(), "empty history")
+}
+export run

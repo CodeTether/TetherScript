@@ -1,0 +1,35 @@
+// Terminal-only coding workbench. See docs/coding-tui.md for commands and safety.
+// tetherscript run --grant-fs . examples/coding_tui.tether
+// Add --grant-gpu 0 before the script and -- --gpu after it for Vulkan previews.
+import "./coding_tui/app.tether" as app
+import "./coding_tui/state.tether" as state
+import "./coding_tui/files.tether" as files
+import "./coding_tui/help.tether" as help
+import "./coding_tui/provider.tether" as provider
+fn main() {
+    let args = env_args()
+    if args.contains("--help") { println(help.text()); return }
+    for arg in args {
+        if arg != "--gpu" && arg != "--plain" && arg != "--provider-env" {
+            println("Unknown option: " + arg + "; use --help")
+            return
+        }
+    }
+    let root = fs.describe().unwrap().root
+    let mut workspace = state.create(root)
+    if args.contains("--provider-env") {
+        let config = provider.load()
+        if config.is_err() { panic(config.err()) }
+        workspace.provider = config.unwrap()
+        workspace.provider_status = "Vault configuration loaded (not contacted)"
+    }
+    if args.contains("--gpu") {
+        let info = gpu.info()
+        if info.is_err() { panic("GPU unavailable: " + info.err()) }
+        workspace.gpu = info.unwrap().name
+        workspace.gpu_enabled = true
+    }
+    let listed = files.browse(workspace, ".")
+    if listed.is_err() { println(listed.err()); return }
+    app.run(listed.unwrap(), args.contains("--plain"))
+}

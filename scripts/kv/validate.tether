@@ -1,0 +1,15 @@
+// Keep only the two required values; never include them in diagnostics.
+fn config(value) {
+    if type_of(value) != "map" { return Err("kv: provider configuration must be an object") }
+    if type_of(value.api_key) != "str" || value.api_key.trim() == "" {
+        return Err("kv: provider configuration requires api_key")
+    }
+    if type_of(value.base_url) != "str" || !(value.base_url.starts_with("https://") || value.base_url.starts_with("http://")) {
+        return Err("kv: provider configuration requires an HTTP(S) base_url")
+    }
+    let mut out = map()
+    out.api_key = value.api_key
+    out.base_url = value.base_url
+    return Ok(out)
+}
+export config

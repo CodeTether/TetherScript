@@ -1,0 +1,36 @@
+// Actions and readable notices frame a scrollable pane, not a command dump.
+import "./rows.tether" as rows
+import "./text.tether" as text
+import "./state.tether" as state
+import "./bounds.tether" as bounds
+import "./guidance.tether" as guidance
+import "./wrap.tether" as wrap
+fn build(s) {
+    let size = tui_size()
+    let width = bounds.clamp(size.cols, 30, 160)
+    let height = bounds.clamp(size.rows - 2, 12, 60)
+    let content = rows.content(s)
+    let top = bounds.min(s.top, bounds.max(0, content.len() - 1))
+    let marker = if state.dirty(s) { " * UNSAVED" } else { "" }
+    let location = if s.pane == "files" { s.directory } else { s.path }
+    let mut items = ["[" + s.pane + "] " + text.safe(location) + marker]
+    let actions = if s.intent == "" { "< / >: scroll   h: home   ?: help" } else { "/cancel: back without changes" }
+    items.push(actions + " | " + str(top + 1) + "/" + str(content.len()))
+    for line in wrap.lines(guidance.hints(s), width - 2, 3) { items.push(line) }
+    items.push("------------------------------------------------------------")
+    let notices = wrap.lines(s.status, width - 2, 3)
+    let room = bounds.max(1, height - 3 - items.len() - notices.len())
+    let mut i = top
+    while i < content.len() && i < top + room { items.push(content[i]); i = i + 1 }
+    while items.len() < height - 3 - notices.len() { items.push("") }
+    items.push("------------------------------------------------------------")
+    for line in notices { items.push(line) }
+    let mut view = map()
+    view.title = "tetherscript / CODING WORKBENCH"
+    view.width = width
+    view.height = height
+    view.items = items
+    view.status = "Choose an action, then Enter | No automatic saves or execution"
+    return view
+}
+export build

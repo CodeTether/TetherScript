@@ -1,0 +1,13 @@
+// Private launcher pipe: stdout is captured by kv, never run this interactively.
+// VAULT_FORMAT=json is set by kv, so the requested argv is unchanged.
+fn main() {
+    let result = process_run("vault", ["token", "create", "-role=dev-role", "-entity-alias=dd997fa5-a226-c7c7-c584-09896a1936cf", "-policy=default", "-policy=codetether", "-policy=codetether-providers"], "", 15000)
+    if result.is_err() { panic("kv: Vault token command could not execute (details suppressed)") }
+    let response = result.unwrap()
+    if !response.success { panic("kv: Vault token creation failed (details suppressed)") }
+    let data = json_parse(response.stdout)
+    if type_of(data) != "map" || type_of(data.auth) != "map" { panic("kv: Vault token response missing auth") }
+    let token = data.auth.client_token
+    if type_of(token) != "str" || token == "" { panic("kv: Vault token response missing client_token") }
+    print(token)
+}

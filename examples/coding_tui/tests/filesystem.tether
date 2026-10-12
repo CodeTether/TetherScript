@@ -1,0 +1,32 @@
+// Real filesystem integration: only writes inside the caller's empty scratch grant.
+import "../state.tether" as state
+import "../commands.tether" as commands
+fn run() {
+    let initial = state.create(fs.describe().unwrap().root)
+    fs.write("existing.tether", "original\n").unwrap()
+    let opened = commands.dispatch(initial, ":open existing.tether").unwrap()
+    let edited = commands.dispatch(opened, ":replace 1 changed").unwrap()
+    assert(fs.read("existing.tether").unwrap() == "original\n", "edit must not auto-save")
+    fs.write("existing.tether", "external\n").unwrap()
+    assert(commands.dispatch(edited, ":save").is_err(), "external edit conflict")
+    assert(fs.read("existing.tether").unwrap() == "external\n", "conflict preserves disk")
+    assert(edited.text == "changed\n", "conflict preserves buffer")
+    fs.write("existing.tether", "original\n").unwrap()
+    let saved = commands.dispatch(edited, ":save").unwrap()
+    assert(fs.read("existing.tether").unwrap() == "changed\n", "explicit save")
+    assert(!state.dirty(saved), "saved baseline")
+    let fresh = commands.dispatch(initial, ":new new file.tether").unwrap()
+    assert(!fs.exists("new file.tether").unwrap(), "new must not touch disk")
+    fs.write("new file.tether", "external creation").unwrap()
+    assert(commands.dispatch(fresh, ":save").is_err(), "external creation conflict")
+    assert(commands.dispatch(initial, ":new existing.tether").is_err(), "no overwrite via new")
+    assert(commands.dispatch(initial, ":open ../escape").is_err(), "traversal denied")
+    assert(commands.dispatch(initial, ":ls /etc").is_err(), "absolute path denied")
+    fs.write("binary", b"\xff\xfe").unwrap()
+    assert(commands.dispatch(initial, ":open binary").is_err(), "binary rejection")
+    fs.write("nul", b"x\x00y").unwrap()
+    assert(commands.dispatch(initial, ":open nul").is_err(), "NUL rejection")
+    let listed = commands.dispatch(initial, ":ls").unwrap()
+    assert(listed.files.contains("existing.tether"), "project listing")
+}
+export run

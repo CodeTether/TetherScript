@@ -13,6 +13,14 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Added a modular terminal-only coding workbench example with scoped project
+  browsing, transactional line edits, undo, save-conflict detection, and explicit
+  check/run. Optional Vulkan glTF previews display directly in terminal cells.
+  The `kv` launcher creates the configured development-role token and reads only
+  `api_key`/`base_url` from an explicit Vault KV path, without logging credentials.
+  Added dual-backend script tests and mocked Vault startup tests; see
+  `docs/coding-tui.md`. Provider configuration is loaded, not yet used for chat.
+
 - Native glTF rendering now supports OPAQUE, MASK and BLEND coverage, including
   material/vertex/texture alpha, cutoff depth behavior, solid-first and stable
   back-to-front transparent ordering, and linear-light Vulkan alpha blending.

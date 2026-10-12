@@ -1,0 +1,43 @@
+// Line edits preserve untouched text, including CRLF and trailing-newline state.
+import "./state.tether" as state
+import "./text.tether" as text
+fn apply(previous, command, argument) {
+    let mut s = state.copy(previous)
+    state.require_buffer(s)?
+    let parts = text.head(argument)
+    let lines = s.text.split("\n")
+    let maximum = lines.len() + if command == ":insert" { 1 } else { 0 }
+    let n = text.number(parts[0], maximum)?
+    if command == ":delete" && parts[1] != "" { return Err("Usage: :delete LINE") }
+    let ending = if s.text.contains("\r\n") { "\r" } else { "" }
+    let mut out = []
+    let mut i = 1
+    for line in lines {
+        if i == n && command == ":insert" { out.push(parts[1] + ending) }
+        if i != n || command == ":insert" { out.push(line) } else if command == ":replace" {
+            out.push(parts[1] + if line.ends_with("\r") { "\r" } else { "" })
+        }
+        i = i + 1
+    }
+    if n == i && command == ":insert" { out.push(parts[1]) }
+    let content = out.join("\n")
+    if content.len() > 262144 { return Err("Edit exceeds 256 KiB buffer limit") }
+    if s.undo.len() >= 100 { return Err("Undo history full (100 edits); :clear-undo to continue") }
+    s.undo.push(s.text)
+    s.text = content
+    s.top = n - 1
+    s.pane = "editor"
+    s.status = "Edited line " + str(n) + " (not saved)"
+    return Ok(s)
+}
+fn undo(previous) {
+    let mut s = state.copy(previous)
+    if s.undo.len() == 0 { return Err("Nothing to undo") }
+    s.text = s.undo.pop()
+    s.top = 0
+    s.pane = "editor"
+    s.status = "Undone (not saved)"
+    return Ok(s)
+}
+export apply
+export undo

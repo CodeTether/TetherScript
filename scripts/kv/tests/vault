@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Mocked local fixture. Never contacts Vault and contains no real credentials.
+set -eu
+[[ "${VAULT_FORMAT:-}" == json ]] || exit 51
+if [[ "$*" == 'token create -role=dev-role -entity-alias=dd997fa5-a226-c7c7-c584-09896a1936cf -policy=default -policy=codetether -policy=codetether-providers' ]]; then
+    [[ "${KV_TEST_FAILURE:-}" != token ]] || { echo fixture-secret-must-not-leak >&2; exit 52; }
+    printf '%s\n' '{"auth":{"client_token":"fixture-token-never-real"}}'
+elif [[ "$*" == 'kv get -format=json secret/test/provider' ]]; then
+    [[ "${VAULT_TOKEN:-}" == fixture-token-never-real ]] || exit 53
+    [[ "${KV_TEST_FAILURE:-}" != read ]] || { echo fixture-secret-must-not-leak >&2; exit 54; }
+    if [[ "${KV_TEST_FAILURE:-}" == invalid ]]; then
+        printf '%s\n' '{"data":{"data":{"api_key":"fixture-secret-must-not-leak"}}}'
+    elif [[ "${KV_TEST_VERSION:-2}" == 1 ]]; then
+        printf '%s\n' '{"data":{"api_key":"fixture-key-never-real","base_url":"https://fixture.invalid/v1"}}'
+    else
+        printf '%s\n' '{"data":{"data":{"api_key":"fixture-key-never-real","base_url":"https://fixture.invalid/v1"}}}'
+    fi
+else
+    echo 'unexpected Vault fixture argv' >&2
+    exit 55
+fi

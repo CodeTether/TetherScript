@@ -1,0 +1,36 @@
+// User-facing command reference; command arguments are literal, not shell syntax.
+fn text() {
+    return "tetherscript coding workbench (terminal only)\n" +
+        "Choose a letter and press Enter. No command memorization needed.\n" +
+        "b browse: type a file/folder number; .. goes up; a shows hidden\n" +
+        "o open / n new: enter a path when prompted\n" +
+        "e edit / i insert / d delete: choose a line when prompted\n" +
+        "For e/i, type the complete new line at the next prompt.\n" +
+        "s save / u undo / f find / g go to line\n" +
+        "c check / r run (asks for confirmation; trusted code only)\n" +
+        "p GPU preview / v editor / t output / h home\n" +
+        "< previous page / > next page / ? help / q quit safely\n" +
+        "During prompts: /cancel leaves the buffer unchanged.\n\n" +
+        "Advanced commands (optional):\n" +
+        ":ls [DIR]           list project-relative directory\n" +
+        ":open PATH          open UTF-8 text (max 256 KiB)\n" +
+        ":new PATH           start a new file; save explicitly\n" +
+        ":replace N TEXT     replace line N, preserving spaces\n" +
+        ":insert N TEXT      insert before N (or append at count+1)\n" +
+        ":delete N           delete line N\n" +
+        ":undo / :clear-undo undo last edit / forget undo history\n" +
+        ":save               save unless disk changed since open\n" +
+        ":discard            explicitly discard buffer, no disk write\n" +
+        ":goto N / :find TEXT jump to line / first literal match\n" +
+        ":next / :prev       scroll active pane 10 lines\n" +
+        ":editor / :output   switch source / command output pane\n" +
+        ":check              check saved .tether file, 10s timeout\n" +
+        ":run!               execute TRUSTED saved code, no inherited grants\n" +
+        "WARNING: runtime ambient host tools mean run is NOT sandboxed.\n" +
+        ":preview PATH       Vulkan glTF/GLB -> truecolor terminal pixels\n" +
+        ":quit / :quit!      quit / explicitly discard unsaved changes\n" +
+        "Launch: tetherscript run --grant-fs . examples/coding_tui.tether\n" +
+        "GPU: add --grant-gpu 0 before script, -- --gpu after script\n" +
+        "--plain after script prints frames without alternate screen."
+}
+export text

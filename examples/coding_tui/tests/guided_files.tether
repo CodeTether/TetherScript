@@ -1,0 +1,34 @@
+// Called after the I/O fixture suite, within its explicit scratch grant.
+import "../state.tether" as state
+import "../interaction.tether" as ui
+import "../browse.tether" as browse
+fn run() {
+    let initial = state.create(fs.describe().unwrap().root)
+    fs.write(".hidden", "private fixture").unwrap()
+    let files = ui.dispatch(initial, "b").unwrap()
+    assert(!files.files.contains(".hidden"), "hidden files off by default")
+    let all = ui.dispatch(files, "a").unwrap()
+    assert(all.files.contains(".hidden"), "toggle hidden")
+    let mut choice = 0
+    let mut i = 1
+    for name in files.files {
+        if name == "existing.tether" { choice = i }
+        i = i + 1
+    }
+    let opened = ui.dispatch(files, str(choice)).unwrap()
+    assert(opened.path == "./existing.tether", "numbered open")
+    assert(ui.dispatch(files, "999").is_err(), "invalid selection")
+    let edit = ui.dispatch(ui.dispatch(opened, "e").unwrap(), "1").unwrap()
+    let changed = ui.dispatch(edit, "guided save").unwrap()
+    let asked = ui.dispatch(changed, "q").unwrap()
+    fs.write("existing.tether", "another writer").unwrap()
+    assert(ui.dispatch(asked, "save").is_err(), "save conflict retains quit prompt")
+    assert(asked.running && asked.intent == "quit", "conflict doesn't exit")
+    fs.write("existing.tether", opened.saved).unwrap()
+    let ended = ui.dispatch(asked, "save").unwrap()
+    assert(!ended.running && !state.dirty(ended), "save and quit")
+    assert(fs.read("existing.tether").unwrap().contains("guided save"), "saved bytes")
+    let root = browse.parent(files).unwrap()
+    assert(root.directory == ".", "parent at root stays in grant")
+}
+export run

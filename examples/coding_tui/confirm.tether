@@ -1,0 +1,18 @@
+// Explicit confirmations are separate from command execution and never auto-run.
+import "./commands.tether" as commands
+fn reply(s, intent, input) {
+    let answer = input.trim().lower()
+    if intent == "quit" {
+        if answer == "save" {
+            let saved = commands.dispatch(s, ":save")?
+            return commands.dispatch(saved, ":quit")
+        }
+        if answer == "discard" { return commands.dispatch(s, ":quit!") }
+        if answer == "cancel" || answer == "" { return Ok(s) }
+        return Err("Choose save, discard, or cancel. Nothing was changed.")
+    }
+    if answer == "yes" { return commands.dispatch(s, ":run!") }
+    if answer == "no" || answer == "" { return Ok(s) }
+    return Err("Type yes to run trusted code, or no to cancel.")
+}
+export reply

@@ -1,0 +1,39 @@
+// Route explicit commands. Failed transitions leave the original buffer intact.
+import "./text.tether" as text
+import "./state.tether" as state
+import "./files.tether" as files
+import "./save.tether" as save
+import "./edit.tether" as edit
+import "./navigation.tether" as navigation
+import "./execute.tether" as execute
+import "./preview.tether" as preview
+import "./help.tether" as help
+fn dispatch(previous, input) {
+    let mut s = state.copy(previous)
+    let parts = text.head(input)
+    let cmd = parts[0]
+    let arg = parts[1]
+    if cmd == "" { return Ok(s) }
+    if [":save", ":undo", ":discard", ":quit", ":quit!", ":check", ":run!", ":clear-undo", ":help", ":editor", ":output", ":next", ":prev"].contains(cmd) && arg != "" {
+        return Err(cmd + " takes no arguments")
+    }
+    if cmd == ":ls" { return files.browse(s, arg) }
+    if cmd == ":open" || cmd == ":new" { return files.open(s, arg, cmd == ":new") }
+    if cmd == ":discard" { return files.discard(s) }
+    if cmd == ":save" { return save.write(s) }
+    if cmd == ":undo" { return edit.undo(s) }
+    if cmd == ":clear-undo" { s.undo = []; s.status = "Undo history cleared"; return Ok(s) }
+    if [":insert", ":replace", ":delete"].contains(cmd) { return edit.apply(s, cmd, arg) }
+    if [":goto", ":find", ":next", ":prev", ":editor", ":output"].contains(cmd) { return navigation.apply(s, cmd, arg) }
+    if cmd == ":check" || cmd == ":run!" { return execute.run(s, cmd) }
+    if cmd == ":run" { return Err("Use :run! only for trusted code; execution is NOT sandboxed") }
+    if cmd == ":preview" { return preview.render(s, arg) }
+    if cmd == ":help" { s.output = help.text(); s.pane = "output"; s.top = 0; return Ok(s) }
+    if cmd == ":quit" || cmd == ":quit!" {
+        if state.dirty(s) && cmd != ":quit!" { return Err("Unsaved buffer: :save, :discard, or :quit!") }
+        s.running = false
+        return Ok(s)
+    }
+    return Err("Unknown command: " + cmd + "; use :help")
+}
+export dispatch

@@ -1,0 +1,28 @@
+// View switching, paging and literal source search.
+import "./text.tether" as text
+import "./state.tether" as state
+import "./bounds.tether" as bounds
+fn apply(previous, command, argument) {
+    let mut s = state.copy(previous)
+    if command == ":editor" { state.require_buffer(s)?; s.pane = "editor"; s.top = 0 }
+    if command == ":output" { s.pane = "output"; s.top = 0 }
+    if command == ":next" { s.top = s.top + 10 }
+    if command == ":prev" { s.top = bounds.max(0, s.top - 10) }
+    if command == ":goto" {
+        state.require_buffer(s)?
+        s.top = text.number(argument, s.text.split("\n").len())? - 1
+        s.pane = "editor"
+    }
+    if command == ":find" {
+        state.require_buffer(s)?
+        if argument == "" { return Err("Usage: :find TEXT") }
+        let mut i = 0
+        for line in s.text.split("\n") {
+            if line.contains(argument) { s.top = i; s.pane = "editor"; return Ok(s) }
+            i = i + 1
+        }
+        return Err("Text not found: " + argument)
+    }
+    return Ok(s)
+}
+export apply

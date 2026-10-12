@@ -1,0 +1,12 @@
+// Pure unit tests; no filesystem, GPU, subprocess, or credentials required.
+import "./tests/edit.tether" as edits
+import "./tests/commands.tether" as commands
+import "./tests/display.tether" as display
+import "./tests/guided.tether" as guided
+fn main() {
+    edits.run()
+    commands.run()
+    display.run()
+    guided.run()
+    println("coding-tui unit tests: ok")
+}

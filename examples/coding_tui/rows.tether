@@ -1,0 +1,27 @@
+// Pane content. Sanitize all untrusted strings before giving them to tui_render.
+import "./text.tether" as text
+import "./home.tether" as home
+fn content(s) {
+    if s.pane == "home" { return home.rows(s) }
+    let mut rows = []
+    if s.pane == "preview" { return s.preview }
+    if s.pane == "output" {
+        for line in s.output.split("\n") { rows.push(text.safe(line)) }
+    } else if s.pane == "files" {
+        let mut n = 1
+        for name in s.files {
+            rows.push("  " + str(n) + ". " + text.safe(name))
+            n = n + 1
+        }
+        if s.files.len() == 0 { rows.push("No visible files. a: show hidden  ..: parent") }
+    } else {
+        let mut n = 1
+        for line in s.text.split("\n") {
+            let mark = if s.intent.ends_with("_text") && s.edit_line == n { "> " } else { "  " }
+            rows.push(mark + str(n) + " | " + text.safe(line))
+            n = n + 1
+        }
+    }
+    return rows
+}
+export content

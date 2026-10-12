@@ -1,0 +1,16 @@
+// Read only the explicitly selected provider path. stdout is a private kv pipe.
+import "./validate.tether" as validate
+fn main() {
+    let args = env_args()
+    if args.len() != 1 || args[0] == "" || args[0].starts_with("-") { panic("kv: expected one Vault KV path") }
+    let result = process_run("vault", ["kv", "get", "-format=json", args[0]], "", 15000)
+    if result.is_err() { panic("kv: Vault KV command could not execute (details suppressed)") }
+    let response = result.unwrap()
+    if !response.success { panic("kv: provider read failed (details suppressed)") }
+    let value = json_parse(response.stdout)
+    if type_of(value) != "map" || type_of(value.data) != "map" { panic("kv: provider response missing data") }
+    let payload = if type_of(value.data.data) == "map" { value.data.data } else { value.data }
+    let config = validate.config(payload)
+    if config.is_err() { panic(config.err()) }
+    print(json_encode(config.unwrap()))
+}

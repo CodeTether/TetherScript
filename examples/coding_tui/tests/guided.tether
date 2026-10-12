@@ -1,0 +1,39 @@
+// Guided interaction is pure state transitions; failed input retains the buffer.
+import "../state.tether" as state
+import "../interaction.tether" as ui
+import "../guidance.tether" as guidance
+fn run() {
+    let mut s = state.create(".")
+    assert(ui.dispatch(s, "e").is_err(), "no edit without buffer")
+    s.path = "example.tether"
+    s.text = "one\ntwo\n"
+    s.saved = s.text
+    let begin = ui.dispatch(s, "e").unwrap()
+    assert(begin.intent == "replace" && s.intent == "", "begin snapshot")
+    assert(guidance.prompt(begin) == "Line number> ", "guided line prompt")
+    assert(ui.dispatch(begin, "0").is_err(), "invalid line is rejected")
+    let line = ui.dispatch(begin, "2").unwrap()
+    assert(line.intent == "replace_text" && line.top == 1, "show selected line")
+    let changed = ui.dispatch(line, "  世界  ").unwrap()
+    assert(changed.text == "one\n  世界  \n", "guided Unicode/spaces")
+    assert(changed.intent == "" && s.text == s.saved, "transactional edit")
+    let literal = ui.dispatch(line, ":quit").unwrap()
+    assert(literal.running && literal.text == "one\n:quit\n", "text is not a command")
+    let cancelled = ui.dispatch(line, "/cancel").unwrap()
+    assert(cancelled.text == s.text && cancelled.intent == "", "cancel edit")
+    let question = ui.dispatch(changed, "q").unwrap()
+    assert(question.running && question.intent == "quit", "dirty quit prompts")
+    assert(ui.dispatch(question, "maybe").is_err(), "ambiguous quit refused")
+    let kept = ui.dispatch(question, "cancel").unwrap()
+    assert(kept.running && state.dirty(kept), "cancel keeps unsaved work")
+    assert(!ui.dispatch(question, "discard").unwrap().running, "explicit discard quit")
+    assert(!ui.dispatch(s, "q").unwrap().running, "clean quit")
+    let ask = ui.dispatch(s, "r").unwrap()
+    assert(ask.intent == "run", "execution requires confirmation")
+    assert(ui.dispatch(ask, "no").unwrap().intent == "", "cancel execution")
+    assert(ui.dispatch(changed, "r").is_err(), "unsaved execution refused")
+    let new_file = ui.dispatch(s, "n").unwrap()
+    assert(guidance.prompt(new_file) == "New file path> ", "guided new file")
+    assert(ui.dispatch(s, "h").unwrap().pane == "home", "home shortcut")
+}
+export run

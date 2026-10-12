@@ -1,0 +1,20 @@
+// Run trusted fixture code and verify argv handling plus credential stripping.
+import "../state.tether" as state
+import "../commands.tether" as commands
+fn run() {
+    let s = state.create(fs.describe().unwrap().root)
+    let path = "space ; literal.tether"
+    fs.write(path, "println(\"run-ok\")\nprintln(env_get(\"VAULT_TOKEN\").unwrap() == nil)\nprintln(env_get(\"KV_PROVIDER_CONFIG\").unwrap() == nil)\n").unwrap()
+    let opened = commands.dispatch(s, ":open " + path).unwrap()
+    let checked = commands.dispatch(opened, ":check").unwrap()
+    assert(checked.output.contains("exit=0"), "saved script check")
+    let executed = commands.dispatch(opened, ":run!").unwrap()
+    assert(executed.output.contains("run-ok\ntrue\ntrue\n"), "execution and no credential inheritance")
+    fs.write(path, "println(\"external\")").unwrap()
+    assert(commands.dispatch(opened, ":run!").is_err(), "disk drift blocks run")
+    fs.write("bad.tether", "let =").unwrap()
+    let bad = commands.dispatch(s, ":open bad.tether").unwrap()
+    let failed = commands.dispatch(bad, ":check").unwrap()
+    assert(failed.status == "check failed; see output", "nonzero exit shown")
+}
+export run

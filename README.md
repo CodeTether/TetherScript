@@ -645,6 +645,16 @@ For local agent-style runs, `--access-mode full` grants the current directory
 and auto-loads a default provider from Vault first, then local environment
 fallback unless `CODETETHER_DISABLE_ENV_FALLBACK=1` is set.
 
+## Terminal coding workbench
+
+`examples/coding_tui.tether` is a modular, terminal-only editor with project
+browsing, line edits/undo, guarded saving, explicit check/run, and real Vulkan
+glTF previews displayed as truecolor terminal cells. It uses the installed
+runtime, not a native window. The `./kv` launcher creates a Vault role token and
+loads `api_key` and `base_url` from the explicitly configured `KV_PROVIDER_PATH`;
+it does not yet send AI requests. See [the workbench guide](docs/coding-tui.md)
+for startup, commands, security boundaries, and reproducible tests.
+
 ## Agentic self-improvement
 
 `examples/agent_tui.tether` is the reference self-hosting agent loop. It is a

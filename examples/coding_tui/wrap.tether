@@ -1,0 +1,29 @@
+// Wrap notices at words; split oversized paths without breaking Unicode.
+import "./text.tether" as text
+fn words(value, width) {
+    let mut out = []
+    for word in text.safe(value).split(" ") {
+        let mut part = ""
+        for c in word {
+            if part.len() + c.len() > width && part != "" { out.push(part); part = "" }
+            part = part + c
+        }
+        if part != "" { out.push(part) }
+    }
+    return out
+}
+fn lines(value, width, limit) {
+    let mut out = []
+    let mut line = ""
+    for word in words(value, width) {
+        if line != "" && line.len() + word.len() + 1 > width {
+            out.push(line)
+            line = ""
+            if out.len() == limit { return out }
+        }
+        line = if line == "" { word } else { line + " " + word }
+    }
+    if line != "" || out.len() == 0 { out.push(line) }
+    return out
+}
+export lines

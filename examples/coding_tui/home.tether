@@ -1,0 +1,19 @@
+// Start with useful actions rather than a wall of hidden project files.
+import "./text.tether" as text
+fn rows(s) {
+    let gpu = if s.gpu_enabled { text.safe(s.gpu) } else { "Not enabled" }
+    return [
+        "WELCOME - choose a letter, then press Enter",
+        "  b   Browse project; select files/folders by number",
+        "  o   Open by path       n   New file",
+        "  p   GPU model preview v   Return to editor",
+        "  ?   Help              q   Quit safely",
+        "",
+        "To edit: open a file, e, line number, then its new text.",
+        "s saves, u undoes, c checks; r asks before running.",
+        "",
+        "GPU: " + gpu,
+        "Provider: " + s.provider_status
+    ]
+}
+export rows

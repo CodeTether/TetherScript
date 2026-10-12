@@ -1,0 +1,28 @@
+// Command guard tests require no grants and must perform no host side effects.
+import "../state.tether" as state
+import "../commands.tether" as commands
+fn run() {
+    let mut s = state.create(".")
+    assert(commands.dispatch(s, ":unknown").is_err(), "unknown command")
+    assert(commands.dispatch(s, ":save").is_err(), "no buffer")
+    assert(commands.dispatch(s, ":quit! surprise").is_err(), "extra quit args")
+    assert(commands.dispatch(s, ":run").is_err(), "run requires explicit bang")
+    assert(commands.dispatch(s, ":preview x.glb").is_err(), "GPU opt in")
+    s.path = "unsaved.tether"
+    s.text = "original\nfind me"
+    s.fresh = true
+    assert(commands.dispatch(s, ":quit").is_err(), "dirty quit refused")
+    assert(commands.dispatch(s, ":check").is_err(), "dirty check refused")
+    assert(commands.dispatch(s, ":run!").is_err(), "dirty run refused")
+    assert(commands.dispatch(s, ":open other").is_err(), "dirty open refused")
+    let found = commands.dispatch(s, ":find find me").unwrap()
+    assert(found.top == 1 && found.pane == "editor", "literal search")
+    assert(s.top == 0, "navigation mutated original")
+    let cleared = commands.dispatch(s, ":discard").unwrap()
+    assert(cleared.path == "" && !state.dirty(cleared), "explicit discard")
+    let ended = commands.dispatch(s, ":quit!").unwrap()
+    assert(!ended.running && s.running, "explicit quit snapshot")
+    let help = commands.dispatch(s, ":help").unwrap()
+    assert(help.output.contains(":preview") && help.pane == "output", "help")
+}
+export run

@@ -1,0 +1,195 @@
+# Terminal coding workbench
+
+The workbench is written in tetherscript, under `examples/coding_tui/`, with
+`examples/coding_tui.tether` as its entry point. It stays **terminal-only**:
+no native window, browser, external editor, or remote rendering service.
+
+## Default `kv` startup
+
+From this checkout, start with:
+
+```bash
+export KV_PROVIDER_PATH='secret/your-provider-entry'
+./kv
+```
+
+`KV_PROVIDER_PATH` must be the actual Vault KV entry holding `api_key` and
+`base_url`. There is deliberately no guessed provider path. Once selected,
+export it in your shell configuration. To use the command name `kv` from other
+directories, put this checkout on `PATH` (or symlink its `kv` into a PATH directory).
+The launcher resolves its own location; the current directory is the project root.
+
+Startup runs this **exact argument sequence** by default:
+
+```bash
+vault token create     -role=dev-role     -entity-alias=dd997fa5-a226-c7c7-c584-09896a1936cf     -policy=default     -policy=codetether     -policy=codetether-providers
+```
+
+`VAULT_FORMAT=json` requests machine-readable output without changing those
+arguments. Existing Vault authentication and `VAULT_ADDR` must already be
+configured. The minted token is used for
+`vault kv get -format=json "$KV_PROVIDER_PATH"`. Both KV v1 and KV v2 response
+shapes are accepted. Missing/empty values or a non-HTTP(S) URL stop startup.
+
+Neither token, API key, nor base URL is printed or written to a credential file.
+The token and selected configuration are handed to the process in environment
+variables. They remain accessible to the same OS user/privileged processes;
+this is not a secret-isolation sandbox. Token creation/read failures stop
+startup with sanitized diagnostics, not raw Vault output. Tokens follow the
+Vault role's TTL; the launcher does not renew or revoke them at exit. Helper
+scripts in `scripts/kv/` use private stdout pipes; do not run them directly.
+
+The TUI reports **“Vault configuration loaded (not contacted)”**. Loading these
+values does not contact an AI provider or claim authentication succeeded. This
+version is an editor/workbench, not an autonomous coding agent or chat client.
+
+Launcher settings:
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `KV_PROVIDER_PATH` | required | Explicit Vault KV path |
+| `KV_PROJECT_ROOT` | current directory | Scope for project filesystem access |
+| `KV_GPU` | `0` | Hardware Vulkan adapter index; `off` explicitly disables previews |
+
+`./kv --plain` retains printed frames in scrollback. `./kv --help` needs no Vault
+access. The launcher targets Linux/POSIX tools: Bash, `readlink -f`, `env -u`, Vault,
+and the canonical installed `tetherscript` with `gpu-vulkan` support. Follow the
+repository build policy unless the maintainer explicitly overrides it.
+
+## Direct launch without Vault
+
+```bash
+# GPU + terminal UI, no provider configuration needed:
+tetherscript run --grant-fs . --grant-gpu 0 examples/coding_tui.tether -- --gpu
+
+# Deliberately disable GPU features:
+tetherscript run --grant-fs . examples/coding_tui.tether
+```
+
+The `--gpu` script switch requires the explicit `--grant-gpu` CLI grant. Driver or
+adapter failure is an error, never a switch to CPU rendering. The GPU renders
+**asset previews**; it does not accelerate text editing or open a native window.
+Use an ANSI truecolor terminal with a Unicode half-block glyph (`▀`). Set
+`COLUMNS` and `LINES` to the desired dimensions; the runtime's size API reads
+these environment variables rather than live terminal resize events.
+
+## Editing workflow
+
+Startup now shows a welcome menu. **Choose a letter and press Enter**:
+
+- `b`: browse numbered files/folders; type a number to open/enter it.
+  `..` goes to the parent; `a` toggles hidden files (hidden by default).
+- `o` / `n`: open / new file, with a path prompt.
+- `e` / `i` / `d`: edit / insert / delete, with a line-number prompt.
+  Editing/inserting then asks for the entire new line, preserving spaces.
+- `s` / `u`: save / undo. `f` searches and `g` goes to a line.
+- `c` checks; `r` asks before running trusted saved code.
+- `p` prompts for a GPU model path; `v` returns to the editor; `t` shows output.
+- `h` returns home, `?` opens help, `<` / `>` scroll the current pane.
+- `q` quits. With unsaved changes, choose **save / discard / cancel**.
+
+At any prompt, `/cancel` goes back without changing the buffer. The current API
+uses cooked, line-oriented input, not a Vim-style cursor editor. Actions require
+Enter. Instructions and errors wrap into readable rows instead of a clipped footer.
+
+Paths and replacement text are literal: do not add shell quoting around spaces.
+Paths are always relative to the granted project root, **not** the displayed folder.
+
+```text
+o
+examples/hello.tether
+e
+9
+    greet("terminal workbench")
+u
+c
+r
+no
+p
+examples/gltf_pbr_scene.glb
+v
+q
+```
+
+Each row is one Enter-confirmed response. This example undoes its edit, checks
+the original, cancels execution, previews the model, and never writes a file.
+The original colon commands remain available for scripting and experienced users:
+
+| Command | Effect |
+| --- | --- |
+| `:ls [DIR]` | Show a sorted directory listing; defaults to project root |
+| `:open PATH` / `:new PATH` | Open UTF-8 text / prepare a new buffer |
+| `:replace N TEXT` | Replace the numbered line; omitted text makes it empty |
+| `:insert N TEXT` | Insert before N; line-count + 1 appends |
+| `:delete N` | Delete a line |
+| `:undo` / `:clear-undo` | Undo one edit / explicitly forget history (100-edit cap) |
+| `:save` | Write only if the original disk snapshot still matches |
+| `:discard` | Explicitly discard the buffer without writing |
+| `:goto N` / `:find TEXT` | Jump to a line / first literal match |
+| `:next` / `:prev` | Scroll the active pane by ten rows |
+| `:editor` / `:output` | Switch to source / captured command output |
+| `:check` | Check the saved `.tether` file |
+| `:run!` | Explicitly execute trusted saved `.tether` code |
+| `:preview PATH` | Render self-contained glTF/GLB using Vulkan |
+| `:help` | Command reference (use `:next` to read more) |
+| `:quit` / `:quit!` | Safe quit / explicitly discard unsaved changes and quit |
+
+One buffer is open at a time. Unsaved buffers block open/new, normal quit, and
+check/run. Edits preserve untouched Unicode, spaces, CRLF, and trailing-newline
+state. A trailing newline is represented by a final empty line. Text buffers
+are limited to 256 KiB after reading; this is not a bounded filesystem read.
+Undo stores up to 100 full text snapshots.
+
+## Safety boundaries
+
+- All project I/O uses the scoped `fs` capability, including previews. Absolute
+  paths, upward traversal, and escaping existing symlinks are rejected by it.
+- Saving compares current disk content against the last open/save snapshot;
+  new files refuse an already-existing target. This is **not an atomic save or
+  compare-and-swap**: concurrent changes between check and write, interrupted
+  writes, and the underlying capability's TOCTOU limits remain possible.
+- Check/run refuses dirty buffers and detects disk drift, uses argv (no shell),
+  captures stdout/stderr, and requests a 10-second process timeout. No grants
+  are forwarded. The minted `VAULT_TOKEN` and `KV_PROVIDER_CONFIG` are removed
+  from the subprocess environment. The executable is the installed
+  `tetherscript` resolved from `PATH`; use a trusted PATH.
+- **Only run trusted code.** The runtime's existing ambient `fs_*`/`process_*`
+  gap means missing grants are not an OS sandbox. Other inherited credentials,
+  files, and child processes can still be reached by code you execute. Timeout
+  handling kills the direct child, not an entire descendant process group;
+  descendants holding stdout pipes can delay return.
+- File names, source, diagnostics, and child output have C0/C1 terminal controls
+  stripped for display. Source on disk/in memory is not rewritten by sanitizing.
+  Only trusted preview rows emit truecolor ANSI escapes.
+- Normal quit and EOF restore the alternate screen. EOF with a dirty buffer
+  prints a JSON-encoded recovery copy without saving it. A process kill/runtime
+  panic may bypass cleanup; use `printf '\033[0m\033[?25h\033[?1049l'` to restore
+  the terminal. `--plain` avoids alternate-screen state.
+
+GPU preview dimensions are capped at 100×60 pixels and adapted to terminal size.
+Vulkan performs the rasterization; tetherscript converts RGBA readback into
+foreground/background half-block cells. Preview does not save PNGs or mutate
+source buffers. External glTF buffers/textures are not implicitly fetched:
+use self-contained assets. Unsupported assets return the GPU API's error.
+
+## Reproducible tests
+
+```bash
+bash scripts/test-coding-tui.sh
+TEST_GPU=1 bash scripts/test-coding-tui.sh
+```
+
+Tests run the installed binary and do not invoke Rust compilation themselves.
+They retain all logs and scratch data under `artifacts/coding-tui-tests.*`.
+Pure tetherscript unit tests cover edits, immutable state transitions, Unicode,
+CRLF, command guards, sanitization, and pixel packing. Real filesystem/subprocess
+checks exercise conflict handling and credential stripping on both backends.
+Scripted stdin sessions exercise startup/exit plus guided navigation, editing,
+save/run confirmations and EOF recovery. They are not raw-key or screenshot tests.
+A separate interactive PTY smoke run is retained at
+`artifacts/coding-tui/usability-terminal.log` (static/local, exit 0).
+
+Vault tests are **mocked local**: a fake `vault` verifies the exact token argv,
+token-to-KV handoff, v1/v2 value loading, fail-closed startup, and absence of fixture
+credentials in logs. They do not establish live Vault/provider access. The opt-in
+GPU run is **static/local real-hardware execution**, not a mocked GPU test.
