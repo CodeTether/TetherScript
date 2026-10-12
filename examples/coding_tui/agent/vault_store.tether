@@ -1,0 +1,27 @@
+// Mirrors VaultCredentialStore::persist: re-read, guard concurrent rotation, write back.
+// The JSON patch travels on stdin, so tokens never appear in process arguments.
+fn read(path) {
+    let r = process_run("vault", ["kv", "get", "-format=json", path], "", 15000)
+    if r.is_err() || !r.unwrap().success { return Err("Vault re-read failed") }
+    let v = json_parse(r.unwrap().stdout)
+    if type_of(v) != "map" || type_of(v.data) != "map" { return Err("Vault re-read returned no data") }
+    return Ok(if type_of(v.data.data) == "map" { v.data.data } else { v.data })
+}
+fn persist(path, previous_refresh, c) {
+    if type_of(path) != "str" || path == "" { return Err("no Vault path for this provider") }
+    let current = read(path)?
+    if current.refresh_token != previous_refresh {
+        if type_of(current.access_token) == "str" && type_of(current.expires_at) == "int" { return Ok(current) }
+        return Err("Codex refresh token changed concurrently in Vault")
+    }
+    let mut patch = map()
+    patch.access_token = c.access_token
+    patch.refresh_token = c.refresh_token
+    patch.expires_at = c.expires_at
+    if type_of(c.id_token) == "str" { patch.id_token = c.id_token }
+    let r = process_run("vault", ["kv", "patch", path, "-"], json_encode(patch), 15000)
+    if r.is_err() || !r.unwrap().success { return Err("Vault update of refreshed credentials failed") }
+    return Ok(c)
+}
+export persist
+export read

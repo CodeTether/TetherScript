@@ -29,9 +29,9 @@ fn run() {
     assert(a.transcript[a.transcript.len() - 1].text == "All done.", "final answer shown")
     assert(!fs.exists("x").unwrap(), "denied write did not touch disk")
     assert(agent.decide(env, a, true).is_err(), "nothing pending")
-    let failing = transport.env([transport.response(401, "Missing scopes: model.request")])
+    let failing = transport.env([transport.response(400, "bad request")])
     let mut b = session.create(".", "openai-codex")
     agent.prompt(failing, b, "hi").unwrap()
-    assert(b.transcript[b.transcript.len() - 1].kind == "error", "401 surfaced as error")
+    assert(b.transcript[b.transcript.len() - 1].kind == "error", "HTTP error surfaced as error")
 }
 export run

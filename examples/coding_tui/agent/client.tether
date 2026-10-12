@@ -1,23 +1,26 @@
-// One provider round-trip. `send(method, url, body, headers)` is injected so tests
-// can supply a fixture transport; the real app passes http_request.
+// One provider round-trip. `env.send(method, url, body, headers)` is injected so
+// tests can supply a fixture transport; the real app passes http_request.
 import "./body.tether" as body
 import "./request.tether" as request
 import "./errors.tether" as errors
 import "./sse.tether" as sse
-fn post(send, provider, payload, turn) {
-    let h = request.headers(provider, turn.state)?
-    let response = send("POST", request.endpoint(provider), payload, h)?
+import "./credentials.tether" as credentials
+fn post(env, payload, turn) {
+    let h = request.headers(env.provider, turn.state)?
+    let response = env.send("POST", request.endpoint(env.provider), payload, h)?
     if turn.state == "" && response.ok && type_of(response.headers["x-codex-turn-state"]) == "str" {
         turn.state = response.headers["x-codex-turn-state"]
     }
     return Ok(response)
 }
 // turn: {state} mutable per user turn (x-codex-turn-state sticky routing).
-fn complete(send, provider, req, turn) {
+fn complete(env, req, turn) {
+    credentials.ensure(env, env.provider, "")?
     let payload = json_encode(body.body(req))
-    let response = post(send, provider, payload, turn)?
-    if response.status == 401 && provider.auth == "oauth" {
-        return Err("OpenAI Codex rejected the access token (401). Token refresh is not ported; run `codetether auth codex` or let CodeTether refresh it.")
+    let mut response = post(env, payload, turn)?
+    if response.status == 401 && env.provider.auth == "oauth" {
+        credentials.ensure(env, env.provider, env.provider.credentials.access_token)?
+        response = post(env, payload, turn)?
     }
     if !response.ok {
         return Err(errors.annotate(errors.format(response.status, response.body, req.model), response.headers))

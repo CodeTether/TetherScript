@@ -23,6 +23,7 @@ fn turn_env(base, provider) {
     let mut e = map()
     e.root = base.root
     e.send = base.send
+    e.persist = base.persist
     e.provider = provider
     return e
 }

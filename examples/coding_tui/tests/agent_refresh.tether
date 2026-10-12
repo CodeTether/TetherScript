@@ -1,0 +1,48 @@
+// OAuth refresh parity: expiry window, 401 retry, rotation persisted, form body shape.
+import "../agent/client.tether" as client
+import "../agent/oauth.tether" as oauth
+import "../agent/urlencode.tether" as url
+import "./agent_fixture.tether" as fx
+import "./agent_transport.tether" as transport
+fn token_response() {
+    return transport.response(200, "\{\"access_token\":\"fixture-new-access\",\"refresh_token\":\"fixture-new-refresh\",\"expires_in\":3600\}")
+}
+fn request() {
+    let mut r = map()
+    r.model = "gpt-5.5"
+    r.thinking = ""
+    r.instructions = ""
+    r.history = []
+    r.tools = []
+    return r
+}
+fn run() {
+    let mut c = map()
+    c.access_token = "a"
+    c.expires_at = time_now_ms() / 1000 + 299
+    assert(oauth.required(c, ""), "inside 300s window")
+    c.expires_at = time_now_ms() / 1000 + 600
+    assert(!oauth.required(c, "") && oauth.required(c, "a") && !oauth.required(c, "b"), "rejected token")
+    assert(url.encode("a b/é") == "a%20b%2F%C3%A9", "form encoding")
+    let mut turn = map()
+    turn.state = ""
+    let expired = transport.env([token_response(), transport.response(200, fx.sse(fx.text_events("ok")))])
+    expired.provider.credentials.expires_at = 1
+    client.complete(expired, request(), turn).unwrap()
+    let form = expired.sent[0]
+    assert(form.body.contains("grant_type=refresh_token&refresh_token=fixture-refresh&client_id=app_"), "form body")
+    assert(form.url == "https://auth.openai.com/oauth/token", "token endpoint")
+    assert(expired.sent[1].headers.Authorization == "Bearer fixture-new-access", "new token used")
+    assert(expired.saved[0][1] == "fixture-refresh" && expired.saved[0][0] == "secret/fixture/openai-codex", "persist guarded")
+    assert(expired.provider.credentials.refresh_token == "fixture-new-refresh", "rotation kept in memory")
+    let rejected = transport.env([transport.response(401, "unauthorized"), token_response(), transport.response(200, fx.sse(fx.text_events("ok")))])
+    turn.state = ""
+    let r = client.complete(rejected, request(), turn).unwrap()
+    assert(r.text == "ok" && rejected.sent.len() == 3, "401 refresh + single retry")
+    let still = transport.env([transport.response(401, "unauthorized"), token_response(), transport.response(401, "Missing scopes: model.request")])
+    turn.state = ""
+    let failed = client.complete(still, request(), turn)
+    assert(failed.is_err() && failed.err().contains("model.request"), "second 401 surfaces scope error")
+    assert(still.sent.len() == 3, "no retry loop")
+}
+export run

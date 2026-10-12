@@ -1,0 +1,24 @@
+// Credential-shaped fixture provider (no real secrets).
+fn oauth_provider() {
+    let mut c = map()
+    c.access_token = "fixture-access"
+    c.refresh_token = "fixture-refresh"
+    c.expires_at = 4102444800
+    c.chatgpt_account_id = "acct-fixture"
+    let mut p = map()
+    p.auth = "oauth"
+    p.credentials = c
+    p.vault_path = "secret/fixture/openai-codex"
+    return p
+}
+fn response(status, body) {
+    let mut r = map()
+    r.status = status
+    r.ok = status >= 200 && status < 300
+    r.headers = map()
+    r.headers["x-codex-turn-state"] = "fixture-turn-state"
+    r.body = body
+    return r
+}
+export oauth_provider
+export response

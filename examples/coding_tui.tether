@@ -9,6 +9,7 @@ import "./coding_tui/provider.tether" as provider_config
 import "./coding_tui/providers.tether" as providers
 import "./coding_tui/startup.tether" as startup
 import "./coding_tui/agent/session.tether" as session
+import "./coding_tui/agent/vault_store.tether" as vault_store
 fn main() {
     let args = env_args()
     if args.contains("--help") { println(help.text()); return }
@@ -22,6 +23,7 @@ fn main() {
     let mut env = map()
     env.root = path_resolve(root).unwrap()
     env.send = http_request
+    env.persist = vault_store.persist
     if args.contains("--provider-env") {
         let config = provider_config.load()
         if config.is_err() { panic(config.err()) }

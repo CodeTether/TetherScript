@@ -29,6 +29,8 @@ fn load() {
 }
 fn entry(id, path) {
     let secret = request.read(path)?
-    return record.parse(id, secret)
+    let mut item = record.parse(id, secret)?
+    item.vault_path = path
+    return Ok(item)
 }
 export load

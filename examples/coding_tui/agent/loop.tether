@@ -9,7 +9,7 @@ fn advance(env, a, turn) {
     while a.pending.len() == 0 {
         if a.steps >= max_steps() { a.transcript.push(records.log("error", "Stopped after " + str(max_steps()) + " model rounds.")); return }
         a.steps = a.steps + 1
-        let result = client.complete(env.send, env.provider, session.request(a), turn)
+        let result = client.complete(env, session.request(a), turn)
         if result.is_err() { a.transcript.push(records.log("error", result.err())); return }
         let r = result.unwrap()
         a.history.push(records.assistant(r))

@@ -9,9 +9,12 @@ no native window, browser, external editor, or remote rendering service.
 From this checkout, start with:
 
 ```bash
-./kv
-./kv --providers   # redacted list of discovered providers, no TUI
+kv                 # from any project directory; opens the agent chat
+kv --providers     # redacted list of discovered providers, no TUI
 ```
+
+`kv` is installed as `~/.local/bin/kv`, a symlink to this checkout's `kv`, so it
+always runs the current source. The current directory is the agent's project root.
 
 Providers are discovered the same way as CodeTether's `ProviderRegistry::from_vault`:
 list `VAULT_MOUNT` (default `secret`) / `VAULT_SECRETS_PATH` (default
@@ -38,10 +41,10 @@ vault token create     -role=dev-role     -entity-alias=dd997fa5-a226-c7c7-c584-
 
 `VAULT_FORMAT=json` requests machine-readable output without changing those
 arguments. Existing Vault authentication and `VAULT_ADDR` must already be
-configured. The minted token is used only for `vault kv list` / `vault kv get`.
-No loaded provider is an error. OAuth token refresh, refreshed-token persistence
-and Vault lease renewal from the reference implementation are **not** ported:
-expired OAuth access tokens must be refreshed by CodeTether or another tool.
+configured. The minted token is used for `vault kv list` / `vault kv get` and,
+after an OAuth refresh, `vault kv patch` of the rotated Codex credentials (the
+`codetether-providers` policy grants update on the provider entries). No loaded
+provider is an error. Vault lease renewal is not ported.
 
 Neither token, API key, nor base URL is printed or written to a credential file.
 The token and selected configuration are handed to the process in environment
@@ -83,11 +86,18 @@ grant. `write_file`, `edit_file` (exact single replacement) and `run_command`
 removed) show **Approve: ... (y/n)** and run only after `y`; `n` tells the model
 the action was denied. A turn stops after 25 model rounds.
 
+OAuth refresh matches the reference: before each request a token within 300s of
+expiry is refreshed, and a 401 forces one refresh and a single retry. Refresh
+posts the `refresh_token` grant (same client ID) to
+`https://auth.openai.com/oauth/token`, keeps the old refresh token when none is
+returned, then re-reads Vault: if another process already rotated the token it
+adopts that, otherwise it patches `access_token`, `refresh_token`, `expires_at`
+and `id_token` back (JSON on stdin, never in argv). A failed Vault write keeps
+the new token for the session.
+
 **Not ported:** WebSocket transport and pooling, streamed token-by-token display
-(the reply appears when the response completes), the 401 refresh-and-retry and
-Vault persistence of rotated OAuth tokens, live `/models` discovery and stream
-recovery. A 401 shows an error; refresh tokens with CodeTether. Requests block the
-UI while running.
+(the reply appears when the response completes), the host-wide refresh lock,
+live `/models` discovery and stream recovery. Requests block the UI while running.
 
 Launcher settings:
 

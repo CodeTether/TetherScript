@@ -1,42 +1,37 @@
-// Fixture transport: queued responses, recorded requests (body + headers).
-fn response(status, body) {
+// Fixture transport: queued responses, recorded requests and Vault persists.
+// Recordings live in their own lists so closures never re-borrow the env map.
+import "./agent_provider.tether" as fixture
+fn response(status, body) { return fixture.response(status, body) }
+fn oauth_provider() { return fixture.oauth_provider() }
+fn record(url, payload, headers) {
     let mut r = map()
-    r.status = status
-    r.ok = status >= 200 && status < 300
-    r.headers = map()
-    r.headers["x-codex-turn-state"] = "fixture-turn-state"
-    r.body = body
+    r.url = url
+    r.body = if payload.starts_with("\{") { json_parse(payload) } else { payload }
+    r.headers = headers
     return r
 }
-fn oauth_provider() {
-    let mut c = map()
-    c.access_token = "fixture-access"
-    c.chatgpt_account_id = "acct-fixture"
-    let mut p = map()
-    p.auth = "oauth"
-    p.credentials = c
-    return p
+fn pop(queue) {
+    let next = queue[0][0]
+    let mut rest = []
+    let mut i = 1
+    while i < queue[0].len() { rest.push(queue[0][i]); i = i + 1 }
+    queue[0] = rest
+    return next
 }
-// Returns env; env.sent collects {body, headers}, env.queue holds responses.
-fn env(queue) {
+fn env(responses) {
+    let sent = []
+    let saved = []
+    let queue = [responses]
     let mut e = map()
     e.root = "."
-    e.provider = oauth_provider()
-    e.sent = []
-    e.queue = queue
+    e.provider = fixture.oauth_provider()
+    e.sent = sent
+    e.saved = saved
     e.send = fn (method, url, payload, headers) {
-        let mut record = map()
-        record.url = url
-        record.body = json_parse(payload)
-        record.headers = headers
-        e.sent.push(record)
-        let next = e.queue[0]
-        let mut rest = []
-        let mut i = 1
-        while i < e.queue.len() { rest.push(e.queue[i]); i = i + 1 }
-        e.queue = rest
-        return Ok(next)
+        sent.push(record(url, payload, headers))
+        return Ok(pop(queue))
     }
+    e.persist = fn (path, previous, creds) { saved.push([path, previous]); return Ok(creds) }
     return e
 }
 export response

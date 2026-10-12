@@ -1,0 +1,21 @@
+// application/x-www-form-urlencoded value encoding (RFC 3986 unreserved kept).
+fn hex(n) {
+    let digits = "0123456789ABCDEF"
+    let mut out = ""
+    let mut i = 0
+    for d in digits { if i == n / 16 { out = out + d }; i = i + 1 }
+    i = 0
+    for d in digits { if i == n % 16 { out = out + d }; i = i + 1 }
+    return out
+}
+fn encode(text) {
+    let safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"
+    let mut out = ""
+    for c in text {
+        if safe.contains(c) && c.len() == 1 { out = out + c } else {
+            for b in bytes(c) { out = out + "%" + hex(b) }
+        }
+    }
+    return out
+}
+export encode

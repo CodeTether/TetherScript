@@ -1,0 +1,30 @@
+// Mirrors refresh_decision + request_refreshed_credentials (OAuth refresh_token grant).
+import "./urlencode.tether" as url
+fn token_url() { return "https://auth.openai.com/oauth/token" }
+fn client_id() { return "app_EMoamEEZ73f0CkXaXp7hrann" }
+fn now() { return time_now_ms() / 1000 }
+// rejected: access token the server just refused (401), or "" for an expiry check.
+fn required(c, rejected) {
+    if rejected != "" { return c.access_token == rejected }
+    return c.expires_at <= now() + 300
+}
+fn request(send, c) {
+    let form = "grant_type=" + url.encode("refresh_token") + "&refresh_token=" + url.encode(c.refresh_token) + "&client_id=" + client_id()
+    let mut h = map()
+    h["Content-Type"] = "application/x-www-form-urlencoded"
+    let response = send("POST", token_url(), form, h)?
+    if !response.ok { return Err("Token refresh failed (" + str(response.status) + ")") }
+    let t = json_parse(response.body)
+    if type_of(t) != "map" || type_of(t.access_token) != "str" || type_of(t.expires_in) != "int" {
+        return Err("Token refresh returned an unexpected response")
+    }
+    let mut next = map()
+    for k in c { next[k] = c[k] }
+    next.access_token = t.access_token
+    next.refresh_token = if type_of(t.refresh_token) == "str" { t.refresh_token } else { c.refresh_token }
+    if type_of(t.id_token) == "str" { next.id_token = t.id_token }
+    next.expires_at = now() + t.expires_in
+    return Ok(next)
+}
+export required
+export request
