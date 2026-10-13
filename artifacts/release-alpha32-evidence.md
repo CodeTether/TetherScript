@@ -16,4 +16,18 @@ Local check logs: release-alpha32-format.log and release-alpha32-limits.log.
 - static/local: Tera selects a collision-free internal entry-point name. Regressions cover includes, inheritance and repeated caller-name collisions.
 - static/local: HTTP timeout assertion uses the reader's normalized `read start-line: request I/O timed out` diagnostic.
 - static/local: Focused GPU/HTTP/Tera reviewer reported no further concrete findings; runtime behavior is not established by this review.
-- not-run: These source-review fixes still require Forgejo gates against their delivered commit. Existing successful runs cannot establish behavior for uncommitted source.
+- not-run: At source-review time these fixes still required Forgejo gates against their delivered commit. Existing successful runs could not establish behavior for uncommitted source.
+
+## Delivered revision and active Forgejo run
+
+- static/local: Source committed and pushed as `3fb0c8e7a1dda1f9bf425e8fd0449ac005e1ba8d` to `release/alpha.32`.
+- focused CI-like (in progress): Forgejo run `11533`, repository run index `17`, job `24472`, reports `head_sha=3fb0c8e7a1dda1f9bf425e8fd0449ac005e1ba8d`. Checkout and Rust toolchain setup reported success; the exact-revision build/test step is running. URL: https://forgejo.quantum-forge.io/CodeTether/TetherScript/actions/runs/17
+- focused CI-like evidence: Initial job page retained at `artifacts/release-alpha32/run-17.html`. The attempted run-scoped job log route returned HTTP 404 (`job index out of range`), retained at `artifacts/release-alpha32/run-11533-build.log`; this is a log-route diagnostic, not a build failure.
+- not-run: Publication and installation still await the exact-revision Forgejo gates; no hardware result is claimed.
+
+## Run 17 recovery
+
+- focused CI-like: Run `11533` / index `17`, job `24472`, failed on two inline-preflight unit assertions. Full log retained at `artifacts/release-alpha32/run-11533-job1-final.log`; the diagnostic is `assertion failed: reject(...export default...).is_err()`.
+- static/local: `src/js_syntax_preflight.rs` currently accepts that syntax; the new tests incorrectly assumed it was rejected. Recovery assertions directly inspect collected sources for executable, inert, external and later-root scripts, rather than inventing a new JavaScript syntax restriction.
+- static/local: Production preflight still parses HTML, walks each `Document.children` root, and invokes `reject_unsupported_syntax` on the shared collector's output.
+- not-run: Recovery-revision compiled tests and publication require another exact-revision Forgejo run. The failed run is retained and is not release proof.
