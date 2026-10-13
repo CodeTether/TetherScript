@@ -1,6 +1,7 @@
 //! A child GPU grant may reduce payload bounds, never change its adapter.
 use super::{params, GpuAuthority};
 use crate::value::Value;
+mod environment;
 
 pub(super) fn grant(parent: &GpuAuthority, params: &Value) -> Result<GpuAuthority, String> {
     let Value::Map(fields) = params else {
@@ -8,7 +9,7 @@ pub(super) fn grant(parent: &GpuAuthority, params: &Value) -> Result<GpuAuthorit
     };
     let fields = fields.borrow();
     for name in fields.keys() {
-        if name != "max_words" && name != "max_texture_bytes" {
+        if name != "max_words" && name != "max_texture_bytes" && name != "max_environment_bytes" {
             return Err(format!(
                 "gpu.narrow: unsupported field `{name}`; device access cannot expand"
             ));
@@ -31,9 +32,11 @@ pub(super) fn grant(parent: &GpuAuthority, params: &Value) -> Result<GpuAuthorit
             return Err("gpu.narrow: texture limit cannot exceed parent grant".into());
         }
     }
+    let environment_limit = environment::limit(parent, &fields)?;
     Ok(GpuAuthority {
         device: parent.device,
         max_words: limit,
         max_texture_bytes: texture_limit,
+        max_environment_bytes: environment_limit,
     })
 }

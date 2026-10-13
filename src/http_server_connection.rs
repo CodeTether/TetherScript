@@ -1,31 +1,48 @@
-//! Per-connection HTTP lifecycle over any readable and writable transport.
+//! Per-connection HTTP lifecycle with explicit first-request and idle timing.
+//!
+//! Callers supply a socket timeout setter for their plain/TLS transport.
 
-use std::io::{BufReader, Read, Write};
-
+use super::{http_headers, http_response, http_stream_response};
 use crate::value::{Runtime, Value};
+use std::io::{self, BufReader, Read, Write};
+use std::time::Duration;
 
-use super::{http_headers, http_response, http_server_request, http_stream_response};
+#[path = "http_server_connection_errors.rs"]
+mod errors;
+#[path = "http_server_connection_request.rs"]
+mod request;
 
-pub(super) fn handle<S: Read + Write>(
+/// Serve a connection while keeping active request reads distinct from idle waits.
+///
+/// # Arguments
+/// `set_timeout` updates the underlying socket without exposing its transport type.
+/// # Returns
+/// Success at normal close, or the owning I/O/parser/handler diagnostic.
+/// # Examples
+/// TCP callers supply `|socket, timeout| socket.set_read_timeout(Some(timeout))`.
+pub(super) fn handle<S, F>(
     runtime: &mut dyn Runtime,
     handler: &Value,
     stream: S,
-) -> Result<(), String> {
+    set_timeout: F,
+) -> Result<(), String>
+where
+    S: Read + Write,
+    F: Fn(&S, Duration) -> io::Result<()>,
+{
     let mut reader = BufReader::new(stream);
+    let mut reused = false;
     loop {
-        let request = match http_server_request::parse(&mut reader) {
-            Ok(request) => request,
-            Err(error) if error == "empty request" => return Ok(()),
-            Err(error) => return parse_error(reader.get_mut(), error),
+        let request = match request::next(&mut reader, reused, &set_timeout) {
+            Ok(Some(request)) => request,
+            Ok(None) => return Ok(()),
+            Err(error) => return errors::parse(reader.get_mut(), error),
         };
         let keep_alive = !http_headers::wants_close(&request);
         let response = match runtime.invoke(handler, &[request]) {
             Ok(response) => response,
-            Err(error) => return handler_error(reader.get_mut(), error),
+            Err(error) => return errors::handler(reader.get_mut(), error),
         };
-        // A streaming response owns the rest of the connection: it writes its own head and
-        // pumps events until the generator ends, so the normal single-write path and any
-        // keep-alive reuse are both bypassed.
         if http_stream_response::is_streaming(&response) {
             http_stream_response::write_streaming(reader.get_mut(), runtime, &response)?;
             return Ok(());
@@ -34,28 +51,6 @@ pub(super) fn handle<S: Read + Write>(
         if !keep_alive {
             return Ok(());
         }
+        reused = true;
     }
-}
-
-fn parse_error(stream: &mut impl Write, error: String) -> Result<(), String> {
-    let _ = http_response::write_simple(
-        stream,
-        400,
-        "text/plain; charset=utf-8",
-        error.as_bytes(),
-        false,
-    );
-    Err(format!("parse: {error}"))
-}
-
-fn handler_error(stream: &mut impl Write, error: String) -> Result<(), String> {
-    let body = format!("handler error: {error}");
-    let _ = http_response::write_simple(
-        stream,
-        500,
-        "text/plain; charset=utf-8",
-        body.as_bytes(),
-        false,
-    );
-    Err(format!("handler: {error}"))
 }

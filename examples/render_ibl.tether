@@ -1,0 +1,22 @@
+// Installed command: tetherscript run --grant-gpu 0 --grant-fs . examples/render_ibl.tether
+// Arguments: -- environment.hdr output.png
+// No path in the model or environment is fetched implicitly.
+fn main() {
+    let args = env_args()
+    let environment = if args.len() > 0 { args[0] } else { "examples/environments/studio.hdr" }
+    let output = if args.len() > 1 { args[1] } else { "artifacts/ibl.png" }
+    let model = fs.read("examples/gltf_pbr_scene.glb").unwrap()
+    let mut options = map()
+    options.width = 512
+    options.height = 512
+    options.environment = fs.read(environment).unwrap()
+    options.environment_rotation = 0
+    options.environment_intensity = 1
+    options.light_intensity = 0
+    let info = gpu.info().unwrap()
+    let image = gpu.render_gltf(model, options).unwrap()
+    fs.write(output, image.png).unwrap()
+    println("GPU:", info.name)
+    println("Environment:", environment)
+    println("Image:", image.width, image.height, output)
+}

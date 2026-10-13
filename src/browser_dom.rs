@@ -21,6 +21,7 @@ impl NodeId {
 pub enum DomNodeKind {
     Element(DomElement),
     DocumentFragment,
+    Comment(String),
     Text(String),
 }
 
@@ -192,13 +193,15 @@ impl DomArena {
     pub fn element(&self, id: NodeId) -> Option<&DomElement> {
         match self.kind(id)? {
             DomNodeKind::Element(element) => Some(element),
-            DomNodeKind::DocumentFragment | DomNodeKind::Text(_) => None,
+            DomNodeKind::Comment(_) | DomNodeKind::DocumentFragment | DomNodeKind::Text(_) => None,
         }
     }
 
     pub fn text(&self, id: NodeId) -> Option<&str> {
         match self.kind(id)? {
-            DomNodeKind::Element(_) | DomNodeKind::DocumentFragment => None,
+            DomNodeKind::Comment(_) | DomNodeKind::Element(_) | DomNodeKind::DocumentFragment => {
+                None
+            }
             DomNodeKind::Text(text) => Some(text),
         }
     }
@@ -229,6 +232,9 @@ impl DomArena {
                 id
             }
             browser::Node::Text(text) => self.add_text(parent, text.clone()),
+            browser::Node::Comment(text) => {
+                self.push_node(parent, DomNodeKind::Comment(text.clone()))
+            }
         }
     }
 
@@ -329,6 +335,7 @@ impl DomArena {
                 .flat_map(|child| self.to_browser_nodes(*child))
                 .collect(),
             DomNodeKind::Text(text) => vec![browser::Node::Text(text.clone())],
+            DomNodeKind::Comment(text) => vec![browser::Node::Comment(text.clone())],
         }
     }
 

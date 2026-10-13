@@ -4,14 +4,42 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.0-alpha.32] - 2026-09-13
+
 ### Fixed
 
+- Native HTTP and HTTPS connections now use a five-second request I/O timeout
+  for the first request and for headers/body after a reused request begins.
+  The short two-millisecond timeout applies only while waiting for the next
+  keep-alive request, avoiding empty responses after normal TLS/client delays
+  without making idle connections block the synchronous accept loop for seconds.
+- Request read timeouts retain their parser-stage diagnostic instead of being
+  silently treated as an empty connection. EOF and idle keep-alive closure remain
+  normal connection endings. Public language APIs and feature names are unchanged.
+- CSS selector matching (`querySelector`, `document.body`, style resolution)
+  no longer clones each ancestor element and sibling list per visited node.
+  That made `browser_run_scripts_at` quadratic in sibling count; a 1 MB
+  Spotless preview page exceeded the extension's 20 s timeout. Covered by
+  `tests/browser_js_wide_document.rs`.
+- Inline `<script>` data blocks (`application/ld+json`, `text/template`, and
+  other non-JavaScript `type`s) are no longer executed or syntax-checked as
+  JavaScript, matching browser script-type rules
+  (`tests/browser_js_script_data_blocks.rs`).
 - Native page startup no longer treats failed stylesheets, images, preload hints,
   or source maps as JavaScript failures. Resource errors remain visible and CORS
   checks remain enforced. Resource inlining no longer emits closing tags for void
   elements, which could discard the scripts following a stylesheet link.
 
 ### Added
+
+- Native glTF previews now accept explicitly supplied Radiance HDR environments.
+  Vulkan compute prepares diffuse irradiance, roughness-prefiltered specular
+  maps and a BRDF lookup table, with finite rotation/intensity controls and an
+  independent, attenuable environment-memory grant. Input decoding and driver
+  allocations are bounded; no paths or URLs are resolved implicitly. Added
+  deterministic CC0 HDR fixtures, decoder/rejection tests and ignored real-GPU
+  regression tests (`docs/gltf-ibl.md`, `examples/render_ibl.tether`). Hardware
+  execution remains a separate check from GPU-free CI coverage.
 
 - The terminal coding workbench now enables GPU previews by default. The explicit
   runtime `--grant-gpu` permission remains required; `--no-gpu` selects editor-only
@@ -36,28 +64,28 @@ All notable changes to this project will be documented in this file.
   including inverse-transpose normals, authored/generated tangent frames, normal
   maps, linear metallic/roughness and occlusion channels, sRGB emissive, sidedness,
   and explicit preview lighting/exposure. Color-role-aware texture caching avoids
-  reusing sRGB images for data channels. Full PBR extensions/IBL, transparency and
-  animation remain open (`docs/gltf-pbr.md`).
+  reusing sRGB images for data channels. Full PBR extensions, transmission and
+  animation remain open (`docs/gltf-pbr.md`); alpha and HDR lighting are described above.
 
 - Native glTF previews now sample bounded PNG/JPEG base-color textures on Vulkan,
   with TEXCOORD_0, filtering/wrap modes, GPU mip generation and correct sRGB
   conversion. External images remain explicitly supplied; texture budgets can
   be narrowed. Optional codecs leave the default build dependency-free. A lazy
   shared Vulkan instance avoids repeated-render driver initialization churn.
-  Full PBR/transparency and animation remain separate work (`docs/gltf-textures.md`).
+  See the PBR/alpha additions above; animation remains open (`docs/gltf-textures.md`).
 
 - Added actual Vulkan rendering of bounded static glTF/GLB scenes through
   `gpu.render_gltf`: scene transforms, indexed triangle geometry, base-color/
   vertex-color previews, perspective camera, GPU depth testing and PNG readback.
   Added generated model fixtures, shader sources/SPIR-V, and real-hardware
-  image/depth checks. Textures, animation, skinning and full PBR remain unsupported
-  and are not claimed as part of this preview path (`docs/gltf.md`).
+  image/depth checks. Texture/PBR/alpha/HDR support is described above;
+  animation, skinning and full PBR extensions remain unsupported (`docs/gltf.md`).
 
 - Added an opt-in Vulkan GPU capability (`gpu-vulkan`, `--grant-gpu <index>`) for
   real hardware metadata and bounded device-side buffer fill/readback, with
   explicit grants, narrowing/revocation, and no software fallback. Optional `ash`
-  bindings leave the default build dependency-free. Graphics/glTF and CUDA are
-  not implemented by this initial hardware-access surface (`docs/gpu.md`).
+  bindings leave the default build dependency-free. Static glTF previews are
+  described above; CUDA remains unimplemented (`docs/gpu.md`).
 
 - Temporary explicit borrows now end after discarded expression statements and
   conditions; borrowed iterable loans end with the loop. Both backends preserve
@@ -74,6 +102,12 @@ All notable changes to this project will be documented in this file.
   direct table rows, with WPT-like and runnable browser coverage.
 - Added foster-parenting of stray `<td>`/`<th>` cells into an implicit row
   inside the implicit `tbody`, with WPT-like and runnable browser coverage.
+- `tera_render` accepts an optional fourth argument: a map of
+  `{ "name.html": source }` templates registered alongside the main template.
+  Rendering now goes through a real `Tera` instance instead of `one_off`, so
+  `{% include %}`, `{% extends %}`, and `{% import %}` of macro files resolve
+  by name. The two- and three-argument forms are unchanged
+  (`examples/tera_templates.tether`).
 
 ### Changed
 
@@ -87,6 +121,10 @@ All notable changes to this project will be documented in this file.
   are scoped as described above; full alias safety and Rust LSP feature-handler
   integration remain open. The stdio server currently reports lexer/parser
   diagnostics, not ownership errors.
+
+- HTML comments now survive parsing as `Node::Comment` instead of being
+  dropped, so `nodeName` reports `#comment`, `innerHTML`/`outerHTML` round-trip
+  `<!-- -->`, and `textContent` skips them the way a browser does.
 
 ## [0.1.0-alpha.31] - 2026-08-14
 

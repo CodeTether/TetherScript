@@ -1,0 +1,15 @@
+// Render a Tera template that includes a partial and calls a macro imported
+// from another named template, passed through tera_render's 4th argument.
+
+fn main() {
+    let templates = map()
+    templates["partials/item.html"] = "<li>\{\{ user \}\}</li>"
+    templates["macros.html"] = "\{% macro badge(label) %\}<b>\{\{ label \}\}</b>\{% endmacro badge %\}"
+
+    let context = map()
+    context.title = "Tera templates"
+    context.users = ["Ada", "Linus"]
+
+    let template = "\{% import \"macros.html\" as m %\}<h1>\{\{ title \}\} \{\{ m::badge(label=\"beta\") \}\}</h1><ul>\{% for user in users %\}\{% include \"partials/item.html\" %\}\{% endfor %\}</ul>"
+    println(tera_render(template, context, true, templates).unwrap())
+}

@@ -41,5 +41,6 @@ pub(super) fn project(
         batches,
         materials,
         lighting,
+        environment: None,
     })
 }

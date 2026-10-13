@@ -13,6 +13,7 @@ fn explicit_target(handle: &DomHandle) -> Option<DomHandle> {
     let id = match handle.node()? {
         Node::Element(el) => el.attrs.get("for")?.clone(),
         Node::Text(_) => return None,
+        Node::Comment(_) => return None,
     };
     find_by_id(&handle.root, &id).map(|path| DomHandle {
         root: handle.root.clone(),

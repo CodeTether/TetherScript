@@ -7,6 +7,7 @@ pub(in crate::gpu) struct Model {
     pub batches: Vec<Batch>,
     pub materials: Vec<super::material::Material>,
     pub lighting: super::lighting::Lighting,
+    pub environment: Option<super::environment::Environment>,
 }
 pub(in crate::gpu) struct Batch {
     pub first: u32,

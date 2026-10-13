@@ -1,6 +1,7 @@
 //! Deterministic preview lighting in linear radiance units, not an implicit IBL.
 use super::{json::*, matrix::*};
 use crate::value::Value;
+mod environment;
 pub(in crate::gpu) struct Lighting {
     pub eye: [f32; 3],
     pub direction: [f32; 3],
@@ -8,6 +9,7 @@ pub(in crate::gpu) struct Lighting {
     pub intensity: f32,
     pub ambient: f32,
     pub exposure: f32,
+    pub environment: [f32; 4],
 }
 impl Lighting {
     pub(super) fn new(eye: [f32; 3], options: &Value) -> Result<Self, String> {
@@ -20,7 +22,14 @@ impl Lighting {
         if color.iter().any(|c| *c < 0. || *c > 16.) {
             return Err("gltf: light_color must be in 0..=16".into());
         }
+        let (strength, cos, sin) = environment::settings(options)?;
+        let lod = if matches!(field(options, "environment"), Value::Nil) {
+            -1.
+        } else {
+            (super::environment::PREFILTER_LEVELS - 1) as f32
+        };
         Ok(Self {
+            environment: [strength, cos, sin, lod],
             eye,
             direction,
             color,

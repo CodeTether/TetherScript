@@ -18,6 +18,7 @@ pub(super) fn text_inside(handle: &DomHandle, start: usize, end: usize) -> Strin
             char_slice(&handle.input_value(), start, end)
         }
         Some(Node::Element(el)) => child_text(&el, start, end),
+        Some(Node::Comment(_)) => String::new(),
         None => String::new(),
     }
 }

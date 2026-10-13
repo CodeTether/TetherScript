@@ -13,6 +13,7 @@ pub(crate) fn document_html(document: &Document) -> String {
 fn outer_html(node: &Node) -> String {
     match node {
         Node::Text(text) => escape_html(text),
+        Node::Comment(text) => format!("<!--{}-->", text),
         Node::Element(element) => element_html(element),
     }
 }
@@ -43,6 +44,7 @@ fn children_html(element: &Element) -> String {
 fn raw_text(node: &Node) -> String {
     match node {
         Node::Text(text) => text.clone(),
+        Node::Comment(text) => text.clone(),
         Node::Element(element) => element.children.iter().map(raw_text).collect(),
     }
 }

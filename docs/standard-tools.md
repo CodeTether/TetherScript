@@ -26,6 +26,7 @@ TetherScript's trusted CLI/runtime should include these scripting primitives. Ho
 - `json_parse(text)`: parse JSON into TetherScript values.
 - `json_encode(value)`: encode compact JSON.
 - `json_encode_pretty(value)`: encode formatted JSON.
+- `tera_render(source, context[, autoescape[, templates]])` (feature `tera`): render a Tera template from a context map and return a `Result`. `autoescape` defaults to `true`. `templates` is an optional map of `{ "name.html": source }` registered alongside the main template so `{% include %}`, `{% extends %}`, and `{% import %}` of macro files resolve by name. See `examples/tera.tether` and `examples/tera_templates.tether`.
 
 ## Host Runtime
 

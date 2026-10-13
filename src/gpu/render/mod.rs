@@ -2,6 +2,7 @@
 mod api;
 mod commands;
 mod copy;
+mod environment;
 mod image;
 mod image_allocate;
 mod material_push;
@@ -21,11 +22,16 @@ fn draw(
     width: u32,
     height: u32,
 ) -> Result<Vec<u8>, String> {
-    let device = Device::graphics(index)?;
+    let device = Device::graphics(index, model.environment.is_some())?;
     let input = vertices::upload(&device, model)?;
     let output = Buffer::new(&device, width as usize * height as usize * 4)?;
     let targets = targets::Targets::new(&device, width, height)?;
-    let textures = textures::Textures::new(&device, &model.textures, &model.materials)?;
+    let textures = textures::Textures::new(
+        &device,
+        &model.textures,
+        &model.materials,
+        model.environment.as_ref(),
+    )?;
     let pipeline = pipeline::Pipeline::new(&device, targets.pass, width, height, textures.layout)?;
     let mut transfer = Transfer::new(&device)?;
     commands::record(

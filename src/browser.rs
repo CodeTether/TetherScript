@@ -19,6 +19,7 @@ const MAX_RASTER_PIXELS: usize = 32_000_000;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Node {
     Element(Element),
+    Comment(String),
     Text(String),
 }
 
@@ -388,12 +389,11 @@ pub fn element_matches(element: &Element, ancestors: &[Element], selector: &str)
     let Some(selector) = parse_selector(selector) else {
         return false;
     };
-    let frames: Vec<ElementFrame> = ancestors
+    let frames: Vec<ElementFrame<'_>> = ancestors
         .iter()
-        .cloned()
         .map(|element| ElementFrame {
             element,
-            siblings: Vec::new(),
+            siblings: &[],
             index: 0,
         })
         .collect();
@@ -675,16 +675,21 @@ pub fn raster_image_to_value(image: RasterImage) -> Value {
     Value::Map(Rc::new(RefCell::new(map)))
 }
 
-#[derive(Clone)]
-struct ElementFrame {
-    element: Element,
-    siblings: Vec<Node>,
+/// One ancestor on the selector-matching path.
+///
+/// Frames borrow the tree instead of cloning it: an owned element and sibling
+/// list per visited node made every document walk quadratic in the number of
+/// sibling elements (a 1 MB preview page took ~60 s to query `body`).
+#[derive(Clone, Copy)]
+struct ElementFrame<'a> {
+    element: &'a Element,
+    siblings: &'a [Node],
     index: usize,
 }
 
 fn style_node(
     node: &Node,
-    ancestors: &[ElementFrame],
+    ancestors: &[ElementFrame<'_>],
     siblings: &[Node],
     index: usize,
     inherited: &HashMap<String, String>,
@@ -723,8 +728,8 @@ fn style_node(
         Node::Element(element) => {
             let mut next_ancestors = ancestors.to_vec();
             next_ancestors.push(ElementFrame {
-                element: element.clone(),
-                siblings: siblings.to_vec(),
+                element,
+                siblings,
                 index,
             });
             element
@@ -744,6 +749,7 @@ fn style_node(
                 .collect()
         }
         Node::Text(_) => Vec::new(),
+        Node::Comment(_) => Vec::new(),
     };
     StyledNode {
         node: node.clone(),
@@ -862,6 +868,10 @@ pub fn styled_node_to_value(styled: &StyledNode) -> Value {
                 map.insert("class".into(), Value::Str(Rc::new(classes.clone())));
             }
             map.insert("attrs".into(), string_map_to_value(&element.attrs));
+        }
+        Node::Comment(text) => {
+            map.insert("type".into(), Value::Str(Rc::new("comment".into())));
+            map.insert("text".into(), Value::Str(Rc::new(text.clone())));
         }
     }
     map.insert("styles".into(), string_map_to_value(&styled.styles));
@@ -1161,7 +1171,7 @@ fn nth_matches(a: i32, b: i32, n: i32) -> bool {
 fn pseudo_class_matches(
     pseudo: &PseudoClass,
     element: &Element,
-    ancestors: &[ElementFrame],
+    ancestors: &[ElementFrame<'_>],
     siblings: &[Node],
     index: usize,
 ) -> bool {
@@ -1247,7 +1257,7 @@ fn selector_specificity(selector: &Selector) -> u32 {
 fn selector_matches(
     selector: &Selector,
     element: &Element,
-    ancestors: &[ElementFrame],
+    ancestors: &[ElementFrame<'_>],
     siblings: &[Node],
     index: usize,
 ) -> bool {
@@ -1277,7 +1287,7 @@ fn selector_matches(
 fn selector_matches_at(
     selector: &Selector,
     part_index: usize,
-    ancestors: &[ElementFrame],
+    ancestors: &[ElementFrame<'_>],
     siblings: &[Node],
     index: usize,
 ) -> bool {
@@ -1291,22 +1301,22 @@ fn selector_matches_at(
     {
         Combinator::Descendant => (0..ancestors.len()).rev().any(|ancestor_index| {
             let frame = &ancestors[ancestor_index];
-            simple_selector_matches(previous, &frame.element)
+            simple_selector_matches(previous, frame.element)
                 && selector_matches_at(
                     selector,
                     part_index - 1,
                     &ancestors[..ancestor_index],
-                    &frame.siblings,
+                    frame.siblings,
                     frame.index,
                 )
         }),
         Combinator::Child => ancestors.last().is_some_and(|frame| {
-            simple_selector_matches(previous, &frame.element)
+            simple_selector_matches(previous, frame.element)
                 && selector_matches_at(
                     selector,
                     part_index - 1,
                     &ancestors[..ancestors.len() - 1],
-                    &frame.siblings,
+                    frame.siblings,
                     frame.index,
                 )
         }),
@@ -1395,7 +1405,7 @@ fn simple_selector_matches(selector: &SimpleSelector, element: &Element) -> bool
 
 fn collect_matches(
     node: &Node,
-    ancestors: &[ElementFrame],
+    ancestors: &[ElementFrame<'_>],
     siblings: &[Node],
     index: usize,
     selector: &Selector,
@@ -1407,8 +1417,8 @@ fn collect_matches(
         }
         let mut next_ancestors = ancestors.to_vec();
         next_ancestors.push(ElementFrame {
-            element: element.clone(),
-            siblings: siblings.to_vec(),
+            element,
+            siblings,
             index,
         });
         for (child_index, child) in element.children.iter().enumerate() {
@@ -1625,6 +1635,20 @@ fn layout_styled_node(
                 },
             )
         }
+        Node::Comment(_) => (
+            LayoutBox {
+                kind: "none".into(),
+                tag: None,
+                text: None,
+                x,
+                y,
+                width: 0,
+                height: 0,
+                styles: styled.styles.clone(),
+                children: Vec::new(),
+            },
+            EdgeSizes::default(),
+        ),
     }
 }
 
@@ -2443,6 +2467,7 @@ fn collect_text(node: &Node, out: &mut String) {
                 collect_text(child, out);
             }
         }
+        Node::Comment(_) => {}
     }
 }
 
@@ -2468,6 +2493,10 @@ fn node_to_value(node: &Node) -> Value {
                 "children".into(),
                 Value::List(Rc::new(RefCell::new(children))),
             );
+        }
+        Node::Comment(text) => {
+            map.insert("type".into(), Value::Str(Rc::new("comment".into())));
+            map.insert("text".into(), Value::Str(Rc::new(text.clone())));
         }
     }
     Value::Map(Rc::new(RefCell::new(map)))
@@ -2595,7 +2624,8 @@ impl<'a> HtmlParser<'a> {
         let mut nodes = Vec::new();
         while !self.eof() {
             if self.starts_with("<!--") {
-                self.consume_comment();
+                let comment = self.consume_comment();
+                nodes.push(Node::Comment(comment));
                 continue;
             }
             if self.starts_with("</") {
@@ -2712,11 +2742,14 @@ impl<'a> HtmlParser<'a> {
         self.consume_while(|ch| ch != '<')
     }
 
-    fn consume_comment(&mut self) {
+    fn consume_comment(&mut self) -> String {
         if let Some(end) = self.src[self.pos..].find("-->") {
+            let text = self.src[self.pos + 4..self.pos + end].to_string();
             self.pos += end + 3;
+            text
         } else {
             self.pos = self.src.len();
+            String::new()
         }
     }
 
@@ -3253,6 +3286,7 @@ fn build_a11y_node(node: &Node) -> Option<A11yNode> {
                 children,
             })
         }
+        Node::Comment(_) => None,
     }
 }
 

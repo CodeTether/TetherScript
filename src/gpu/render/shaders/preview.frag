@@ -1,6 +1,7 @@
 #version 450
 #extension GL_GOOGLE_include_directive : require
 #include "pbr.glsl"
+#include "ibl.glsl"
 layout(location=0) in vec4 tint;
 layout(location=1) in vec2 uv;
 layout(location=2) in vec3 worldPosition;
@@ -12,7 +13,7 @@ layout(set=0,binding=1) uniform sampler2D metallicRoughness;
 layout(set=0,binding=2) uniform sampler2D normalMap;
 layout(set=0,binding=3) uniform sampler2D occlusionMap;
 layout(set=0,binding=4) uniform sampler2D emissiveMap;
-layout(push_constant) uniform Material {vec4 eye;vec4 light;vec4 lightColor;vec4 emissive;vec4 factors;vec4 flags;} p;
+layout(push_constant) uniform Material {vec4 eye;vec4 light;vec4 lightColor;vec4 emissive;vec4 factors;vec4 flags;vec4 environment;} p;
 void main(){
     if(!gl_FrontFacing && p.flags.y<0.5)discard;
     vec4 texel=texture(baseColor,uv);
@@ -37,6 +38,7 @@ void main(){
     vec3 direct=brdf(base,metal,rough,n,v,p.light.xyz)*p.lightColor.rgb*p.light.w;
     float ao=mix(1.0,texture(occlusionMap,uv).r,p.factors.z);
     vec3 ambient=base*(1.0-metal)*p.lightColor.w*ao;
+    if(p.environment.w>=0.0)ambient=environmentLight(base,metal,rough,n,v,p.environment)*ao;
     vec3 radiance=max(direct+ambient+p.emissive.rgb*texture(emissiveMap,uv).rgb,vec3(0.0))*p.eye.w;
     color=vec4(radiance/(vec3(1.0)+radiance),alpha);
 }

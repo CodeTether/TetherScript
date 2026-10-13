@@ -6,6 +6,10 @@ mod convert;
 mod disabled;
 #[cfg(feature = "tera")]
 mod render;
+#[cfg(feature = "tera")]
+mod templates;
+#[cfg(all(test, feature = "tera"))]
+mod templates_tests;
 #[cfg(all(test, feature = "tera"))]
 mod tests;
 

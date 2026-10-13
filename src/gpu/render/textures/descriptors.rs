@@ -1,10 +1,11 @@
 //! One combined image/sampler descriptor per texture, including the white default.
 use super::*;
 use crate::gpu::gltf::material::Material;
+mod environment;
 mod write;
 use crate::gpu::instance::failure;
 pub(super) fn create(t: &mut Textures<'_>, materials: &[Material]) -> Result<(), String> {
-    let bindings = (0..5)
+    let bindings = (0..8)
         .map(|binding| {
             vk::DescriptorSetLayoutBinding::default()
                 .binding(binding)
@@ -18,7 +19,7 @@ pub(super) fn create(t: &mut Textures<'_>, materials: &[Material]) -> Result<(),
         .map_err(|e| failure("create texture descriptor layout", e))?;
     let sizes = [vk::DescriptorPoolSize {
         ty: vk::DescriptorType::COMBINED_IMAGE_SAMPLER,
-        descriptor_count: (materials.len() * 5) as u32,
+        descriptor_count: (materials.len() * 8) as u32,
     }];
     let pool = vk::DescriptorPoolCreateInfo::default()
         .max_sets(materials.len() as u32)
@@ -32,5 +33,6 @@ pub(super) fn create(t: &mut Textures<'_>, materials: &[Material]) -> Result<(),
     t.sets = unsafe { t.device.raw.allocate_descriptor_sets(&allocate) }
         .map_err(|e| failure("allocate texture descriptors", e))?;
     write::materials(t, materials);
+    environment::write(t);
     Ok(())
 }

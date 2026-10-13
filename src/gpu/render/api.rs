@@ -16,7 +16,10 @@ pub(in crate::gpu) fn invoke(
     }
     let (width, height) = params::dimensions(authority, options)?;
     let maximum = (authority.max_words * 4 / 240).min(100_000);
-    let model = crate::gpu::gltf::load(data, options, maximum, authority.max_texture_bytes)?;
+    let environment =
+        crate::gpu::gltf::environment::load(options, authority.max_environment_bytes)?;
+    let mut model = crate::gpu::gltf::load(data, options, maximum, authority.max_texture_bytes)?;
+    model.environment = environment;
     let rgba = draw(authority.device, &model, width as u32, height as u32)?;
     let image = crate::browser::RasterImage {
         width,

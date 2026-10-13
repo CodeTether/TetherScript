@@ -18,6 +18,9 @@ pub(super) fn validate(fields: &HashMap<String, Value>) -> Result<(), String> {
             "light_intensity",
             "ambient",
             "exposure",
+            "environment",
+            "environment_intensity",
+            "environment_rotation",
         ]
         .contains(&key.as_str())
         {

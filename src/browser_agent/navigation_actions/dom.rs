@@ -7,6 +7,7 @@ pub(crate) fn element_at_path<'a>(document: &'a Document, path: &[usize]) -> Opt
     match node {
         Node::Element(element) => Some(element),
         Node::Text(_) => None,
+        Node::Comment(_) => None,
     }
 }
 

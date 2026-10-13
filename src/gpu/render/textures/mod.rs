@@ -15,6 +15,7 @@ use image::Image;
 pub(super) struct Textures<'a> {
     pub device: &'a Device,
     images: Vec<Image<'a>>,
+    environment: Option<super::environment::Environment<'a>>,
     pub pool: vk::DescriptorPool,
     pub layout: vk::DescriptorSetLayout,
     pub sets: Vec<vk::DescriptorSet>,
@@ -24,8 +25,9 @@ impl<'a> Textures<'a> {
         device: &'a Device,
         textures: &[Texture],
         materials: &[crate::gpu::gltf::material::Material],
+        environment: Option<&crate::gpu::gltf::environment::Environment>,
     ) -> Result<Self, String> {
-        create::new(device, textures, materials)
+        create::new(device, textures, materials, environment)
     }
 }
 impl Drop for Textures<'_> {

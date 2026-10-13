@@ -40,5 +40,6 @@ fn node_mask(node: &Node) -> Option<u32> {
         Node::Element(el) if el.tag == "#document-fragment" => Some(0x400),
         Node::Element(_) => Some(SHOW_ELEMENT),
         Node::Text(_) => Some(SHOW_TEXT),
+        Node::Comment(_) => Some(0x80),
     }
 }

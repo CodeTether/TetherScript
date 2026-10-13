@@ -1,0 +1,23 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "environment-common.glsl"
+#include "environment-integrate.glsl"
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0) uniform sampler2D sourceEnvironment;
+layout(set=0,binding=1,rgba32f) uniform writeonly image2D outputMap;
+layout(push_constant) uniform Settings{uint mode;uint width;uint height;float roughness;} p;
+void main(){
+    ivec2 pixel=ivec2(gl_GlobalInvocationID.xy);if(pixel.x>=p.width||pixel.y>=p.height)return;
+    vec2 uv=(vec2(pixel)+0.5)/vec2(p.width,p.height);
+    if(p.mode==2u){imageStore(outputMap,pixel,vec4(envIntegrate(uv.x,uv.y),0,1));return;}
+    vec3 n=envDirection(uv),sum=vec3(0);float weights=0.0;
+    if(p.mode==1u&&p.roughness<=0.0){imageStore(outputMap,pixel,vec4(textureLod(sourceEnvironment,uv,0).rgb,1));return;}
+    for(uint i=0u;i<128u;i++){
+        vec2 xi=envXi(i,128u);vec3 l;float weight;
+        if(p.mode==0u){float radius=sqrt(xi.x),phi=2.0*ENV_PI*xi.y;
+            l=envBasis(n)*vec3(radius*cos(phi),radius*sin(phi),sqrt(1.0-xi.x));weight=1.0;
+        }else{vec3 h=envGGX(xi,n,p.roughness);l=reflect(-n,h);weight=max(dot(n,l),0.0);}
+        if(weight>0.0){sum+=textureLod(sourceEnvironment,envUV(l),0).rgb*weight;weights+=weight;}
+    }
+    imageStore(outputMap,pixel,vec4(sum/max(weights,1e-7),1));
+}

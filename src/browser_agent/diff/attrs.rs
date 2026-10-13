@@ -27,5 +27,6 @@ pub(crate) fn node(node: &Node) -> String {
             }
         }
         Node::Text(value) => text(value),
+        Node::Comment(value) => format!("<!--{}-->", value),
     }
 }

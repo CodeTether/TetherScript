@@ -5,6 +5,7 @@ mod camera;
 mod component;
 mod container;
 mod depth;
+pub(in crate::gpu) mod environment;
 mod json;
 pub(in crate::gpu) mod lighting;
 pub(in crate::gpu) mod material;

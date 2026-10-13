@@ -60,8 +60,9 @@ corrected rather than preserving accidental two-sided preview behavior.
 
 ## Defined preview lighting
 
-The renderer uses one directional light and a small explicit diffuse ambient
-term. This is not an environment map or image-based lighting implementation.
+By default the renderer uses one directional light and a small explicit diffuse
+ambient term. Optional [HDR environment lighting](gltf-ibl.md) replaces the
+ambient approximation with bounded diffuse and specular image-based lighting.
 
 | Option | Default | Range / meaning |
 |---|---|---|
@@ -84,7 +85,8 @@ hardware-only selection retain their existing checks.
 
 ## Remaining scope
 
-Transmission, clearcoat/IOR/specular extensions, IBL,
+Bounded Radiance HDR [environment lighting](gltf-ibl.md) is supported separately.
+Transmission, clearcoat/IOR/specular extensions,
 shadows, full MikkTSpace generation, animation and skinning remain unsupported.
 This is a defined static core-material renderer, not full glTF conformance.
 

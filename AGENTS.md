@@ -13,7 +13,7 @@ v0.1, one focused change at a time.
 - **File extension:** `.tether`
 - **Rust edition:** 2024
 
-## Current state (v0.1.0-alpha.31)
+## Current state (v0.1.0-alpha.32)
 
 A dual-backend implementation: the tree-walking interpreter is the *reference*
 runtime and a stack-based bytecode VM is the **default** backend (`--interp`
@@ -66,7 +66,8 @@ third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
   exposes selected-adapter info, bounded GPU buffer fill/readback, and static
   glTF/GLB preview rendering with OPAQUE/MASK/BLEND coverage, depth testing, PNG/JPEG base-color
   textures, core metallic-roughness PBR/normal/emissive/occlusion channels,
-  samplers/mipmaps and PNG output. No software fallback. Full PBR extensions/IBL,
+  samplers/mipmaps, bounded Radiance HDR environment lighting and PNG output.
+  Hardware-only rendering. Full PBR extensions,
   transmission, animation, browser/WebGL acceleration, and CUDA
   remain open; see `docs/gltf.md`.
   See `docs/gpu.md`. Full access and authority headers do not grant GPU access.
@@ -297,6 +298,26 @@ implemented without Tokio).
 10. Continue the in-tree browser/JS parity track with explicit conformance
     tracking. Never delegate to an external browser engine or remote-control
     driver; tests assert that those are rejected.
+
+## Build authority — Forgejo CI only
+
+The maintainer requires Rust compilation to run in **Forgejo CI**, not on the
+local development machine. This overrides the local-build interpretation of
+the Cargo command lists elsewhere in this document.
+
+- Do not run local `cargo build`, `cargo check`, `cargo test`, or source-building
+  `cargo install --path ...`, and do not invoke local `rustc` as a substitute.
+- Run the prescribed compilation, test, Clippy and documentation gates in
+  Forgejo against the exact source revision being delivered.
+- Obtain the resulting executable artifacts, record their source revision and
+  checksums, and install those artifacts rather than recompiling locally.
+- Retain the canonical installed `tetherscript` command and its installed
+  browser-host companion; do not leave alternative runtime copies in build
+  directories or instruct the user to execute them.
+- Local source inspection, editing, non-compiling static checks, and running
+  the CI-built installed binary for functional/NVIDIA GPU checks are allowed.
+- If the Forgejo repository, runner or artifact route is unavailable, report
+  that concrete blocker. Do not silently fall back to local compilation.
 
 ## Working against CodeTether
 

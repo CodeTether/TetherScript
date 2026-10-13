@@ -29,6 +29,7 @@ fn collect(document: &Document, node: &Node, path: &[usize], css: &str, out: &mu
             }
         }
         Node::Element(_) => {}
+        Node::Comment(_) => {}
     }
 }
 

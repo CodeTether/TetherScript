@@ -283,8 +283,10 @@ See [`examples/actix-web-demo`](examples/actix-web-demo) for a complete project.
 
 ## Status
 
-The current source version is `0.1.0-alpha.31`. This identifies the local crate
+The current source version is `0.1.0-alpha.32`. This identifies the local crate
 and binary; it is not a claim that this checkout has been published to crates.io.
+Native HTTP/HTTPS request timing is documented in
+[`docs/http-server-timeouts.md`](docs/http-server-timeouts.md).
 
 tetherscript currently includes:
 
@@ -740,7 +742,8 @@ with PNG output. It does not silently fall back to software. See
 [native glTF rendering](docs/gltf.md) and [GPU access](docs/gpu.md). The existing
 browser/WebGL renderer remains software-based. Native PNG/JPEG base-color
 textures, samplers and mipmaps plus [core metallic-roughness PBR](docs/gltf-pbr.md)
-are supported, including [MASK/BLEND transparency](docs/gltf-alpha.md); full PBR extensions/IBL, transmission, animation,
+are supported, including [MASK/BLEND transparency](docs/gltf-alpha.md) and
+[bounded HDR environment lighting](docs/gltf-ibl.md); full PBR extensions, transmission, animation,
 and CUDA remain separate work.
 
 ## What is not done yet

@@ -16,6 +16,7 @@ pub(super) fn node(
 ) -> Vec<AccessibilityNode> {
     match item {
         Node::Text(value) => text::node(value, path),
+        Node::Comment(_) => Vec::new(),
         Node::Element(value) => element_node(document, item, value, path, ancestors, focus_map),
     }
 }

@@ -1,0 +1,7 @@
+// Print metadata for the explicitly selected real Vulkan adapter.
+// This diagnostic does not render images, create model output, or use a CPU device.
+// Example: tetherscript run --grant-gpu 0 examples/gpu_device_info.tether
+fn main() {
+    let info = gpu.info().unwrap()
+    println(json_encode(info))
+}

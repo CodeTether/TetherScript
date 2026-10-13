@@ -4,6 +4,7 @@ pub(super) fn element(node: &Node) -> Option<&Element> {
     match node {
         Node::Element(el) => Some(el),
         Node::Text(_) => None,
+        Node::Comment(_) => None,
     }
 }
 

@@ -1,0 +1,17 @@
+// Inline <script> data blocks are inert, as in a browser.
+//
+// A JSON-LD block (and any other non-JavaScript `type`) is left in the DOM but
+// never executed or syntax-checked as JavaScript; ordinary scripts still run.
+// Run: tetherscript run examples/browser_script_data_blocks.tether
+
+fn main() {
+    let q = "\""
+    let json_ld = "<script type=" + q + "application/ld+json" + q + ">\{" + q + "@context" + q + ": " + q + "https://schema.org" + q + "\}</script>"
+    let classic = "<script>document.getElementById('status').textContent = 'scripts ran'; console.log('classic script ran')</script>"
+    let page = "<html><body><p id=status>waiting</p>" + json_ld + classic + "</body></html>"
+    let run = browser_run_scripts_at("http://127.0.0.1/preview", page)
+    println(run["console"][0])
+    let body = run["dom"][0]["children"][0]["children"]
+    println(body[0]["children"][0]["text"])
+    println(body[1]["attrs"]["type"])
+}

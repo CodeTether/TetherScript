@@ -45,6 +45,8 @@ mod global_names;
 mod http_status_host;
 #[path = "browser_js_inline_preflight.rs"]
 mod inline_preflight;
+#[path = "browser_js_inline_scripts.rs"]
+mod inline_scripts;
 #[path = "browser_js_lifecycle.rs"]
 mod lifecycle_host;
 #[path = "browser_js_dom/live_collection.rs"]
@@ -69,6 +71,8 @@ mod redirect_host;
 mod request_host;
 #[path = "browser_js_script_budget.rs"]
 mod script_budget;
+#[path = "browser_js_script_type.rs"]
+mod script_type;
 #[path = "browser_js_selection/mod.rs"]
 mod selection_host;
 #[path = "browser_js_timers.rs"]
@@ -2355,7 +2359,7 @@ fn node_object(handle: DomHandle) -> JsValue {
             let new_value = value.clone();
             let old_value = h.node().and_then(|node| match node {
                 Node::Element(el) => el.attrs.get(&name).cloned(),
-                Node::Text(_) => None,
+                Node::Text(_) | Node::Comment(_) => None,
             });
             h.with_node_mut(|node| {
                 if let Node::Element(el) = node {
@@ -2387,7 +2391,7 @@ fn node_object(handle: DomHandle) -> JsValue {
             let name = args.first().unwrap_or(&JsValue::Undefined).display();
             let old_value = h.node().and_then(|node| match node {
                 Node::Element(el) => el.attrs.get(&name).cloned(),
-                Node::Text(_) => None,
+                Node::Text(_) | Node::Comment(_) => None,
             });
             h.with_node_mut(|node| {
                 if let Node::Element(el) = node {
@@ -2826,7 +2830,7 @@ impl DomHandle {
     fn last_child(&self) -> Option<DomHandle> {
         let len = match self.node()? {
             Node::Element(el) => el.children.len(),
-            Node::Text(_) => 0,
+            Node::Text(_) | Node::Comment(_) => 0,
         };
         len.checked_sub(1).and_then(|index| self.child_at(index))
     }
@@ -2863,7 +2867,7 @@ impl DomHandle {
     fn last_element_child(&self) -> Option<DomHandle> {
         let len = match self.node()? {
             Node::Element(el) => el.children.len(),
-            Node::Text(_) => 0,
+            Node::Text(_) | Node::Comment(_) => 0,
         };
         self.element_child_range(len.checked_sub(1)?, -1)
     }
@@ -2881,7 +2885,7 @@ impl DomHandle {
     fn element_child_range(&self, start: usize, step: isize) -> Option<DomHandle> {
         let len = match self.node()? {
             Node::Element(el) => el.children.len(),
-            Node::Text(_) => 0,
+            Node::Text(_) | Node::Comment(_) => 0,
         };
         let mut index = start as isize;
         while index >= 0 && (index as usize) < len {
@@ -3414,7 +3418,7 @@ fn install_property_setters(obj: &mut HashMap<String, JsValue>, handle: &DomHand
                 let text = args.first().unwrap_or(&JsValue::Undefined).display();
                 let old_value = h.node().map(|node| text_content_raw(&node));
                 h.with_node_mut(|node| match node {
-                    Node::Text(existing) => *existing = text,
+                    Node::Text(existing) | Node::Comment(existing) => *existing = text,
                     Node::Element(el) => el.children = vec![Node::Text(text)],
                 });
                 queue_mutation_record(&h, "characterData", None, old_value, Vec::new(), Vec::new());
@@ -3526,7 +3530,7 @@ fn install_property_setters(obj: &mut HashMap<String, JsValue>, handle: &DomHand
             let checked = args.first().unwrap_or(&JsValue::Undefined).truthy();
             let old_value = h.node().and_then(|node| match node {
                 Node::Element(el) => el.attrs.get("checked").cloned(),
-                Node::Text(_) => None,
+                Node::Text(_) | Node::Comment(_) => None,
             });
             h.set_checked_state(checked);
             queue_mutation_record(
@@ -3663,6 +3667,7 @@ fn current_dom_handle(object: &OptionalJsObjectRef, fallback: &DomHandle) -> Dom
 fn clone_node(node: &Node, deep: bool) -> Node {
     match node {
         Node::Text(text) => Node::Text(text.clone()),
+        Node::Comment(text) => Node::Comment(text.clone()),
         Node::Element(el) => Node::Element(Element {
             tag: el.tag.clone(),
             attrs: el.attrs.clone(),
@@ -3913,7 +3918,7 @@ fn get_node<'a>(node: &'a Node, path: &[usize]) -> Option<&'a Node> {
             .children
             .get(path[0])
             .and_then(|child| get_node(child, &path[1..])),
-        Node::Text(_) => None,
+        Node::Text(_) | Node::Comment(_) => None,
     }
 }
 
@@ -3926,7 +3931,7 @@ fn get_node_mut<'a>(node: &'a mut Node, path: &[usize]) -> Option<&'a mut Node> 
             .children
             .get_mut(path[0])
             .and_then(|child| get_node_mut(child, &path[1..])),
-        Node::Text(_) => None,
+        Node::Text(_) | Node::Comment(_) => None,
     }
 }
 
@@ -4322,7 +4327,7 @@ fn form_data_object(handle: &DomHandle) -> JsValue {
 fn form_data_object_with_submitter(handle: &DomHandle, submitter: Option<&DomHandle>) -> JsValue {
     let submitter = submitter.and_then(|handle| match handle.node() {
         Some(Node::Element(el)) => Some(el),
-        Some(Node::Text(_)) | None => None,
+        Some(Node::Text(_)) | Some(Node::Comment(_)) | None => None,
     });
     form_data_object_from_entries(collect_form_entries(handle, submitter.as_ref()))
 }
@@ -4507,26 +4512,7 @@ fn submit_form(
 }
 
 fn collect_inline_scripts(node: &Node) -> Vec<String> {
-    let mut out = Vec::new();
-    collect_scripts(node, &mut out);
-    out
-}
-
-fn collect_scripts(node: &Node, out: &mut Vec<String>) {
-    if let Node::Element(el) = node {
-        if el.tag.eq_ignore_ascii_case("script") && !el.attrs.contains_key("src") {
-            out.push(
-                el.children
-                    .iter()
-                    .map(text_content_raw)
-                    .collect::<Vec<_>>()
-                    .join(""),
-            );
-        }
-        for child in &el.children {
-            collect_scripts(child, out);
-        }
-    }
+    inline_scripts::collect(node)
 }
 
 fn find_by_id(root: &Rc<RefCell<Node>>, id: &str) -> Option<Vec<usize>> {
@@ -4651,6 +4637,7 @@ fn node_name(node: &Node) -> String {
     match node {
         Node::Element(el) => el.tag.clone(),
         Node::Text(_) => "#text".into(),
+        Node::Comment(_) => "#comment".into(),
     }
 }
 
@@ -4954,9 +4941,11 @@ fn selection_index(value: &JsValue) -> usize {
 fn text_content_raw(node: &Node) -> String {
     match node {
         Node::Text(text) => text.clone(),
+        Node::Comment(text) => text.clone(),
         Node::Element(el) => el
             .children
             .iter()
+            .filter(|child| !matches!(child, Node::Comment(_)))
             .map(text_content_raw)
             .collect::<Vec<_>>()
             .join(""),
@@ -4966,6 +4955,7 @@ fn text_content_raw(node: &Node) -> String {
 fn inner_html(node: &Node) -> String {
     match node {
         Node::Text(text) => escape_html(text),
+        Node::Comment(text) => format!("<!--{text}-->"),
         Node::Element(el) => el
             .children
             .iter()
@@ -4978,6 +4968,7 @@ fn inner_html(node: &Node) -> String {
 fn outer_html(node: &Node) -> String {
     match node {
         Node::Text(text) => escape_html(text),
+        Node::Comment(text) => format!("<!--{text}-->"),
         Node::Element(el) => {
             if el.tag == "#document" {
                 return inner_html(node);
@@ -5133,6 +5124,10 @@ fn node_value(node: &Node) -> Value {
             map.insert("type".into(), Value::Str(Rc::new("text".into())));
             map.insert("text".into(), Value::Str(Rc::new(text.clone())));
         }
+        Node::Comment(text) => {
+            map.insert("type".into(), Value::Str(Rc::new("comment".into())));
+            map.insert("text".into(), Value::Str(Rc::new(text.clone())));
+        }
         Node::Element(el) => {
             map.insert("type".into(), Value::Str(Rc::new("element".into())));
             map.insert("tag".into(), Value::Str(Rc::new(el.tag.clone())));
@@ -5163,7 +5158,7 @@ fn child_element_count(node: &Node) -> usize {
             .iter()
             .filter(|child| matches!(child, Node::Element(_)))
             .count(),
-        Node::Text(_) => 0,
+        Node::Text(_) | Node::Comment(_) => 0,
     }
 }
 
@@ -8424,7 +8419,7 @@ mod tests {
         assert_eq!(result.value, JsValue::String("x:Hi".into()));
         match &result.document.children[0] {
             Node::Element(el) => assert_eq!(el.attrs.get("data-ok"), Some(&"yes".to_string())),
-            Node::Text(_) => panic!("expected element"),
+            Node::Text(_) | Node::Comment(_) => panic!("expected element"),
         }
     }
 

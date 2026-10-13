@@ -2,6 +2,7 @@
 use super::{context::Context, GpuAuthority};
 use crate::value::Value;
 use ash::vk;
+mod limits;
 use std::{cell::RefCell, collections::HashMap, ffi::CStr, rc::Rc};
 
 pub(super) fn get(authority: &GpuAuthority) -> Result<Value, String> {
@@ -30,18 +31,11 @@ pub(super) fn get(authority: &GpuAuthority) -> Result<Value, String> {
                 vk::api_version_patch(version)
             )),
         ),
-        (
-            "max_texture_bytes",
-            Value::Int(authority.max_texture_bytes as i64),
-        ),
-        (
-            "max_fill_bytes",
-            Value::Int((authority.max_words * 4) as i64),
-        ),
     ];
     Ok(Value::Map(Rc::new(RefCell::new(
         fields
             .into_iter()
+            .chain(limits::fields(authority))
             .map(|(k, v)| (k.into(), v))
             .collect::<HashMap<_, _>>(),
     ))))

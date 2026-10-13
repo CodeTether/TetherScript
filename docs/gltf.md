@@ -76,8 +76,9 @@ Options:
 
 Sparse accessors, morph targets,
 animation, skinning, and unsupported required extensions return explicit errors.
-Full glTF/PBR-extension conformance, IBL/shadows, compressed assets, embedded camera selection,
-interactive presentation and animation are not implemented by this API.
+Bounded Radiance HDR environment lighting is supported; see [IBL](gltf-ibl.md).
+Full glTF/PBR-extension conformance, shadows, compressed assets, embedded camera selection,
+interactive presentation and animation remain outside this API's supported scope.
 
 ## Limits and safety boundaries
 

@@ -4,6 +4,7 @@ pub(crate) fn child(base: &str, index: usize, node: &Node) -> String {
     let label = match node {
         Node::Element(element) => element.tag.as_str(),
         Node::Text(_) => "#text",
+        Node::Comment(_) => "#comment",
     };
     format!("{base}/{label}[{index}]")
 }

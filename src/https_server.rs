@@ -1,7 +1,6 @@
 //! Blocking HTTPS listener backed by an in-process OpenSSL acceptor.
 
 use std::net::TcpListener;
-use std::time::Duration;
 
 use crate::tls::TlsAcceptor;
 use crate::value::{Runtime, Value};
@@ -41,11 +40,9 @@ pub(crate) fn serve(
                 continue;
             }
         };
-        stream
-            .get_ref()
-            .set_read_timeout(Some(Duration::from_millis(2)))
-            .map_err(|error| format!("https_serve: set keep-alive timeout: {error}"))?;
-        if let Err(error) = connection::handle(runtime, handler, stream) {
+        if let Err(error) = connection::handle(runtime, handler, stream, |tls, timeout| {
+            tls.get_ref().set_read_timeout(Some(timeout))
+        }) {
             eprintln!("tetherscript https: {error}");
         }
     }

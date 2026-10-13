@@ -4,6 +4,7 @@ pub(super) fn set(handle: &DomHandle, next: Option<String>) -> Result<(), String
     let old_value = handle.node().and_then(|node| match node {
         Node::Element(el) => el.attrs.get("contenteditable").cloned(),
         Node::Text(_) => None,
+        Node::Comment(_) => None,
     });
     let next_value = next.clone();
     handle.with_node_mut(|node| {

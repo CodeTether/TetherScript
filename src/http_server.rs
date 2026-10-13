@@ -1,7 +1,6 @@
 //! Blocking plain-HTTP listener for tetherscript handlers.
 
 use std::net::TcpListener;
-use std::time::Duration;
 
 use crate::value::{Runtime, Value};
 
@@ -28,10 +27,9 @@ pub fn serve(rt: &mut dyn Runtime, port: &Value, handler: &Value) -> Result<Valu
                 continue;
             }
         };
-        stream
-            .set_read_timeout(Some(Duration::from_millis(2)))
-            .map_err(|e| format!("http_serve: set keep-alive timeout: {e}"))?;
-        if let Err(e) = connection::handle(rt, handler, stream) {
+        if let Err(e) = connection::handle(rt, handler, stream, |socket, timeout| {
+            socket.set_read_timeout(Some(timeout))
+        }) {
             eprintln!("tetherscript http: {}", e);
         }
     }

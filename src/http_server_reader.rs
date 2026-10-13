@@ -11,7 +11,7 @@ pub(super) fn line<R: BufRead>(
     loop {
         let available = reader.fill_buf().map_err(|error| {
             if matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) {
-                "empty request".to_string()
+                format!("read {label}: request I/O timed out")
             } else {
                 format!("read {label}: {error}")
             }

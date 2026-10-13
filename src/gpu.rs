@@ -32,6 +32,7 @@ pub struct GpuAuthority {
     device: usize,
     max_words: usize,
     max_texture_bytes: usize,
+    max_environment_bytes: usize,
 }
 
 impl GpuAuthority {
@@ -50,6 +51,7 @@ impl GpuAuthority {
             device,
             max_words: 262_144,
             max_texture_bytes: 16 * 1024 * 1024,
+            max_environment_bytes: 16 * 1024 * 1024,
         }
     }
 }
