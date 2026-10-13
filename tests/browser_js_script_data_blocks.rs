@@ -10,6 +10,17 @@ const PAGE: &str = "<html><body><p id='a'>before</p>\
 </body></html>";
 
 #[test]
+fn uppercase_and_mixed_case_script_end_tags_do_not_become_javascript() {
+    for tag in ["SCRIPT", "ScRiPt", "script"] {
+        let html = format!("<SCRIPT>console.log('uppercase ran');</{tag}><p>after</p>");
+        let result = run_html_scripts_at_url(&html, "http://127.0.0.1/preview")
+            .expect("raw-text end tags are ASCII case-insensitive");
+        assert_eq!(result.console, ["uppercase ran"]);
+        assert!(result.html.contains("<p>after</p>"), "{}", result.html);
+    }
+}
+
+#[test]
 fn json_ld_and_templates_are_not_executed_but_javascript_is() {
     let result = run_html_scripts_at_url(PAGE, "http://127.0.0.1/preview")
         .expect("data blocks must not be parsed as JavaScript");
@@ -38,9 +49,9 @@ fn preflight_and_execution_agree_on_html_script_boundaries() {
 }
 
 #[test]
-fn uppercase_executable_script_still_rejects_unsupported_syntax() {
+fn uppercase_executable_script_still_reports_invalid_javascript() {
     assert!(run_html_scripts_at_url(
-        "<SCRIPT>export default {}</SCRIPT>",
+        "<SCRIPT>const broken = ;</SCRIPT>",
         "http://127.0.0.1/preview"
     )
     .is_err());

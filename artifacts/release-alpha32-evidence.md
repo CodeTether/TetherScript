@@ -31,3 +31,17 @@ Local check logs: release-alpha32-format.log and release-alpha32-limits.log.
 - static/local: `src/js_syntax_preflight.rs` currently accepts that syntax; the new tests incorrectly assumed it was rejected. Recovery assertions directly inspect collected sources for executable, inert, external and later-root scripts, rather than inventing a new JavaScript syntax restriction.
 - static/local: Production preflight still parses HTML, walks each `Document.children` root, and invokes `reject_unsupported_syntax` on the shared collector's output.
 - not-run: Recovery-revision compiled tests and publication require another exact-revision Forgejo run. The failed run is retained and is not release proof.
+
+## Recovery revision delivered
+
+- static/local: Recovery revision `f11bd8bf0bcdda06ac68b743737a99e9bda5eb47` committed and pushed to `release/alpha.32`. Formatting, file limits, shell syntax and whitespace checks exited zero before delivery; logs remain under `artifacts/release-alpha32/`.
+- focused CI-like (in progress): Run `11534` / repository index `18`, job `24473`, reports `commit_sha=f11bd8bf0bcdda06ac68b743737a99e9bda5eb47`. Checkout reports success; toolchain setup is running. URL: https://forgejo.quantum-forge.io/CodeTether/TetherScript/actions/runs/18
+- focused CI-like evidence: `artifacts/release-alpha32/run-11534-latest.json`, `run-11534-jobs-latest.json`, and `run-11534-job1.log` retain initial status and logs. The API source-revision field is `commit_sha`, not `head_sha`.
+- not-run: Exact-recovery-revision gates, publication, installation and hardware checks still await this run. The landing page remains paused until release publication.
+
+## Run 18 raw-text recovery
+
+- focused CI-like: Run `11534` / index `18`, job `24473`, failed because the HTML parser retained `</SCRIPT>` in an executable script body. The assertion compared `console.log('ran');</SCRIPT>` with `console.log('ran');`; full evidence remains at `artifacts/release-alpha32/run-11534-job1-final.log` and `run-11534-current.json`.
+- static/local: Raw-text parsing now matches script end tags ASCII case-insensitively, as it already did for other raw-text elements. Regression coverage checks uppercase, mixed-case and lowercase end tags, preserves the following paragraph, and expects invalid executable JavaScript to report an error.
+- static/local: The existing data-block example now exercises uppercase script opening tags and mixed-case closing tags without changing its expected output.
+- not-run: Compilation, tests and publication for this new recovery revision still require another exact-revision Forgejo run.

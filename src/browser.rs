@@ -2674,7 +2674,7 @@ impl<'a> HtmlParser<'a> {
         let children = if self_closing || is_void_element(&tag) {
             Vec::new()
         } else if is_raw_text_element(&tag) {
-            let text = self.consume_raw_text(&tag, false);
+            let text = self.consume_raw_text(&tag, true);
             if text.is_empty() {
                 Vec::new()
             } else {
