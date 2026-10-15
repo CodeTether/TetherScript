@@ -1,0 +1,26 @@
+Validation level: static/local
+Scope: non-compiling checks for the landing-page handoff
+These checks were rerun after the retained browser report was produced.
+
+$ git diff --check
+Exit status: 0
+
+$ node --check (each site JavaScript/test module)
+site/js/clipboard.js: OK
+site/js/example-data.js: OK
+site/js/examples.js: OK
+site/js/main.js: OK
+site/js/navigation.js: OK
+site/tests/assets.mjs: OK
+site/tests/examples.mjs: OK
+site/tests/failures.mjs: OK
+site/tests/installation.mjs: OK
+site/tests/layout.mjs: OK
+site/tests/no-js.mjs: OK
+site/tests/run.mjs: OK
+site/tests/runtime.mjs: OK
+site/tests/source.mjs: OK
+Exit status: 0
+
+$ bash check_file_limits.sh
+Exit status: 0

@@ -1,0 +1,192 @@
+{
+  "level": "static/local",
+  "commands": [
+    {
+      "args": [
+        "--version"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "tetherscript 1.0.0\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "site/examples/hello.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "/home/riley/TetherScript/site/examples/hello.tether: ok\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "site/examples/ownership.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "/home/riley/TetherScript/site/examples/ownership.tether: ok\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "site/examples/async.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "/home/riley/TetherScript/site/examples/async.tether: ok\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "site/examples/filesystem.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "/home/riley/TetherScript/site/examples/filesystem.tether: ok\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "check",
+        "site/serve.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "/home/riley/TetherScript/site/serve.tether: ok\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "site/examples/hello.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "Hello, tetherscript!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "site/examples/ownership.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "items: 3\nowned: 3\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "site/examples/async.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "joined: 4,6\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "--grant-fs",
+        "examples",
+        "examples/filesystem.tether"
+      ],
+      "cwd": "site",
+      "status": 0,
+      "signal": null,
+      "stdout": "Hello from a granted directory!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "--interp",
+        "site/examples/hello.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "Hello, tetherscript!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "--interp",
+        "site/examples/ownership.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "items: 3\nowned: 3\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "--interp",
+        "site/examples/async.tether"
+      ],
+      "cwd": ".",
+      "status": 0,
+      "signal": null,
+      "stdout": "joined: 4,6\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "run",
+        "--interp",
+        "--grant-fs",
+        "examples",
+        "examples/filesystem.tether"
+      ],
+      "cwd": "site",
+      "status": 0,
+      "signal": null,
+      "stdout": "Hello from a granted directory!\n",
+      "stderr": ""
+    }
+  ],
+  "sources": [
+    {
+      "path": "site/examples/hello.tether",
+      "sha256": "8ba7606a7be8eecad66a1a99d48426c046c7fd22f411b7df8be990ebacb0424b"
+    },
+    {
+      "path": "site/examples/ownership.tether",
+      "sha256": "23bf550a63a741c0cebf4cd7f0243b72c2ee55e3383a2117c92d07ecb78516ff"
+    },
+    {
+      "path": "site/examples/async.tether",
+      "sha256": "20a589497d200438002a97c2fe531354ef38b9a8346d568b80c8e43cf6c9f75d"
+    },
+    {
+      "path": "site/examples/filesystem.tether",
+      "sha256": "115b0a9c6e55a1f9e365856350e54e689a5fe39cf88c3d7bb8b17187615bebc0"
+    }
+  ],
+  "installation": {
+    "name": "tetherscript",
+    "path": "/home/riley/.cargo/bin/tetherscript",
+    "target": "/home/riley/.cargo/bin/tetherscript",
+    "sha256": "53bf214da5958f0f17bed7c95c72b73f2b4645cf4710d918362aca8ea52ae4b1"
+  },
+  "version": "tetherscript 1.0.0",
+  "result": "pass"
+}

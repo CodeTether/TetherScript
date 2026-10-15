@@ -17,28 +17,54 @@ tetherscript run --grant-fs site site/serve.tether
 Open <http://localhost:8793/>. Restart after edits because assets are cached at
 startup. The server listens on all interfaces; use a trusted network or firewall.
 
+The existing server's startup output is retained in
+[`server.log`](../artifacts/landing-page/host-ChCyKt/server.log).
+The handoff suite independently checks the page and asset HTTP responses against
+the source files; it does not substitute a Node development server.
+
 ## Retained browser evidence (static/local and mocked local)
 
 The report at
-[`run-wEVYk7/browser-report.json`](../artifacts/landing-page/run-wEVYk7/browser-report.json)
+[`final-dLsEcu/browser-report.json`](../artifacts/landing-page/final-dLsEcu/browser-report.json)
 records eight checks that passed at **static/local** or **mocked local** level,
 using Chromium 153.0.8010.12. Its directory
 contains the runtime report, HTTP response hashes, console logs, and desktop,
 mobile, and narrow screenshots. The report labels fault injection **mocked local**;
 ordinary browser, HTTP, and installed-runtime checks are **static/local**.
 
-- [Desktop screenshot](../artifacts/landing-page/run-wEVYk7/desktop.png)
-- [Mobile screenshot](../artifacts/landing-page/run-wEVYk7/mobile.png)
-- [Narrow screenshot](../artifacts/landing-page/run-wEVYk7/narrow.png)
-- [No-JavaScript screenshot](../artifacts/landing-page/run-wEVYk7/no-javascript.png)
+- [Desktop screenshot](../artifacts/landing-page/final-dLsEcu/desktop.png)
+- [Mobile screenshot](../artifacts/landing-page/final-dLsEcu/mobile.png)
+- [Narrow screenshot](../artifacts/landing-page/final-dLsEcu/narrow.png)
+- [No-JavaScript screenshot](../artifacts/landing-page/final-dLsEcu/no-javascript.png)
 
 The runtime report retains four example syntax checks, the server syntax check,
 and eight example executions across the VM and reference interpreter. The HTTP
 report compares response bytes with source hashes. These are **static/local**
 results against <http://localhost:8793/>, not a publicly deployed website.
 
+That run records the base revision and fingerprints the canonical installed
+executable, rather than compiling a test-only runtime. Its
+[`source-report.json`](../artifacts/landing-page/final-dLsEcu/source-report.json)
+records source hashes and working-tree state with `releaseProof: false`.
+The manifest includes this documentation and the test harness; neither dirty
+files nor an installed executable establish an exact-revision Forgejo build.
+
+The **static/local** non-compiling checks are retained in
+[`static-checks.log`](../artifacts/landing-page/final-dLsEcu/static-checks.log):
+`git diff --check`, `node --check` for each site JavaScript/test module, and
+`bash check_file_limits.sh`. No Rust build, test, Clippy, or rustdoc gate was
+run locally for this site-only handoff.
+
 Each new run uses its own directory so earlier failures remain available.
 See [README.md](README.md#repeatable-local-checks) for the rerun command.
+This handoff used the following environment-specific invocation:
+
+```sh
+LANDING_ARTIFACT_DIR=artifacts/landing-page/final-dLsEcu \
+PLAYWRIGHT_MODULE=/home/riley/spotlessbinco-ci-image-tests/node_modules/playwright/index.mjs \
+CHROMIUM_EXECUTABLE=/home/riley/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome \
+node site/tests/run.mjs
+```
 
 ## Release proof (separate from the site suite)
 

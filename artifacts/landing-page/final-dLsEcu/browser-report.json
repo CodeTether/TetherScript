@@ -1,0 +1,55 @@
+{
+  "level": "static/local",
+  "base": "http://localhost:8793/",
+  "output": "/home/riley/TetherScript/artifacts/landing-page/final-dLsEcu",
+  "started": "2026-10-15T23:56:38.056Z",
+  "checks": [
+    {
+      "name": "installed runtime examples on both backends",
+      "level": "static/local",
+      "result": "pass"
+    },
+    {
+      "name": "HTTP assets match source",
+      "level": "static/local",
+      "result": "pass"
+    },
+    {
+      "name": "desktop layout and navigation",
+      "level": "static/local",
+      "result": "pass"
+    },
+    {
+      "name": "mobile layout and navigation",
+      "level": "static/local",
+      "result": "pass"
+    },
+    {
+      "name": "narrow layout and navigation",
+      "level": "static/local",
+      "result": "pass"
+    },
+    {
+      "name": "example sources and clipboard",
+      "level": "static/local",
+      "result": "pass"
+    },
+    {
+      "name": "fetch failure and race recovery",
+      "level": "mocked local",
+      "result": "pass"
+    },
+    {
+      "name": "no-JavaScript navigation",
+      "level": "static/local",
+      "result": "pass"
+    }
+  ],
+  "source": {
+    "baseRevision": "9b957d0b19953eb494347f1395b6f5d99c83776d",
+    "manifest": "source-report.json",
+    "releaseProof": false
+  },
+  "browser": "153.0.8010.12",
+  "finished": "2026-10-15T23:56:47.931Z"
+}

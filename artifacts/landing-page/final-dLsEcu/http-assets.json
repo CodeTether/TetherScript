@@ -1,0 +1,139 @@
+[
+  {
+    "path": "",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "bytes": 13408,
+    "sha256": "e1133be3868cc2706f667e0ef94c9f71905a1a2714df95e2904893d1913b9a55"
+  },
+  {
+    "path": "index.html",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "bytes": 13408,
+    "sha256": "e1133be3868cc2706f667e0ef94c9f71905a1a2714df95e2904893d1913b9a55"
+  },
+  {
+    "path": "serve.tether",
+    "status": 200,
+    "type": "application/octet-stream",
+    "bytes": 198,
+    "sha256": "3e6d8057b35b69aebbd3b917067d314c9be5c3d63f3d6359d12ebac717e73602"
+  },
+  {
+    "path": "assets/mark.svg",
+    "status": 200,
+    "type": "image/svg+xml",
+    "bytes": 234,
+    "sha256": "a3afbbf350d7330ff6cd693678c40984a56fec4f7961b9a77ce1d6c4d7a251d1"
+  },
+  {
+    "path": "examples/hello.tether",
+    "status": 200,
+    "type": "application/octet-stream",
+    "bytes": 49,
+    "sha256": "8ba7606a7be8eecad66a1a99d48426c046c7fd22f411b7df8be990ebacb0424b"
+  },
+  {
+    "path": "examples/ownership.tether",
+    "status": 200,
+    "type": "application/octet-stream",
+    "bytes": 261,
+    "sha256": "23bf550a63a741c0cebf4cd7f0243b72c2ee55e3383a2117c92d07ecb78516ff"
+  },
+  {
+    "path": "examples/async.tether",
+    "status": 200,
+    "type": "application/octet-stream",
+    "bytes": 195,
+    "sha256": "20a589497d200438002a97c2fe531354ef38b9a8346d568b80c8e43cf6c9f75d"
+  },
+  {
+    "path": "examples/filesystem.tether",
+    "status": 200,
+    "type": "application/octet-stream",
+    "bytes": 170,
+    "sha256": "115b0a9c6e55a1f9e365856350e54e689a5fe39cf88c3d7bb8b17187615bebc0"
+  },
+  {
+    "path": "examples/message.txt",
+    "status": 200,
+    "type": "text/plain; charset=utf-8",
+    "bytes": 31,
+    "sha256": "fbd555ad7a123a1fd45969955b93ebc17c57b1808c007fa965bc18d4d21af32a"
+  },
+  {
+    "path": "js/main.js",
+    "status": 200,
+    "type": "text/javascript; charset=utf-8",
+    "bytes": 283,
+    "sha256": "57ba5e3c63fad2b9ef1638d2547159a13c48cbe93b8eef7805d03f9dbf989af1"
+  },
+  {
+    "path": "js/navigation.js",
+    "status": 200,
+    "type": "text/javascript; charset=utf-8",
+    "bytes": 1006,
+    "sha256": "4d02a01d5381cf16049e481253a6f8a80184d6286fb76d7b4376bdadd640d733"
+  },
+  {
+    "path": "js/examples.js",
+    "status": 200,
+    "type": "text/javascript; charset=utf-8",
+    "bytes": 1977,
+    "sha256": "d9c1a99c96d6e502df777c343fde90829cb5a8d6ee410c9b0fef97b9af8b016c"
+  },
+  {
+    "path": "js/example-data.js",
+    "status": 200,
+    "type": "text/javascript; charset=utf-8",
+    "bytes": 611,
+    "sha256": "a96e9c3865dcea772872187ed1bf341d15644276b2f650938bcc275034fc6b7e"
+  },
+  {
+    "path": "js/clipboard.js",
+    "status": 200,
+    "type": "text/javascript; charset=utf-8",
+    "bytes": 950,
+    "sha256": "a99573dd7990f751218725e44e5df16d9d1fb8d9448d63fa9837bac859d72e32"
+  },
+  {
+    "path": "styles/base.css",
+    "status": 200,
+    "type": "text/css; charset=utf-8",
+    "bytes": 2141,
+    "sha256": "0e4fb4f798fba27385e26aeb10fed12091a55704bf9bc15c5f378dca470a0876"
+  },
+  {
+    "path": "styles/layout.css",
+    "status": 200,
+    "type": "text/css; charset=utf-8",
+    "bytes": 3439,
+    "sha256": "df54f48d17d4100de09df23a4088e6925ac43a9f50ab0c3ed02108f6aed7db02"
+  },
+  {
+    "path": "styles/components.css",
+    "status": 200,
+    "type": "text/css; charset=utf-8",
+    "bytes": 3342,
+    "sha256": "349a8b64b4afe01c922f4c67437a26337855df1856ee9ec7cb817c80cc2cf48c"
+  },
+  {
+    "path": "styles/responsive.css",
+    "status": 200,
+    "type": "text/css; charset=utf-8",
+    "bytes": 2175,
+    "sha256": "932943bc255da00600546bdffd0ff8182407f3223cd72ee920cfa6f5e8d55138"
+  },
+  {
+    "path": "styles/mobile.css",
+    "status": 200,
+    "type": "text/css; charset=utf-8",
+    "bytes": 520,
+    "sha256": "56d1f01fd506d252babcc78dc3027126367eea6154163efd45f30863c7e577da"
+  },
+  {
+    "path": "missing-landing-asset.tether",
+    "status": 404
+  }
+]
