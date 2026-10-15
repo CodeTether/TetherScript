@@ -1,0 +1,5 @@
+// From site/: tetherscript run --grant-fs examples examples/filesystem.tether
+fn main() {
+    let message = fs.read("message.txt").unwrap()
+    println(message.trim())
+}

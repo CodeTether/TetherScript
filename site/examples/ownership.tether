@@ -1,0 +1,8 @@
+fn describe(items) { println("items: " + str(items.len())) }
+fn consume(items) { println("owned: " + str(items.len())) }
+fn main() {
+    let items = [1, 2, 3]
+    describe(items)
+    consume(move items)
+    // Using items here would be a use-after-move error.
+}

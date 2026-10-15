@@ -1,0 +1,7 @@
+async fn double(value) { value * 2 }
+fn main() {
+    let first = spawn double(2)
+    let second = spawn double(3)
+    let values = join(first, second)
+    println("joined: " + values.join(","))
+}

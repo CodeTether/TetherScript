@@ -1,0 +1,13 @@
+@media (max-width: 760px) {
+  .feature p { min-height: 0; }
+  .example-sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
+  .example-content > pre { min-height: 250px; padding: 21px; font-size: 11px; }
+  .start-panel { padding: 27px 22px; }
+  .step pre { font-size: 10px; }
+  .status-section { gap: 32px; padding-bottom: 55px; }
+  .footer nav { margin-left: 0; flex-wrap: wrap; gap: 20px; }
+  .footer > span { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

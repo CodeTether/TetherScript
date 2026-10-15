@@ -1,0 +1,41 @@
+.start-panel .eyebrow { color: #405a24; }
+.start-panel .setup-note { font-size: 11px !important; max-width: 380px; line-height: 1.8; }
+.start-panel a:hover { color: #263c13; }
+.setup-note a, .example-sidebar noscript a { text-decoration: underline; }
+.start-panel :focus-visible { outline-color: #263c13; }
+.status-dot { width: 7px; height: 7px; margin-top: 6px; border: 1px solid #a6bc7b; border-radius: 50%; flex-shrink: 0; }
+.footer { display: flex; align-items: center; gap: 35px; padding-block: 28px; border-top: 1px solid var(--line); }
+.footer .brand { font-size: 19px; }
+.footer > span { font-size: 11px; color: var(--muted); }
+.footer nav { display: flex; gap: 23px; margin-left: auto; color: #bcc5b7; font-size: 11px; }
+.menu-toggle { color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 12px; }
+.error-message { color: #f9bcaa; margin-top: 12px; font-size: 13px; }
+@media (min-width: 761px) { .menu-toggle { display: none; } }
+@media (max-width: 1050px) {
+  .wrap { width: calc(100% - 64px); }
+  .hero { gap: 30px; padding-block: 60px; }
+  .hero-actions { flex-wrap: wrap; gap: 17px; }
+  .hero-code { font-size: 12px; padding: 22px; }
+  .facts { flex-wrap: wrap; }
+  .facts > span { width: calc(50% - 20px); }
+  .feature { padding: 22px; }
+  .start-panel { gap: 28px; padding: 32px; }
+  .status-section { gap: 40px; }
+  .footer { flex-wrap: wrap; gap: 18px; }
+}
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 40px); }
+  .header { min-height: 82px; flex-wrap: wrap; }
+  .brand { font-size: 21px; }
+  .header nav { width: 100%; flex-wrap: wrap; gap: 20px; padding-block: 20px; }
+  .header nav[data-collapsed="true"] { display: none; }
+  .hero { grid-template-columns: 1fr; gap: 42px; padding-block: 42px 45px; }
+  .hero-description { font-size: 16px; }
+  .hero-editor { transform: none; }
+  .facts { font-size: 11px; gap: 18px 10px; }
+  .facts b { margin-right: 8px; }
+  .section { padding-top: 60px; }
+  .section-heading { display: block; }
+  .section-heading > p { margin-top: 20px; }
+  .feature-grid, .example-shell, .start-panel, .status-section { grid-template-columns: 1fr; }
+}

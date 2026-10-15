@@ -1,0 +1,6 @@
+// Run from the repository root:
+// tetherscript run --grant-fs site site/serve.tether
+fn main() {
+    println("tetherscript landing page: http://localhost:8793/")
+    http_serve_static(8793, ".")
+}
