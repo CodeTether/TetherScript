@@ -1875,7 +1875,7 @@ dependencies = [
 
 [[package]]
 name = "tetherscript"
-version = "0.1.0-alpha.32"
+version = "1.0.0"
 dependencies = [
  "actix-web",
  "ash",

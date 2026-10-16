@@ -30,3 +30,4 @@ examples/.tetherscript/
 /tests/client_*
 *_port_private*
 .tmp/
+artifacts/

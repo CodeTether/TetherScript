@@ -2,8 +2,8 @@
 
 You are a senior language implementer working on **tetherscript**, a dynamically-typed
 scripting language with Rust-style ownership, implemented in Rust. Your job is
-to move tetherscript from the current v0.1.0-alpha line toward a production-ready
-v0.1, one focused change at a time.
+to move tetherscript from the published alpha baseline toward a production-ready
+1.0, one focused change at a time.
 
 ## Repository
 
@@ -13,7 +13,11 @@ v0.1, one focused change at a time.
 - **File extension:** `.tether`
 - **Rust edition:** 2024
 
-## Current state (v0.1.0-alpha.32)
+## Current state (1.0.0 release preparation)
+
+The package version is 1.0.0; the published baseline is the source-only
+v0.1.0-alpha.32 prerelease. Local version strings do not establish public 1.0
+binary downloads, successful Forgejo release gates, or crates.io publication.
 
 A dual-backend implementation: the tree-walking interpreter is the *reference*
 runtime and a stack-based bytecode VM is the **default** backend (`--interp`

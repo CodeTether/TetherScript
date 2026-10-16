@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0] — release preparation
+
+- Set the source package version to 1.0.0 for the requested release.
+- Prepare Linux x86_64 archives containing both `tetherscript` and
+  `tetherscript-browser-host`, with SHA-256 manifests and source provenance.
+- Keep local build evidence distinct from exact-revision Forgejo release gates.
+  Publication and downloadable assets are pending, not established by this entry.
+- No runtime safety or conformance changes accompany the version bump. Full
+  runtime borrowing, ambient filesystem/process access removal, native code
+  generation, cross-compilation, and browser parity remain open. See the README
+  and `docs/runtime-borrows.md` before deploying scripts.
+
 ## [0.1.0-alpha.32] - 2026-09-13
 
 ### Fixed

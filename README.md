@@ -283,8 +283,11 @@ See [`examples/actix-web-demo`](examples/actix-web-demo) for a complete project.
 
 ## Status
 
-The current source version is `0.1.0-alpha.32`. This identifies the local crate
-and binary; it is not a claim that this checkout has been published to crates.io.
+The source package version is `1.0.0` for release preparation. The published
+baseline is `v0.1.0-alpha.32`, a source-only prerelease; the version change does
+not establish a public 1.0 binary release or crates.io publication. See the
+[landing page](site/README.md) for local hosting and
+[release limitations](site/VALIDATION.md#release-proof-separate-from-the-site-suite).
 Native HTTP/HTTPS request timing is documented in
 [`docs/http-server-timeouts.md`](docs/http-server-timeouts.md).
 
