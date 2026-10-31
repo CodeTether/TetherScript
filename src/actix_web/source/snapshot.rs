@@ -1,6 +1,6 @@
 //! A worker rebuilds only from validated text, never from subsequently changed files.
 use crate::{
-    modules::ModuleSnapshot,
+    modules::snapshot::ModuleSnapshot,
     plugin::{LoadedPlugin, PluginError, PluginHost},
 };
 use std::sync::Arc;

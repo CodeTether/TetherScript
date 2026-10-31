@@ -10,8 +10,7 @@ mod lower;
 mod names;
 mod parse;
 mod path;
-mod snapshot;
-pub(crate) use snapshot::ModuleSnapshot;
+pub(crate) mod snapshot;
 
 use std::path::Path;
 

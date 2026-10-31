@@ -6,7 +6,7 @@ impl PluginHost {
     pub(crate) fn load_modules(
         &self,
         name: &str,
-        snapshot: &crate::modules::ModuleSnapshot,
+        snapshot: &crate::modules::snapshot::ModuleSnapshot,
     ) -> Result<LoadedPlugin, PluginError> {
         let program = snapshot
             .program()

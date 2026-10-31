@@ -16,7 +16,7 @@ gate() {
 }
 gate limits bash check_file_limits.sh 91f05801a0101a084e2716377b5b23e64c7adb00
 gate format cargo fmt --check
-gate module-unit cargo test --locked --lib modules::snapshot
+gate module-unit cargo test --locked --lib --bin tetherscript modules::snapshot
 gate host-unit cargo test --locked --lib plugin::tests
 gate embedding cargo test --locked --test plugin_modules
 gate actix cargo test --locked --features actix-web --test actix_module_reload --test actix_web_plugin

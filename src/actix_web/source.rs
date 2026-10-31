@@ -17,7 +17,8 @@ impl SourceKind {
         let source = match self {
             Self::Static(source) => ScriptSource::Static(source.clone()),
             Self::File { path, .. } => ScriptSource::Modules(
-                crate::modules::ModuleSnapshot::capture(path).map_err(ActixPluginError::Source)?,
+                crate::modules::snapshot::ModuleSnapshot::capture(path)
+                    .map_err(ActixPluginError::Source)?,
             ),
         };
         Ok(Arc::new(source))

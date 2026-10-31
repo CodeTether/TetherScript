@@ -130,7 +130,7 @@ impl PluginHost {
     pub fn load_file(&self, path: impl AsRef<Path>) -> Result<LoadedPlugin, PluginError> {
         let path = path.as_ref();
         let name = path.display().to_string();
-        let snapshot = crate::modules::ModuleSnapshot::capture(path)
+        let snapshot = crate::modules::snapshot::ModuleSnapshot::capture(path)
             .map_err(|message| initialization::error(&name, message))?;
         self.load_modules(&name, &snapshot)
     }
