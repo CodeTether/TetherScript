@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "platform": "linux-x86_64",
+  "requirements": "Linux x86_64, glibc 2.39 or newer; optional GPU/browser features need compatible drivers and a display",
+  "executables": {
+    "tetherscript": "53bf214da5958f0f17bed7c95c72b73f2b4645cf4710d918362aca8ea52ae4b1",
+    "tetherscript-browser-host": "eb689583c3fc1be78fce4118dd96cdc6e2adac57ce2734139075af1b7bc974e6"
+  },
+  "features": ["gpu-vulkan", "openssl-tls", "tera"],
+  "build": {
+    "level": "static/local",
+    "baseRevision": "cf1772155f7a79097dab75c160a74a5d68e264b5",
+    "dirtyWorkingTree": true,
+    "exactRevisionForgejoApproval": false,
+    "sourceManifestCaveat": "The retained build's SOURCE_SHA256SUMS is included unchanged. The current checkout's Cargo.lock differs; this package does not assert a clean exact-revision build.",
+    "historicalGate": "Forgejo run 11535 at the base revision failed on a native-browser E2E timeout. No successful replacement gate is claimed."
+  },
+  "distribution": "Website binary package; not a crates.io publication or a claim of public deployment."
+}

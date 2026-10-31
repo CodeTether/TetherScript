@@ -1,0 +1,5 @@
+import "./helpers/math.tether" as math
+
+fn main() {
+    println("double: " + str(math.double(21)))
+}

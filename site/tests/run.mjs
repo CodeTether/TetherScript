@@ -7,6 +7,7 @@ import { checkLayout } from './layout.mjs';
 import { checkExamples } from './examples.mjs';
 import { checkFailures } from './failures.mjs';
 import { checkNoJs } from './no-js.mjs';
+import { checkTour } from './tour.mjs';
 
 // Playwright is a test-environment dependency, never a site runtime dependency.
 await mkdir('artifacts/landing-page', { recursive: true });
@@ -41,6 +42,7 @@ try {
     await run(`${name} layout and navigation`, 'static/local', () => checkLayout(browser, base, output, name, width, height));
   }
   await run('example sources and clipboard', 'static/local', () => checkExamples(browser, base));
+  await run('language tour sources, outputs, downloads, and clipboard with/without JS', 'static/local', () => checkTour(browser, base));
   await run('fetch failure and race recovery', 'mocked local', () => checkFailures(browser, base));
   await run('no-JavaScript navigation', 'static/local', () => checkNoJs(browser, base, output));
 } catch (error) {

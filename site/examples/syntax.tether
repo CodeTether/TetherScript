@@ -1,0 +1,13 @@
+fn main() {
+    let mut project = map()
+    project.name = "tetherscript"
+    project.ready = true
+    let scores = [12, 18, 24]
+    let mut total = 0
+    for score in scores {
+        total = total + score
+    }
+    let state = if project.ready { "ready" } else { "waiting" }
+    println("{project.name}: {state}")
+    println("total: {total}")
+}

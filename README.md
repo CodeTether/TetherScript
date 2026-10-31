@@ -4,17 +4,42 @@
 [![crates.io downloads](https://img.shields.io/crates/d/tetherscript.svg)](https://crates.io/crates/tetherscript)
 [![docs.rs](https://img.shields.io/docsrs/tetherscript.svg)](https://docs.rs/tetherscript)
 
-tetherscript is a dynamically typed, ownership-aware language for portable tools,
-AI-agent workflows, and embeddable application logic. It uses Rust-like syntax and
-is currently implemented in Rust with a tree-walking reference interpreter and a
-stack-based bytecode VM.
+tetherscript is a dynamically typed, ownership-aware language for **Rust-like
+application development without a Rust rebuild for every application edit**.
+Write services, business logic, websites, portable tools, and agent workflows
+using familiar Rust-style syntax, then run the source with the installed runtime.
+
+The runtime is implemented in Rust, with a reference interpreter and a default
+bytecode VM. Scripts still need parsing and, on the VM, bytecode compilation;
+the benefit is removing the Rust compiler/linker from the normal script-edit
+loop, not promising zero startup cost or Rust-equivalent performance.
 
 The package, library, and binary are named `tetherscript`.
 
 The long-term goal is to compete in the space served by Zig: standalone native
 tools, predictable deployment, cross-compilation, and direct native interoperability.
-tetherscript is not intended to replace Rust. Rust remains the bootstrap and host
-implementation language while tetherscript develops its own compiler stack.
+Rust remains the runtime implementation and an embedding option. tetherscript
+can replace Rust in application code without replacing Rust underneath it.
+Dynamic typing and the documented ownership/security limits still apply.
+
+## Edit application logic, not the Rust host
+
+Run a multi-file application with the installed runtime:
+
+```bash
+tetherscript check examples/plugin_modules/controller.tether
+tetherscript run examples/plugin_modules/controller.tether
+```
+
+For an existing Rust/Actix application, `PluginHost::load_file` links imported
+helpers, and `ActixPlugin::from_file` can reload the full dependency graph when
+those helpers change. Rejected reloads retain the last working graph, including
+for new workers. Integrating or upgrading the Rust host still requires a Rust
+build; subsequent supported script-only edits do not.
+
+See [multi-file application plugins](docs/plugin-modules.md) for the pricing
+example, reload behavior, execution limits, and deployment boundaries. Existing
+applications are not migrated automatically by installing the language runtime.
 
 ## CLI scripts and standalone launchers
 
@@ -285,9 +310,10 @@ See [`examples/actix-web-demo`](examples/actix-web-demo) for a complete project.
 
 ## Status
 
-The source package version is `1.0.0` for release preparation. The published
-baseline is `v0.1.0-alpha.32`, a source-only prerelease; the version change does
-not establish a public 1.0 binary release or crates.io publication. See the
+The current source version is `1.1.0`.
+This is release preparation, not a claim of publication. The documented published
+baseline is `v0.1.0-alpha.32`, a source-only prerelease; this version bump does
+not establish a public 1.1 binary release or crates.io publication. See the
 [landing page](site/README.md) for local hosting and
 [release limitations](site/VALIDATION.md#release-proof-separate-from-the-site-suite).
 Native HTTP/HTTPS request timing is documented in

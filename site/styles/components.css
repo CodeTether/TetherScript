@@ -37,3 +37,4 @@
 .step-heading button { margin-left: auto; border-color: #49652c; }
 .step-number { font: 10px var(--mono); color: #405a24; }
 .step pre { background: #18200f; color: #e4efce; border-radius: 7px; padding: 13px 17px; font-size: 11px; }
+.start-copy .setup-note a { color: inherit; }

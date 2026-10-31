@@ -9,7 +9,9 @@ export async function checkAssets(browser, base, output) {
     'examples/ownership.tether', 'examples/async.tether', 'examples/filesystem.tether',
     'examples/message.txt', 'js/main.js', 'js/navigation.js', 'js/examples.js',
     'js/example-data.js', 'js/clipboard.js', 'styles/base.css', 'styles/layout.css',
-    'styles/components.css', 'styles/responsive.css', 'styles/mobile.css'];
+    'styles/components.css', 'styles/responsive.css', 'styles/mobile.css', 'styles/tour.css',
+    'examples/syntax.tether', 'examples/functions.tether', 'examples/borrowing.tether',
+    'examples/errors.tether', 'examples/modules.tether', 'examples/helpers/math.tether'];
   const responses = [];
   try {
     for (const path of paths) {

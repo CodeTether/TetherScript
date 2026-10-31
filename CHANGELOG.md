@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] — release preparation
+
+- Bump the source package to 1.1.0 for the additive compute and application-plugin
+  capabilities below. This is not a crates.io or public binary publication claim.
+- Expand the website's runnable language tour with syntax, functions, borrowing,
+  recoverable errors, modules, download/copy links, and browser regression checks.
+
 ### Added
 
 - File-backed plugins now link file-relative imports using the normal module

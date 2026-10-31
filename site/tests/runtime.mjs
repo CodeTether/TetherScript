@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { examples } from '../js/example-data.js';
+import { tourExamples } from '../js/tour-data.js';
 import { installedBinary } from './installation.mjs';
 
 /** Check installed-runtime outputs, retaining diagnostics even on a failed command. */
@@ -19,7 +20,8 @@ export async function checkRuntime(output) {
   try {
     report.installation = await installedBinary('tetherscript');
     report.version = execute(['--version']);
-    const names = ['hello', ...Object.keys(examples)];
+    const samples = { ...examples, ...tourExamples };
+    const names = ['hello', ...Object.keys(samples)];
     for (const name of names) {
       const path = `site/examples/${name}.tether`;
       report.sources.push({ path, sha256: createHash('sha256').update(await readFile(path)).digest('hex') });
@@ -32,7 +34,7 @@ export async function checkRuntime(output) {
         const args = ['run', ...backend, ...(filesystem ? ['--grant-fs', 'examples'] : []),
           `${filesystem ? 'examples' : 'site/examples'}/${name}.tether`];
         const actual = execute(args, filesystem ? 'site' : '.');
-        const expected = name === 'hello' ? 'Hello, tetherscript!' : examples[name].output;
+        const expected = name === 'hello' ? 'Hello, tetherscript!' : samples[name].output;
         assert.equal(actual, expected, `${name} ${backend.length ? 'interpreter' : 'VM'}`);
       }
     }

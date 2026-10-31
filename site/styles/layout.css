@@ -33,6 +33,7 @@
 .example-content { min-width: 0; background: #161c17; }
 .example-content > pre { min-height: 280px; padding: 25px 28px; }
 .start-panel { display: grid; grid-template-columns: .95fr 1fr; gap: 60px; background: #c5f86b; color: #17220d; border-radius: 14px; padding: 44px; }
+.start-panel > * { min-width: 0; }
 .start-copy > p:not(.eyebrow) { margin-top: 23px; color: #354627; font-size: 15px; }
 .start-copy > .text-link { margin-top: 24px; }
 .status-section { display: grid; grid-template-columns: 1fr 1.25fr; gap: 80px; padding-bottom: 90px; }

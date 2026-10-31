@@ -12,7 +12,10 @@ export async function checkLayout(browser, base, output, name, width, height) {
     await page.locator('[data-copy="example-code"]:visible').waitFor();
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
+      await page.evaluate(() => JSON.stringify([...document.querySelectorAll('body *')]
+        .filter((element) => element.getBoundingClientRect().right > innerWidth + 1)
+        .map((element) => ({ tag: element.tagName, class: element.className, id: element.id })))));
     for (const href of await page.locator('a[href^="#"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {
       if (href !== '#') assert.equal(await page.locator(href).count(), 1, `anchor ${href}`);
     }

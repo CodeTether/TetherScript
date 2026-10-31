@@ -1,0 +1,10 @@
+fn make_multiplier(factor) {
+    fn(value) { value * factor }
+}
+
+fn main() {
+    let double = make_multiplier(2)
+    println(double(21))
+    let label = { "answer: " + str(double(3)) }
+    println(label)
+}

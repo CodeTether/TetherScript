@@ -1,0 +1,11 @@
+fn positive_count(text) {
+    let count = parse_int(text)?
+    if count < 1 { return Err("count must be positive") }
+    Ok(count)
+}
+
+fn main() {
+    println(positive_count("3").unwrap())
+    println(positive_count("0").err())
+    println(positive_count("oops").is_err())
+}

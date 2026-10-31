@@ -15,11 +15,14 @@ export async function checkNoJs(browser, base, output) {
     assert.equal(await page.locator('noscript').isVisible(), true);
     assert.match(await page.locator('#example-code').textContent(), /consume\(move items\)/);
     for (const name of ['hello', 'ownership', 'async', 'filesystem']) {
-      const link = page.locator(`a[href="examples/${name}.tether"]`);
-      assert.equal(await link.isVisible(), true);
-      const response = await context.request.get(new URL(await link.getAttribute('href'), base).href);
-      assert.equal(response.status(), 200);
-      assert.match(await response.text(), /fn main\(\)/);
+      const links = page.locator(`a[href="examples/${name}.tether"]`);
+      assert.ok(await links.count() > 0, `${name}: downloadable example`);
+      for (const link of await links.all()) {
+        assert.equal(await link.isVisible(), true);
+        const response = await context.request.get(new URL(await link.getAttribute('href'), base).href);
+        assert.equal(response.status(), 200);
+        assert.match(await response.text(), /fn main\(\)/);
+      }
     }
     await page.screenshot({ path: `${output}/no-javascript.png`, fullPage: true });
     await page.locator('#navigation a[href="#hosting"]').click();

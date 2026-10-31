@@ -13,10 +13,10 @@ to move tetherscript from the published alpha baseline toward a production-ready
 - **File extension:** `.tether`
 - **Rust edition:** 2024
 
-## Current state (1.0.0 release preparation)
+## Current state (1.1.0 release preparation)
 
-The package version is 1.0.0; the published baseline is the source-only
-v0.1.0-alpha.32 prerelease. Local version strings do not establish public 1.0
+The package version is 1.1.0; the published baseline is the source-only
+v0.1.0-alpha.32 prerelease. Local version strings do not establish public 1.1
 binary downloads, successful Forgejo release gates, or crates.io publication.
 
 A dual-backend implementation: the tree-walking interpreter is the *reference*
@@ -215,10 +215,12 @@ docs/
   value. `if`, `while`, `{}` are all expressions.
 - **Rust-like syntax.** Braces, `fn`, `let`, `let mut`, `&`, `&mut`, `move`.
 - **Errors:** `panic` for bugs, `Result<T, E>` + `?` for recoverable failures.
-- **Target use case:** agent / AI workloads. Async, HTTP, JSON, subprocess, and
-  filesystem access are already first-class and in-tree. Channels remain a
-  stdlib gap. Capability grants, not ambient access, are how scripts reach the
-  outside world.
+- **Target use case:** Rust-like application development without a Rust rebuild
+  for each script edit: services, business logic, websites, tools, and agent/AI
+  workloads. Rust remains the runtime/host implementation; scripts can replace
+  application code. Async, HTTP, JSON, subprocess, and filesystem tools are
+  in-tree. Channels remain a stdlib gap. Capability grants, not ambient access,
+  are how scripts should reach the outside world.
 
 ## Your working principles
 

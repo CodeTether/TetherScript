@@ -1,0 +1,7 @@
+fn append(items) { items.push(3) }
+
+fn main() {
+    let mut items = [1, 2]
+    append(&mut items)
+    println(items.join(","))
+}

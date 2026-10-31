@@ -6,6 +6,39 @@ This page presents portable tools, AI-agent workflows, and the road to 1.0.
 It separates the published alpha baseline from local 1.0 preparation and future
 native compilation. It does not promise sandbox safety or full alias safety.
 
+## Expanded language tour evidence (static/local and mocked local)
+
+The 1.1.0 source-preparation rerun exited 0 on 2026-10-31 using the installed
+CI-built 1.0.0 runtime. Eight checks passed at **static/local** level and the
+injected fetch/race check passed at **mocked local** level. Evidence is retained
+in `artifacts/version-1.1.0/site/browser-report.json`, alongside screenshots,
+source hashes, and both-backend runtime outputs. This does not establish that a
+1.1.0 executable was compiled or published. The versioned 1.0 download metadata
+below remains historical; archive/checksum downloads are not in this checkout.
+The package/lock/README version contract, JavaScript syntax, shell syntax, file
+limits, and diff whitespace were also checked **static/local** before committing.
+
+
+The language-tour update adds values/control flow, closures, ownership and
+mutable borrows, `Result`/`?`, modules, built-in tools, and CLI/editor guidance.
+It preserves the existing installation/download work and its provenance caveats.
+
+The **static/local** browser run on 2026-10-16 exited 0, with nine checks
+recorded in
+[`tour-final-S882wD/browser-report.json`](../artifacts/landing-page/tour-final-S882wD/browser-report.json).
+Eight checks passed at **static/local** level: examples on both installed
+backends, HTTP/source parity, desktop/mobile/narrow layouts, example clipboard
+behavior, the tour with and without JavaScript, and no-JavaScript navigation.
+Injected fetch failures and race recovery passed at **mocked local** level.
+
+That directory retains screenshots, console logs, runtime outputs, HTTP hashes,
+and the source manifest. It describes the dirty working tree with
+`releaseProof: false`; it is not public deployment or Forgejo release evidence.
+Non-compiling **static/local** checks are retained in
+[`static-checks.log`](../artifacts/landing-page/tour-final-S882wD/static-checks.log).
+The rerun uses `LANDING_ARTIFACT_DIR=artifacts/landing-page/tour-final-S882wD`.
+The earlier evidence below remains available as the previous handoff record.
+
 ## Hosting (static/local)
 
 From the repository root, use the canonical installed command:
@@ -69,10 +102,10 @@ node site/tests/run.mjs
 ## Release proof (separate from the site suite)
 
 Neither a local version string nor these site checks establishes a public binary
-release. The installed command currently identifies itself as 1.0.0, but its
-retained build context records a dirty working tree, not a released source
-revision. See `artifacts/local-release-1.0.0/build-context.txt` at the repository
-root for that **static/local** provenance; do not present it as Forgejo proof.
+release. The historical 1.0.0 package's retained build context records a dirty
+working tree, not a released source revision. See
+`artifacts/local-release-1.0.0/build-context.txt` at the repository root for that
+**static/local** provenance; do not present it as Forgejo proof.
 
 Public 1.0 downloads remain a separate release deliverable: both executables,
 checksums, and successful Forgejo gates must match the delivered source revision.

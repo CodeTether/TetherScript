@@ -1,0 +1,40 @@
+/* Language-tour content, independent of the existing download and demo panels. */
+.tour-intro, .tour-grid, .tour-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.tour-intro p, .tour-prose > p { font-size: 15px; line-height: 1.85; }
+.tour-links { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 30px 40px; }
+.tour-links a { padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; color: #c8d2c1; font-size: 12px; }
+.tour-links a:hover { border-color: var(--accent); color: var(--accent); }
+.tour-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.tour-copy { padding: 28px; }
+.tour-copy h3 { margin-block: 14px 18px; font-size: 25px; }
+.tour-copy h3:first-child { margin-top: 0; }
+.tour-copy p:not(.eyebrow) { font-size: 14px; }
+.tour-copy p + p { margin-top: 14px; }
+.tour-card > pre { padding: 24px 28px; font-size: 12px; color: #dce5d5; }
+.tour-card .example-toolbar { gap: 12px; border-top: 1px solid var(--line); }
+.tour-card .example-toolbar a { overflow-wrap: anywhere; }
+.tour-card .example-toolbar button { flex-shrink: 0; }
+.tour-card .example-result pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tour-split { gap: 48px; align-items: start; }
+.tour-prose > p + p { margin-top: 20px; }
+.ownership-rules { margin-block: 24px; }
+.ownership-rules > div { padding-block: 15px; border-bottom: 1px solid var(--line); }
+.ownership-rules dt { color: var(--accent); font-size: 13px; }
+.ownership-rules dd { margin: 5px 0 0; font-size: 14px; color: var(--muted); }
+.tour-notice { margin-top: 28px; padding: 20px 24px; border-left: 2px solid #8aa565; background: #1c2319; font-size: 13px; }
+.tour-notice a { text-decoration: underline; text-underline-offset: 3px; }
+.tour-footnote { padding: 22px 28px; font-size: 12px; border-top: 1px solid var(--line); }
+.toolkit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+.toolkit-grid article { padding-block: 20px; border-top: 1px solid var(--line); }
+.toolkit-grid h3 { margin-block: 16px 14px; }
+.toolkit-grid p { font-size: 14px; }
+.toolkit-grid .text-link { margin-top: 18px; font-size: 12px; }
+@media (max-width: 1050px) { .toolkit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tour-split { gap: 28px; } }
+@media (max-width: 760px) {
+  .tour-intro, .tour-grid, .tour-split, .toolkit-grid { grid-template-columns: minmax(0, 1fr); }
+  .tour-copy { padding: 24px; }
+  .tour-links { gap: 8px; }
+  .tour-links a { font-size: 11px; }
+  .tour-card > pre, .tour-footnote { padding: 20px; }
+  .tour-card .example-toolbar { padding-inline: 20px; }
+}
