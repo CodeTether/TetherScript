@@ -1,0 +1,29 @@
+// Run with the CI-built runtime: tetherscript run --grant-gpu 0 examples/gpu_vector_add.tether
+// Add --interp to exercise the reference backend. No CPU arithmetic fallback.
+fn main() {
+    let info = gpu.info().unwrap()
+    println("Device:", info.name)
+    let left = [1, -2.5, 3.25]
+    let right = [4, 2, -0.25]
+    let sum = gpu.vector_add(left, right).unwrap()
+    assert(sum[0] == 5.0, "positive sum")
+    assert(sum[1] == -0.5, "negative fractional sum")
+    assert(sum[2] == 3.0, "fractional sum")
+    assert(left[0] == 1 && right[0] == 4, "inputs remain unchanged")
+    // 65 elements exercises both a full 64-lane workgroup and its guarded tail.
+    let mut a = []
+    let mut b = []
+    let mut i = 0
+    while i < 65 {
+        a.push(i)
+        b.push(0.5)
+        i = i + 1
+    }
+    let tail = gpu.vector_add(a, b).unwrap()
+    i = 0
+    while i < 65 {
+        assert(tail[i] == i + 0.5, "workgroup boundary")
+        i = i + 1
+    }
+    println("Vulkan vector addition: 3 + 65 results checked")
+}

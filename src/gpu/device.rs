@@ -1,6 +1,7 @@
 //! A logical device owns its instance and is destroyed after operation resources.
 use super::{context::Context, instance::failure};
 use ash::vk;
+mod compute;
 mod create;
 mod graphics;
 

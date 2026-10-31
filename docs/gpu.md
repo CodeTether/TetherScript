@@ -54,6 +54,8 @@ fn main() {
   transfer-to-host memory barrier, waits for a fence, and reads coherent mapped
   memory. The CPU does not generate the returned pattern. The pattern must be
   an integer in `0..=4294967295`; counts must be non-negative integers.
+- `gpu.vector_add(left, right)` adds equally sized numeric lists with a fixed
+  Vulkan compute shader. See [numeric compute](gpu-compute.md) for f32 semantics.
 - The default maximum is **262,144 words / 1 MiB of payload per operation**.
   Driver allocations/metadata can exceed payload size. This is not a total
   process/VRAM budget. A zero-count fill is an empty no-op without driver access.

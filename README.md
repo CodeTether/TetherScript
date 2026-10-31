@@ -740,7 +740,8 @@ cargo build --release --features gpu-vulkan --bin tetherscript
 ```
 
 The `gpu` capability exposes device information, bounded Vulkan buffer
-fill/readback, and `gpu.render_gltf` for depth-tested static glTF/GLB previews
+fill/readback, [numeric vector addition](docs/gpu-compute.md), and
+`gpu.render_gltf` for depth-tested static glTF/GLB previews
 with PNG output. It does not silently fall back to software. See
 [native glTF rendering](docs/gltf.md) and [GPU access](docs/gpu.md). The existing
 browser/WebGL renderer remains software-based. Native PNG/JPEG base-color

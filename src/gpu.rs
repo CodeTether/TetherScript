@@ -4,6 +4,7 @@
 //! device is touched until a granted method is invoked. Software devices are
 //! excluded: a successful operation is not a CPU-renderer fallback.
 mod authority;
+mod compute;
 mod context;
 mod device;
 mod dispatch;

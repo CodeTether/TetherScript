@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Added `gpu.vector_add(left, right)`: bounded, fixed-kernel Vulkan f32 vector
+  addition under the explicit GPU grant. The combined input/output payload is
+  limited by `max_words`; input validation, attenuation and revocation precede
+  device access. Includes driver-free tests, both-backend integration coverage,
+  an opt-in hardware example/test, and `docs/gpu-compute.md`.
+
 ## [1.0.0] — release preparation
 
 - Set the source package version to 1.0.0 for the requested release.

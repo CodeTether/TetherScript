@@ -67,7 +67,8 @@ third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
   (`http_serve`), HTTPS (`https_serve`), and a native cached static-file server.
 - Optional Tera-compatible rendering via `tera_render` (`--features tera`).
 - Optional Vulkan hardware access (`--features gpu-vulkan`, `--grant-gpu <index>`)
-  exposes selected-adapter info, bounded GPU buffer fill/readback, and static
+  exposes selected-adapter info, bounded GPU buffer fill/readback,
+  fixed-kernel f32 vector addition (`docs/gpu-compute.md`), and static
   glTF/GLB preview rendering with OPAQUE/MASK/BLEND coverage, depth testing, PNG/JPEG base-color
   textures, core metallic-roughness PBR/normal/emissive/occlusion channels,
   samplers/mipmaps, bounded Radiance HDR environment lighting and PNG output.

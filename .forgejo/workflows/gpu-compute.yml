@@ -1,0 +1,40 @@
+name: GPU compute gates
+on:
+  push:
+    branches: [feat/gpu-vector-add]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: spotlessbinco-k8s-dind
+    container: node:20-bookworm
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with:
+          github-server-url: https://forgejo.quantum-forge.io
+          fetch-depth: 2
+      - uses: https://github.com/dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          components: clippy,rustfmt
+      - name: Exact-revision checks and binaries (no publication)
+        env:
+          CARGO_BUILD_JOBS: '1'
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_PROFILE_TEST_DEBUG: '0'
+          CARGO_TERM_COLOR: never
+        run: bash scripts/forgejo-gpu-compute.sh
+      - name: Retain verification evidence
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: gpu-compute-evidence
+          path: release-evidence/
+      - name: Retain checksummed executable pair
+        uses: actions/upload-artifact@v3
+        with:
+          name: gpu-compute-linux-x86_64
+          path: release-artifacts/
