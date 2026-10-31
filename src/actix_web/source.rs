@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::SystemTime;
+mod snapshot;
+pub(super) use snapshot::ScriptSource;
 
 use super::error::ActixPluginError;
 
@@ -12,21 +13,14 @@ pub(super) enum SourceKind {
 }
 
 impl SourceKind {
-    pub fn read(&self) -> Result<(Arc<str>, Option<SystemTime>), ActixPluginError> {
-        match self {
-            Self::Static(source) => Ok((source.clone(), None)),
-            Self::File { path, .. } => {
-                let source = std::fs::read_to_string(path).map_err(|error| {
-                    ActixPluginError::Source(format!("{}: {error}", path.display()))
-                })?;
-                let modified = std::fs::metadata(path)
-                    .and_then(|metadata| metadata.modified())
-                    .map_err(|error| {
-                        ActixPluginError::Source(format!("{}: {error}", path.display()))
-                    })?;
-                Ok((source.into(), Some(modified)))
-            }
-        }
+    pub fn read(&self) -> Result<Arc<ScriptSource>, ActixPluginError> {
+        let source = match self {
+            Self::Static(source) => ScriptSource::Static(source.clone()),
+            Self::File { path, .. } => ScriptSource::Modules(
+                crate::modules::ModuleSnapshot::capture(path).map_err(ActixPluginError::Source)?,
+            ),
+        };
+        Ok(Arc::new(source))
     }
 
     pub fn hot_reload(&mut self, enabled: bool) {

@@ -1,27 +1,25 @@
 //! Recursive module graph loading and cycle detection.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-
-use crate::ast::Program;
+mod entry;
+mod input;
 
 pub(super) struct ModuleLoader {
     pub(super) stack: Vec<PathBuf>,
+    pub(super) sources: BTreeMap<PathBuf, String>,
+    pub(super) imports: BTreeMap<(PathBuf, String), PathBuf>,
+    pub(super) frozen: bool,
 }
 
 impl ModuleLoader {
     pub(super) fn new() -> Self {
-        Self { stack: Vec::new() }
-    }
-
-    pub(super) fn load_entry(mut self, path: &Path) -> Result<Program, String> {
-        let entry = super::path::entry(path)?;
-        let root = super::path::package_root(&entry)?;
-        let module = self.load(&entry, &root)?;
-        Ok(Program {
-            imports: Vec::new(),
-            exports: Vec::new(),
-            stmts: module.stmts,
-        })
+        Self {
+            stack: Vec::new(),
+            sources: BTreeMap::new(),
+            imports: BTreeMap::new(),
+            frozen: false,
+        }
     }
 
     pub(super) fn load(

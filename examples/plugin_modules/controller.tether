@@ -1,0 +1,12 @@
+// Embedded hosts load this file; edits to pricing.tether need no Rust rebuild.
+import "./pricing.tether" as pricing
+
+fn quote() { pricing.total(3) }
+
+fn handle(request) {
+    let mut response = map()
+    response.body = "total: {quote()}"
+    return response
+}
+
+fn main() { println(quote()) } // CLI example output: 21

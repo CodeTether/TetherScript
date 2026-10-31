@@ -39,6 +39,11 @@ name = "actix_plugin_server"
 path = "examples/actix_plugin_server.rs"
 required-features = ["actix-web"]
 
+[[example]]
+name = "actix_module_server"
+path = "examples/actix_module_server.rs"
+required-features = ["actix-web"]
+
 [lints.clippy]
 collapsible_if = "allow"
 

@@ -79,6 +79,8 @@ third-party crate sits behind an opt-in feature (`actix-web`, `openssl-tls`,
 - Experimental browser track: HTML/CSS parsing, layout, text rendering, and a
   dependency-free JavaScript/DOM host.
 - Database capability, Rust embedding/plugin host, Actix Web plugin (beta).
+  File-backed plugins link modules; Actix reload retains whole last-good source
+  graphs across dependency edits. See `docs/plugin-modules.md`.
 - Native PostgreSQL client (`src/postgres/`) speaking the v3 wire protocol over
   TCP with no driver dependency: simple-query protocol, trust/password/md5/
   SCRAM-SHA-256 auth, text-format row decoding. No TLS and no `Parse`/`Bind` yet.

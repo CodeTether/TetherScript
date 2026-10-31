@@ -9,9 +9,9 @@ pub(super) fn source(
     host_factory: &HostFactory,
     plugin_name: &str,
     hook: &str,
-    source: &str,
+    source: &super::source::ScriptSource,
 ) -> Result<(), ActixPluginError> {
-    let plugin = host_factory().load_source(plugin_name, source)?;
+    let plugin = source.load(&host_factory(), plugin_name)?;
     if plugin.has_hook(hook) {
         return Ok(());
     }

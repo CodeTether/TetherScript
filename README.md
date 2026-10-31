@@ -265,7 +265,9 @@ database pools. The standalone demo composes the host-neutral database contract
 with a SQLx adapter; Actix does not own or define that contract. Scripts receive
 no ambient database, filesystem, network, or subprocess authority.
 
-File-backed controllers support validated hot reload:
+File-backed controllers support file-relative imports and validated hot reload of
+the full dependency graph. Rejected edits retain the last working graph, even for
+new workers; see [multi-file plugins](docs/plugin-modules.md).
 
 ```rust,no_run
 # use actix_web::http::Method;

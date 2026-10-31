@@ -19,11 +19,11 @@ pub(crate) struct RouteState {
 }
 
 impl RouteState {
-    pub fn load(
+    pub(super) fn load(
         &self,
-        source: &str,
+        source: &super::source::ScriptSource,
     ) -> Result<crate::plugin::LoadedPlugin, crate::plugin::PluginError> {
-        (self.host_factory)().load_source(self.plugin_name.to_string(), source)
+        source.load(&(self.host_factory)(), &self.plugin_name)
     }
 }
 

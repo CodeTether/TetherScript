@@ -7,7 +7,7 @@ pub(super) fn load(
     path: &Path,
     root: &Path,
 ) -> Result<super::lower::LoadedModule, String> {
-    let program = super::parse::file(path)?;
+    let program = super::parse::source(path, &loader.source(path)?)?;
     let mut names = super::names::Names::new(path);
     let mut stmts = Vec::new();
     for stmt in &program.stmts {
@@ -17,7 +17,7 @@ pub(super) fn load(
     }
     for import in program.imports {
         names.declare(&import.alias)?;
-        let target = super::path::import(path, root, &import.path)?;
+        let target = loader.resolve(path, root, &import.path)?;
         let value = loader.load(&target, root)?.into_namespace();
         stmts.push(crate::ast::Stmt::Let {
             name: import.alias,

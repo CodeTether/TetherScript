@@ -18,6 +18,8 @@ use crate::lexer::Lexer;
 use crate::output;
 use crate::parser::Parser;
 use crate::value::{Runtime, Slot, Value};
+mod initialization;
+mod loading;
 
 pub const DEFAULT_PLUGIN_STEP_BUDGET: u64 = 200_000;
 pub const DEFAULT_PLUGIN_OUTPUT_LIMIT: usize = 64 * 1024;
@@ -110,13 +112,27 @@ impl PluginHost {
         self
     }
 
+    /// Load a file and its file-relative module graph into a sandboxed plugin.
+    ///
+    /// # Arguments
+    /// * `path` — Entry script; imports stay inside its nearest package root.
+    /// # Returns
+    /// A plugin with isolated imported namespaces and the host's grants/budgets.
+    /// # Errors
+    /// Reports path-qualified module, ownership, or initialization failures.
+    /// # Examples
+    /// ```no_run
+    /// let host = tetherscript::plugin::PluginHost::new();
+    /// let mut plugin = host.load_file("examples/plugin_modules/controller.tether")?;
+    /// let result = plugin.call("quote", &[])?;
+    /// # Ok::<(), tetherscript::plugin::PluginError>(())
+    /// ```
     pub fn load_file(&self, path: impl AsRef<Path>) -> Result<LoadedPlugin, PluginError> {
         let path = path.as_ref();
-        let source = fs::read_to_string(path).map_err(|e| PluginError::Io {
-            path: path.to_path_buf(),
-            message: e.to_string(),
-        })?;
-        self.load_source(path.display().to_string(), &source)
+        let name = path.display().to_string();
+        let snapshot = crate::modules::ModuleSnapshot::capture(path)
+            .map_err(|message| initialization::error(&name, message))?;
+        self.load_modules(&name, &snapshot)
     }
 
     pub fn load_dir(&self, dir: impl AsRef<Path>) -> Result<Vec<LoadedPlugin>, PluginError> {
@@ -149,49 +165,7 @@ impl PluginHost {
         name: impl Into<String>,
         source: &str,
     ) -> Result<LoadedPlugin, PluginError> {
-        let name = name.into();
-        let tokens = Lexer::new(source)
-            .tokenize()
-            .map_err(|e| PluginError::Lex {
-                plugin: name.clone(),
-                line: e.line,
-                col: e.col,
-                message: e.msg,
-            })?;
-        let program = Parser::new(tokens)
-            .parse_program()
-            .map_err(|e| PluginError::Parse {
-                plugin: name.clone(),
-                line: e.line,
-                col: e.col,
-                message: e.msg,
-            })?;
-
-        let mut interp = Interpreter::new_sandboxed();
-        for (grant_name, authority) in &self.grants {
-            interp.grant(grant_name, authority.clone());
-        }
-
-        let (stdout, (_audit, result)) = output::with_capture(self.output_limit, || {
-            self.with_optional_audit(|| {
-                with_step_budget(self.step_budget, || interp.run_repl(&program))
-            })
-        });
-        match result {
-            Ok(_) => Ok(LoadedPlugin {
-                name,
-                interp,
-                load_stdout: stdout,
-                step_budget: self.step_budget,
-                output_limit: self.output_limit,
-                audit_capabilities: self.audit_capabilities,
-            }),
-            Err(message) => Err(PluginError::Load {
-                plugin: name,
-                message,
-                stdout,
-            }),
-        }
+        loading::source(self, name.into(), source)
     }
 
     fn with_optional_audit<F, R>(&self, f: F) -> (Vec<CapabilityAuditEvent>, R)

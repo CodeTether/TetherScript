@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- File-backed plugins now link file-relative imports using the normal module
+  resolver and static ownership checks. Actix reload compares the full graph's
+  contents and resolved imports, preserving an immutable last-good snapshot on
+  rejected edits. Source-string plugins reject imports without a file origin.
+  See `docs/plugin-modules.md` and the multi-file pricing example.
+
 - Added `gpu.vector_add(left, right)`: bounded, fixed-kernel Vulkan f32 vector
   addition under the explicit GPU grant. The combined input/output payload is
   limited by `max_words`; input validation, attenuation and revocation precede
