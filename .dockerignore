@@ -5,11 +5,16 @@ target/
 .vscode/
 .idea/
 editor/
-# Documentation is not needed in the build stage, but README.md and LICENSE-MIT
-# are copied into the runtime image, so they must not be ignored.
+.codetether-worktrees/
+.tmp/
+artifacts/
+# Documentation is not needed for the build, but README.md is copied into the
+# image, so it must not be ignored. (Nested site/*.md files are unaffected.)
 *.md
 !README.md
 Dockerfile
 .dockerignore
 docker-compose.yml
 *.log
+# release-artifacts/ (the verified Forgejo CI runtime) is deliberately NOT
+# ignored: the Dockerfile copies its contents into the image.

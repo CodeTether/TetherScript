@@ -31,3 +31,5 @@ examples/.tetherscript/
 *_port_private*
 .tmp/
 artifacts/
+# Verified Forgejo CI runtime staged for the Dockerfile; never commit binaries.
+release-artifacts/

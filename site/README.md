@@ -32,6 +32,26 @@ Open <http://localhost:8793/>. The server caches assets at startup: stop and
 restart it after changing the site. It binds all interfaces, not just loopback;
 use a trusted network or a firewall. Stop it with Ctrl+C.
 
+## Deployed instance
+
+<https://script.codetether.run/> is this same `site/serve.tether` server running
+in Kubernetes, built from the repository-root `Dockerfile` and deployed with the
+`tetherscript-site/` Helm chart (namespace `tetherscript-site`, two replicas).
+The image packages a Forgejo-CI-built runtime; it never compiles Rust. Stage the
+verified release into `release-artifacts/` as described in the Dockerfile
+header, then from the repository root:
+
+```sh
+docker build -t registry.quantum-forge.net/tetherscript/tetherscript-site:<site-rev>-rt-<runtime-rev> .
+helm upgrade --install tetherscript-site ./tetherscript-site -n tetherscript-site
+```
+
+The hostname is routed by the Cloudflare tunnel `proxmox-cluster`
+(`dc7f7221-95ad-4cfb-b679-b3473cef4f1c`) to the chart's Service. The tunnel's
+remotely managed ingress configuration is authoritative; the in-cluster
+`cloudflared-config` ConfigMap is stale and is not the source of truth.
+Evidence and limitations: [VALIDATION.md](VALIDATION.md#deployed-instance-live-deployment).
+
 ## Run the examples
 
 ```sh

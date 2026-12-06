@@ -1,0 +1,95 @@
+# Default values for tetherscript-site.
+#
+# The image is built from the repository-root Dockerfile and serves the landing
+# page for https://script.codetether.run/ by running
+# `tetherscript run --grant-fs site site/serve.tether` (http_serve_static on 8793).
+
+replicaCount: 2
+
+image:
+  repository: registry.quantum-forge.net/tetherscript/tetherscript-site
+  pullPolicy: IfNotPresent
+  # Tag encodes site-<site revision>-rt-<runtime revision>. The runtime is the
+  # verified Forgejo release browser-preview-timeout-ef4ef0c9a0db
+  # (tetherscript 0.1.0-alpha.31). Pushed digest: sha256:15b354ae6fad...
+  tag: site-7c861f2-rt-ef4ef0c
+
+# dockerconfigjson for registry.quantum-forge.net, mirrored from the a2a-server namespace.
+imagePullSecrets:
+  - name: registry-credentials
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  # The server needs no Kubernetes API access.
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+# Satisfies the namespace's `restricted` pod-security standard.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  # Numeric UID of the image's `tetherscript` user (created with --uid 10001).
+  # runAsNonRoot can only be verified against a numeric user; the primary group
+  # is left to the image's /etc/passwd entry so it matches the /app ownership.
+  runAsUser: 10001
+
+service:
+  type: ClusterIP
+  port: 80
+  # Port the container listens on; the Service maps port 80 to it.
+  containerPort: 8793
+
+# The public hostname is routed by the Cloudflare tunnel `proxmox-cluster`
+# (dc7f7221-95ad-4cfb-b679-b3473cef4f1c), not by an Ingress.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+volumes: []
+volumeMounts: []
+nodeSelector: {}
+tolerations: []
+affinity: {}

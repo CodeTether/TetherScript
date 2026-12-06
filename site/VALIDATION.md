@@ -55,6 +55,40 @@ The existing server's startup output is retained in
 The handoff suite independently checks the page and asset HTTP responses against
 the source files; it does not substitute a Node development server.
 
+## Deployed instance (live deployment)
+
+<https://script.codetether.run/> was verified on 2026-12-06 at **live deployment**
+level: `GET /` returned `200` through Cloudflare (`server: cloudflare`, `cf-ray`
+present) with body sha256 prefix `eb3e708829ba44e5`, identical to `site/index.html`
+(28,529 bytes); `/README.md`, `/styles/tour.css`, and `/js/tour-data.js` returned
+`200`; `/Dockerfile` and an unknown path returned `404`.
+
+- Image: `registry.quantum-forge.net/tetherscript/tetherscript-site:site-7c861f2-rt-ef4ef0c`
+  (also tagged `latest`), digest
+  `sha256:15b354ae6fadb7664bfc826d7f2205d74fa17d00d505172e90116b9d1e6f22d1`, built
+  from the root `Dockerfile` with **no Rust compilation**.
+- Runtime: Forgejo release `browser-preview-timeout-ef4ef0c9a0db`
+  (`tetherscript 0.1.0-alpha.31`, `SOURCE_REVISION ef4ef0c9a0db0a6d4947d775d10610f588575dd3`,
+  features `gpu-vulkan,openssl-tls,tera`). Archive and binary checksums were
+  verified against the release `ARCHIVE_SHA256SUMS` and `SHA256SUMS` (**static/local**).
+- Site content: `site/` at commit `7c861f2`.
+- Kubernetes: namespace `tetherscript-site` (`restricted` pod-security); Deployment
+  `tetherscript-site` 2/2 pods Ready (`runAsUser 10001`); Service `tetherscript-site`
+  port 80 → container 8793; Helm release `tetherscript-site` from `tetherscript-site/`.
+- Cloudflare: zone `codetether.run`; tunnel `proxmox-cluster`
+  (`dc7f7221-95ad-4cfb-b679-b3473cef4f1c`), remotely managed configuration version
+  44 → 45, repointing `script.codetether.run` from
+  `http://codetether-marketing.a2a-server.svc.cluster.local:3000` to
+  `http://tetherscript-site.tetherscript-site.svc.cluster.local:80`; the other 51
+  rules were identical. The previous rule is retained in Vault
+  `kv/cloudflare/script-route-backup` and in `artifacts/site-container/tunnel-config-before.json`.
+
+Not covered: `helm test` did **not-run** (its `busybox` test pod never pulled), and
+the browser suite has not been pointed at the live URL
+(`LANDING_URL=https://script.codetether.run/`). An earlier `tetherscript-site:latest`
+image (digest `be60d9bc…`, the generic runtime without `site/`) was replaced and no
+longer carries the tag.
+
 ## Retained browser evidence (static/local and mocked local)
 
 The report at
