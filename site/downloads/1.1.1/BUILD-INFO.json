@@ -1,0 +1,34 @@
+{
+  "version": "1.1.1",
+  "platform": "linux-x86_64",
+  "requirements": "Linux x86_64, glibc 2.35 or newer; optional GPU/browser features need compatible drivers and a display",
+  "archive": {
+    "name": "tetherscript-1.1.1-linux-x86_64.tar.gz",
+    "sha256": "7821bb9506bd02893acc0faf5f786ecdc47ae6be101007884f4f234419a45270"
+  },
+  "executables": {
+    "tetherscript": "2786b5633f64d0cfde4a4ce047c9f53745931a88e2c8b657177033b8a8d9962c",
+    "tetherscript-browser-host": "b214b4833328be58f40366a8983fafeaae3ff3eb8779b0ffc53deb17d5cabfb7"
+  },
+  "features": [
+    "gpu-vulkan",
+    "openssl-tls",
+    "tera"
+  ],
+  "build": {
+    "level": "live deployment (Forgejo CI)",
+    "builder": ".forgejo/workflows/release.yml on Forgejo Actions",
+    "forgejoRun": 12421,
+    "runUrl": "https://forgejo.quantum-forge.io/CodeTether/TetherScript/actions/runs/29",
+    "sourceRevision": "df0baa57f63f3b861957ffde156cedb7150505e7",
+    "exactRevisionForgejoApproval": true,
+    "toolchain": "Rust 1.97.1",
+    "gates": "fmt, file limits, clippy -D warnings (core + features), nextest core 3679/3679 and features 3806/3806, doc tests, rustdoc, version check, smoke example",
+    "publishedAt": "2026-12-07T02:24:46Z"
+  },
+  "release": {
+    "id": 242,
+    "url": "https://forgejo.quantum-forge.io/CodeTether/TetherScript/releases/tag/v1.1.1"
+  },
+  "distribution": "Website binary package and Forgejo release; not a crates.io publication."
+}

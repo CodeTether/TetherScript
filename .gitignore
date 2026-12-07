@@ -33,3 +33,6 @@ examples/.tetherscript/
 artifacts/
 # Verified Forgejo CI runtime staged for the Dockerfile; never commit binaries.
 release-artifacts/
+# Release archives are staged into the site image from the Forgejo release; only
+# their checksums and BUILD-INFO.json are committed.
+site/downloads/*/*.tar.gz
