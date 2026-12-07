@@ -310,12 +310,14 @@ See [`examples/actix-web-demo`](examples/actix-web-demo) for a complete project.
 
 ## Status
 
-The current source version is `1.1.1`.
-This is release preparation, not a claim of publication. The documented published
-baseline is `v0.1.0-alpha.32`, a source-only prerelease; this version bump does
-not establish a public 1.1 binary release or crates.io publication. See the
-[landing page](site/README.md) for local hosting and
-[release limitations](site/VALIDATION.md#release-proof-separate-from-the-site-suite).
+The current version is `1.1.1`, published as
+[v1.1.1](https://forgejo.quantum-forge.io/CodeTether/TetherScript/releases/tag/v1.1.1)
+on Forgejo: Linux x86_64 binaries built by Forgejo CI from the exact source
+revision, plus a Windows x86_64 zip cross-compiled in Docker (not CI). The
+[landing page](https://script.codetether.run/) serves both with checksums; see
+[site/README.md](site/README.md) for local hosting and
+[release evidence](site/VALIDATION.md#release-111-real-platform-upload-then-live-deployment).
+crates.io publication and GitHub release assets remain undone.
 Native HTTP/HTTPS request timing is documented in
 [`docs/http-server-timeouts.md`](docs/http-server-timeouts.md).
 

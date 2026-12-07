@@ -116,10 +116,13 @@ the archive's `SHA256SUMS` verified `OK`. Archive sha256
 `artifacts/release-1.1.1/run25…28-job.log` (**static/local**).
 
 **Live deployment:** this supersedes the alpha.31 image above. The site image
-`registry.quantum-forge.net/tetherscript/tetherscript-site:site-850330d-rt-df0baa5`
-(digest `sha256:094483ed2a58…`, built from site content `850330d` with the 1.1.1
-runtime and no Rust compilation) runs 2/2 pods Ready; `GET https://script.codetether.run/`
-returned `200` with body sha256 `cbfa1c58…` identical to `site/index.html`;
+`registry.quantum-forge.net/tetherscript/tetherscript-site:site-2eaf9f8-rt-df0baa5`
+(digest `sha256:528b1724e905…`, built from site content `2eaf9f8` with the 1.1.1
+runtime and no Rust compilation; it replaced `site-850330d-rt-df0baa5`,
+digest `sha256:094483ed2a58…`) runs 2/2 pods Ready; `GET https://script.codetether.run/`
+returned `200` with body sha256 `d0691a12…` identical to `site/index.html`, and
+`/downloads/1.1.1/tetherscript-1.1.1-windows-x86_64.zip` returned `200` with the
+published sha256 `155eec63…`;
 `/downloads/1.1.1/tetherscript-1.1.1-linux-x86_64.tar.gz`, `/downloads/1.1.1/SHA256SUMS`
 and `/downloads/1.1.1/BUILD-INFO.json` returned `200`, and the served archive's sha256
 matched the published checksum. The old `downloads/1.0.0/…tar.gz` link is gone (404).
