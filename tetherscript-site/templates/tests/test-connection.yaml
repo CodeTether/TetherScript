@@ -6,10 +6,32 @@ metadata:
     {{- include "tetherscript-site.labels" . | nindent 4 }}
   annotations:
     "helm.sh/hook": test
+    # Only delete before the next run: `hook-succeeded` removes the pod before
+    # `helm test --logs` can read it, which turns a passing test into an error.
+    "helm.sh/hook-delete-policy": before-hook-creation
 spec:
+  # Satisfy the namespace's `restricted` pod-security standard: admission
+  # rejects this pod otherwise (busybox defaults to root).
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
   containers:
     - name: wget
       image: busybox
       command: ['wget']
-      args: ['{{ include "tetherscript-site.fullname" . }}:{{ .Values.service.port }}']
+      args: ['-q', '-O', '/dev/null', '{{ include "tetherscript-site.fullname" . }}:{{ .Values.service.port }}']
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 5m
+          memory: 16Mi
+        limits:
+          memory: 32Mi
   restartPolicy: Never

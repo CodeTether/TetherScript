@@ -83,8 +83,15 @@ present) with body sha256 prefix `eb3e708829ba44e5`, identical to `site/index.ht
   rules were identical. The previous rule is retained in Vault
   `kv/cloudflare/script-route-backup` and in `artifacts/site-container/tunnel-config-before.json`.
 
-Not covered: `helm test` did **not-run** (its `busybox` test pod never pulled), and
-the browser suite has not been pointed at the live URL
+`helm test` (**live deployment**) passes: the connection test pod (`busybox` wget →
+Service) reached `Succeeded` with exit 0, and `helm test --logs` reported `PASS`.
+The chart's scaffolded test pod had first been rejected by the namespace's
+`restricted` pod-security admission (`allowPrivilegeEscalation != false`), so it
+now runs as the numeric `nobody` user with a `RuntimeDefault` seccomp profile, no
+capabilities, and resource bounds. Its hook is deleted only before the next run,
+because `hook-succeeded` removes the pod before `helm test --logs` can read it.
+
+Not covered: the browser suite has not been pointed at the live URL
 (`LANDING_URL=https://script.codetether.run/`). An earlier `tetherscript-site:latest`
 image (digest `be60d9bc…`, the generic runtime without `site/`) was replaced and no
 longer carries the tag.
