@@ -10,6 +10,10 @@ metadata:
     # `helm test --logs` can read it, which turns a passing test into an error.
     "helm.sh/hook-delete-policy": before-hook-creation
 spec:
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   # Satisfy the namespace's `restricted` pod-security standard: admission
   # rejects this pod otherwise (busybox defaults to root).
   securityContext:
@@ -20,7 +24,9 @@ spec:
       type: RuntimeDefault
   containers:
     - name: wget
-      image: busybox
+      # In-cluster mirror of busybox: Docker Hub pulls stalled for minutes on some
+      # nodes, failing `helm test` on pull latency alone.
+      image: registry.quantum-forge.net/tetherscript/busybox:1.37.0
       command: ['wget']
       args: ['-q', '-O', '/dev/null', '{{ include "tetherscript-site.fullname" . }}:{{ .Values.service.port }}']
       securityContext:
