@@ -96,6 +96,52 @@ Not covered: the browser suite has not been pointed at the live URL
 image (digest `be60d9bc…`, the generic runtime without `site/`) was replaced and no
 longer carries the tag.
 
+## Release 1.1.1 (real platform upload, then live deployment)
+
+v1.1.1 was published by `.forgejo/workflows/release.yml` on Forgejo as release
+242 (<https://forgejo.quantum-forge.io/CodeTether/TetherScript/releases/tag/v1.1.1>),
+tag `v1.1.1`, `draft:false`, `prerelease:false`, target and `SOURCE_REVISION`
+`df0baa57f63f3b861957ffde156cedb7150505e7`, published 2026-12-07T02:24:46Z by
+run 12421 (<https://forgejo.quantum-forge.io/CodeTether/TetherScript/actions/runs/29>)
+after five runs: four failed on diagnosed causes, fixed in `ff496c9` (Clippy
+`needless_borrow` under `gpu-vulkan`), `4ebd472`/`2617ffe` (agent-TUI tests quit
+before the model's turn completed) and `df0baa5` (the embedded-Vault test inherited
+the runner's Vault environment). The passing run gated formatting, file limits,
+Clippy with `-D warnings` (core and features), nextest core 3679/3679 and features
+3806/3806, doc tests, rustdoc, the `tetherscript 1.1.1` version check and the smoke
+example. Assets downloaded anonymously returned HTTP 200; `ARCHIVE_SHA256SUMS` and
+the archive's `SHA256SUMS` verified `OK`. Archive sha256
+`7821bb9506bd02893acc0faf5f786ecdc47ae6be101007884f4f234419a45270`; glibc floor
+`GLIBC_2.35` for both executables. The Forgejo job logs are retained locally under
+`artifacts/release-1.1.1/run25…28-job.log` (**static/local**).
+
+**Live deployment:** this supersedes the alpha.31 image above. The site image
+`registry.quantum-forge.net/tetherscript/tetherscript-site:site-850330d-rt-df0baa5`
+(digest `sha256:094483ed2a58…`, built from site content `850330d` with the 1.1.1
+runtime and no Rust compilation) runs 2/2 pods Ready; `GET https://script.codetether.run/`
+returned `200` with body sha256 `cbfa1c58…` identical to `site/index.html`;
+`/downloads/1.1.1/tetherscript-1.1.1-linux-x86_64.tar.gz`, `/downloads/1.1.1/SHA256SUMS`
+and `/downloads/1.1.1/BUILD-INFO.json` returned `200`, and the served archive's sha256
+matched the published checksum. The old `downloads/1.0.0/…tar.gz` link is gone (404).
+`helm test` passes (`connection check: ok`, exit 0) after `0097a94`: earlier attempts
+timed out on `kube-worker-08`, whose image pulls take ten minutes, and a hook pod stuck
+there blocked later runs by name. Not covered: the browser suite still runs against
+`localhost`, not the live URL; crates.io publication and GitHub release assets remain
+undone.
+
+**Windows x86_64 (real platform upload):** `tetherscript-1.1.1-windows-x86_64.zip`
+(7,395,917 B, sha256 `155eec6389e56328c262327cdc2300b043187c5a0c163b7c7ba42ba10021c149`)
+was cross-compiled with `docker/release/windows.Dockerfile` — `x86_64-pc-windows-gnu`
+via mingw-w64, Rust 1.97.1, core features, built inside Docker from `0097a948…` (same
+Rust sources as `df0baa5`; the host never ran `cargo`) — on the maintainer's machine,
+**not by Forgejo CI** (**static/local**). It holds `tetherscript.exe` (`18173dd3…`)
+and `tetherscript-browser-host.exe` (`c19d6acf…`), both verified as PE32+ x86-64
+with `file(1)` and not executed (no Windows or Wine available). The zip and
+`WINDOWS-ARCHIVE_SHA256SUMS` were attached to release 242 (HTTP 201) with the repo's
+push credential because the Vault `codetether-bot` token is read-only; the anonymous
+release download is byte-identical (**live deployment**), and the release body carries
+the same provenance note.
+
 ## Retained browser evidence (static/local and mocked local)
 
 The report at

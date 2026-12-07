@@ -30,5 +30,25 @@
     "id": 242,
     "url": "https://forgejo.quantum-forge.io/CodeTether/TetherScript/releases/tag/v1.1.1"
   },
+  "windows": {
+    "platform": "windows-x86_64",
+    "requirements": "Windows 10/11 x86_64; core build with no cargo features (no GPU, TLS, Actix, native-window or tera)",
+    "archive": {
+      "name": "tetherscript-1.1.1-windows-x86_64.zip",
+      "sha256": "155eec6389e56328c262327cdc2300b043187c5a0c163b7c7ba42ba10021c149"
+    },
+    "executables": {
+      "tetherscript.exe": "18173dd3398f08411a36c524d1c5bda955db99f8d2b25ed50963208c616d1fee",
+      "tetherscript-browser-host.exe": "c19d6acfd8b4ba51c795517e13754f18e20462ef5ff9cd4b7ac6cbce793fd6a1"
+    },
+    "build": {
+      "level": "static/local Docker cross-build (not Forgejo CI)",
+      "dockerfile": "docker/release/windows.Dockerfile",
+      "target": "x86_64-pc-windows-gnu via mingw-w64, Rust 1.97.1",
+      "sourceRevision": "0097a9484dfbf72ea5f3b55b04ea6105b97c12b0",
+      "note": "Same Rust sources as the released df0baa5; later commits only touched tests, site and chart."
+    },
+    "verification": "PE32+ x86-64 confirmed with file(1); not executed (no Windows or Wine available)."
+  },
   "distribution": "Website binary package and Forgejo release; not a crates.io publication."
 }

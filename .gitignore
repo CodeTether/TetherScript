@@ -36,3 +36,4 @@ release-artifacts/
 # Release archives are staged into the site image from the Forgejo release; only
 # their checksums and BUILD-INFO.json are committed.
 site/downloads/*/*.tar.gz
+site/downloads/*/*.zip
