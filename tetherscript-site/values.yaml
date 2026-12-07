@@ -10,9 +10,9 @@ image:
   repository: registry.quantum-forge.net/tetherscript/tetherscript-site
   pullPolicy: IfNotPresent
   # Tag encodes site-<site revision>-rt-<runtime revision>. The runtime is the
-  # verified Forgejo release browser-preview-timeout-ef4ef0c9a0db
-  # (tetherscript 0.1.0-alpha.31). Pushed digest: sha256:15b354ae6fad...
-  tag: site-7c861f2-rt-ef4ef0c
+  # Forgejo release v1.1.1 (tetherscript 1.1.1, SOURCE_REVISION df0baa5, built by
+  # release.yml run 12421). Pushed digest: sha256:094483ed2a58...
+  tag: site-850330d-rt-df0baa5
 
 # dockerconfigjson for registry.quantum-forge.net, mirrored from the a2a-server namespace.
 imagePullSecrets:
