@@ -336,6 +336,7 @@ fn run_until_marker(
         .spawn()
         .expect("tetherscript binary should spawn");
     let mut stdout = child.stdout.take().expect("stdout is piped");
+    let marker = marker.to_owned();
     let seen = Arc::new(AtomicBool::new(false));
     let flag = Arc::clone(&seen);
     let reader = thread::spawn(move || {
@@ -346,7 +347,7 @@ fn run_until_marker(
                 Ok(0) | Err(_) => break,
                 Ok(n) => {
                     text.push_str(&String::from_utf8_lossy(&buf[..n]));
-                    if text.contains(marker) {
+                    if text.contains(marker.as_str()) {
                         flag.store(true, Ordering::SeqCst);
                     }
                 }
