@@ -13,7 +13,7 @@ pub(super) fn run(
         vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT);
     unsafe { device.raw.begin_command_buffer(transfer.command, &begin) }
         .map_err(|e| failure("begin environment preparation", e))?;
-    upload::record(&transfer, &source, data, &staging);
+    upload::record(&transfer, source, data, staging);
     for image in [&output.diffuse, &output.specular, &output.lut] {
         transition::image(
             &transfer,
