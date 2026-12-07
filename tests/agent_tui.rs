@@ -2,26 +2,19 @@ use std::io::{ErrorKind, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Output, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[test]
 fn agent_tui_runs_interactive_stdio_tui_by_default() {
-    let mut child = agent_command()
-        .args(["run", "examples/agent_tui.tether"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("tetherscript binary should spawn");
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(b"/tool cwd\n/quit\n")
-        .unwrap();
-    drop(child.stdin.take());
-    let output = child.wait_with_output().unwrap();
+    let output = run_until_marker(
+        agent_command().args(["run", "examples/agent_tui.tether"]),
+        "/tool cwd\n",
+        "TLS cwd",
+        None,
+    );
     assert!(
         output.status.success(),
         "agent tui failed:\n{}",
@@ -111,27 +104,19 @@ fn agent_tui_empty_multiline_send_returns_to_waiting() {
 #[test]
 fn agent_tui_plain_answer_uses_one_provider_request() {
     let (addr, handle) = spawn_provider_with(vec![final_body()]);
-    let mut child = agent_command()
-        .args([
-            "run",
-            "--grant-provider",
-            &format!("http://{addr}"),
-            "examples/agent_tui.tether",
-        ])
-        .env("TETHERSCRIPT_AGENT_MODEL", "test-model")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("tetherscript binary should spawn");
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(b"hello\n/quit\n")
-        .unwrap();
-    drop(child.stdin.take());
-    let output = child.wait_with_output().unwrap();
+    let output = run_until_marker(
+        agent_command()
+            .args([
+                "run",
+                "--grant-provider",
+                &format!("http://{addr}"),
+                "examples/agent_tui.tether",
+            ])
+            .env("TETHERSCRIPT_AGENT_MODEL", "test-model"),
+        "hello\n",
+        "done",
+        Some(&handle),
+    );
     let requests = handle.join().expect("provider thread should finish");
     assert!(
         output.status.success(),
@@ -147,27 +132,19 @@ fn agent_tui_plain_answer_uses_one_provider_request() {
 #[test]
 fn agent_tui_sends_tools_and_executes_model_tool_call() {
     let (addr, handle) = spawn_provider();
-    let mut child = agent_command()
-        .args([
-            "run",
-            "--grant-provider",
-            &format!("http://{addr}"),
-            "examples/agent_tui.tether",
-        ])
-        .env("TETHERSCRIPT_AGENT_MODEL", "test-model")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("tetherscript binary should spawn");
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(b"where am i?\n/quit\n")
-        .unwrap();
-    drop(child.stdin.take());
-    let output = child.wait_with_output().unwrap();
+    let output = run_until_marker(
+        agent_command()
+            .args([
+                "run",
+                "--grant-provider",
+                &format!("http://{addr}"),
+                "examples/agent_tui.tether",
+            ])
+            .env("TETHERSCRIPT_AGENT_MODEL", "test-model"),
+        "where am i?\n",
+        "done",
+        Some(&handle),
+    );
     let requests = handle.join().expect("provider thread should finish");
     assert!(
         output.status.success(),
@@ -196,26 +173,18 @@ fn agent_tui_restarts_after_http_tool_edits_script() {
         append_call_body(&script_text),
         final_body().to_string(),
     ]);
-    let mut child = agent_command()
-        .current_dir(&root)
-        .arg("run")
-        .arg("--grant-provider")
-        .arg(format!("http://{addr}"))
-        .arg(&script)
-        .env("TETHERSCRIPT_AGENT_MODEL", "test-model")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("tetherscript binary should spawn");
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(b"edit yourself\n/quit\n")
-        .unwrap();
-    drop(child.stdin.take());
-    let output = child.wait_with_output().unwrap();
+    let output = run_until_marker(
+        agent_command()
+            .current_dir(&root)
+            .arg("run")
+            .arg("--grant-provider")
+            .arg(format!("http://{addr}"))
+            .arg(&script)
+            .env("TETHERSCRIPT_AGENT_MODEL", "test-model"),
+        "edit yourself\n",
+        "source changed; restarting",
+        Some(&handle),
+    );
     let requests = handle.join().expect("provider thread should finish");
     assert!(
         output.status.success(),
@@ -242,26 +211,18 @@ fn agent_tui_rejects_invalid_self_edit_and_restores_source() {
         append_invalid_call_body(&script_text),
         final_body().to_string(),
     ]);
-    let mut child = agent_command()
-        .current_dir(&root)
-        .arg("run")
-        .arg("--grant-provider")
-        .arg(format!("http://{addr}"))
-        .arg(&script)
-        .env("TETHERSCRIPT_AGENT_MODEL", "test-model")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("tetherscript binary should spawn");
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(b"break yourself\n/quit\n")
-        .unwrap();
-    drop(child.stdin.take());
-    let output = child.wait_with_output().unwrap();
+    let output = run_until_marker(
+        agent_command()
+            .current_dir(&root)
+            .arg("run")
+            .arg("--grant-provider")
+            .arg(format!("http://{addr}"))
+            .arg(&script)
+            .env("TETHERSCRIPT_AGENT_MODEL", "test-model"),
+        "break yourself\n",
+        "candidate rejected",
+        Some(&handle),
+    );
     let requests = handle.join().expect("provider thread should finish");
     assert!(
         output.status.success(),
@@ -356,6 +317,61 @@ fn wait_with_timeout(mut child: Child, timeout: Duration) -> Output {
         "agent tui did not exit before timeout; stderr:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+/// Send `prompt`, wait until the TUI prints `marker` and the mock provider has
+/// served every scripted response, and only then quit. Writing `/quit` together
+/// with the prompt raced the agent turn: under load the TUI consumed `/quit`
+/// before the model's tool call ran, which flaked on scheduler timing.
+fn run_until_marker(
+    command: &mut Command,
+    prompt: &str,
+    marker: &str,
+    provider: Option<&thread::JoinHandle<Vec<String>>>,
+) -> Output {
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("tetherscript binary should spawn");
+    let mut stdout = child.stdout.take().expect("stdout is piped");
+    let seen = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&seen);
+    let reader = thread::spawn(move || {
+        let mut text = String::new();
+        let mut buf = [0u8; 2048];
+        loop {
+            match stdout.read(&mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => {
+                    text.push_str(&String::from_utf8_lossy(&buf[..n]));
+                    if text.contains(marker) {
+                        flag.store(true, Ordering::SeqCst);
+                    }
+                }
+            }
+        }
+        text
+    });
+    let _ = child.stdin.as_mut().unwrap().write_all(prompt.as_bytes());
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let served = || provider.map_or(true, |handle| handle.is_finished());
+    while !(seen.load(Ordering::SeqCst) && served())
+        && !reader.is_finished()
+        && Instant::now() < deadline
+    {
+        thread::sleep(Duration::from_millis(25));
+    }
+    let _ = child.stdin.as_mut().unwrap().write_all(b"/quit\n");
+    drop(child.stdin.take());
+    let output = wait_with_timeout(child, Duration::from_secs(20));
+    let text = reader.join().expect("stdout reader should finish");
+    Output {
+        status: output.status,
+        stdout: text.into_bytes(),
+        stderr: output.stderr,
+    }
 }
 
 fn spawn_provider() -> (String, thread::JoinHandle<Vec<String>>) {
