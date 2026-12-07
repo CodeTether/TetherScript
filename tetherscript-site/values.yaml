@@ -93,3 +93,10 @@ volumeMounts: []
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+# Connection test (`helm test`): pin the hook pod to a node that already holds the
+# site image. kube-worker-08's image pulls take 10+ minutes, which timed the test
+# out seven times, and the scheduler kept placing the hook there even with pod
+# affinity; node7 runs a site replica, so the check never waits on a pull.
+tests:
+  runOnNode: node7

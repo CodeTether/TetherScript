@@ -1,3 +1,24 @@
+# Helm connection test: run from the site image itself (already cached on the
+# nodes running the site, so it never waits on an external image pull, which
+# stalled `helm test` for minutes on one node) with a tiny http_get check
+# against the Service. The script rides in a ConfigMap created at upgrade time.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tetherscript-site.fullname" . }}-test-connection-script
+  labels:
+    {{- include "tetherscript-site.labels" . | nindent 4 }}
+data:
+  check.tether: |
+    // Connection check for the {{ include "tetherscript-site.fullname" . }} Service.
+    fn main() {
+        let response = http_get("http://{{ include "tetherscript-site.fullname" . }}:{{ .Values.service.port }}/").unwrap()
+        if response.status != 200 {
+            panic("connection check: unexpected status " + str(response.status))
+        }
+        println("connection check: ok")
+    }
+---
 apiVersion: v1
 kind: Pod
 metadata:
@@ -14,8 +35,27 @@ spec:
   imagePullSecrets:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  # Satisfy the namespace's `restricted` pod-security standard: admission
-  # rejects this pod otherwise (busybox defaults to root).
+  # Schedule the check next to the pods it tests: those nodes already hold the
+  # site image, so the test never waits on an image pull (one node's pulls take
+  # 10+ minutes).
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        # Only Deployment pods qualify: a lingering earlier test pod carries the
+        # same labels and would otherwise satisfy this affinity on its own node.
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ include "tetherscript-site.name" . }}
+            matchExpressions:
+              - key: pod-template-hash
+                operator: Exists
+          topologyKey: kubernetes.io/hostname
+  {{- with .Values.tests.runOnNode }}
+  # Pin to a node that already holds the site image (see values.yaml).
+  nodeName: {{ . }}
+  {{- end }}
+  restartPolicy: Never
+  # Satisfy the namespace's `restricted` pod-security standard.
   securityContext:
     runAsNonRoot: true
     runAsUser: 65534
@@ -23,12 +63,10 @@ spec:
     seccompProfile:
       type: RuntimeDefault
   containers:
-    - name: wget
-      # In-cluster mirror of busybox: Docker Hub pulls stalled for minutes on some
-      # nodes, failing `helm test` on pull latency alone.
-      image: registry.quantum-forge.net/tetherscript/busybox:1.37.0
-      command: ['wget']
-      args: ['-q', '-O', '/dev/null', '{{ include "tetherscript-site.fullname" . }}:{{ .Values.service.port }}']
+    - name: check
+      image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+      command: ["tetherscript"]
+      args: ["run", "/check/check.tether"]
       securityContext:
         allowPrivilegeEscalation: false
         capabilities:
@@ -40,4 +78,11 @@ spec:
           memory: 16Mi
         limits:
           memory: 32Mi
-  restartPolicy: Never
+      volumeMounts:
+        - name: check-script
+          mountPath: /check
+          readOnly: true
+  volumes:
+    - name: check-script
+      configMap:
+        name: {{ include "tetherscript-site.fullname" . }}-test-connection-script
