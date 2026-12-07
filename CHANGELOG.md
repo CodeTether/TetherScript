@@ -4,10 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [1.1.0] — release preparation
+## [1.1.1] — 2026-12-06
+
+- First release of the 1.1 line published from Forgejo CI as exact-revision Linux
+  x86_64 binaries (`v1.1.1`, features `gpu-vulkan,openssl-tls,tera`). The versioned,
+  parameterized `release.yml` workflow replaces per-fix release workflows and
+  gates on the full preview set plus a version check. 1.1.0 below was never
+  published as binaries.
+- The landing page now runs `site/serve.tether` in a container at
+  <https://script.codetether.run/> (single root `Dockerfile` packaging the
+  CI-built runtime, the `tetherscript-site` Helm chart, a Cloudflare tunnel
+  route), and its download links resolve to the checksum-verified release archive.
+
+## [1.1.0] — release preparation (never published as binaries)
 
 - Bump the source package to 1.1.0 for the additive compute and application-plugin
-  capabilities below. This is not a crates.io or public binary publication claim.
+  capabilities below. This was source preparation only; no 1.1.0 binaries exist.
 - Expand the website's runnable language tour with syntax, functions, borrowing,
   recoverable errors, modules, download/copy links, and browser regression checks.
 

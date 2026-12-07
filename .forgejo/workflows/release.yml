@@ -1,0 +1,54 @@
+name: Release
+on:
+  push:
+    branches: [release/*]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (x.y.z); defaults to the branch name release/<version>
+        required: false
+        type: string
+jobs:
+  release:
+    runs-on: spotlessbinco-k8s-dind
+    # Avoid the custom default image that stalls even on `id -u` in DinD.
+    container: node:20-bookworm
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with:
+          github-server-url: https://forgejo.quantum-forge.io
+          # Deep enough for the file-limit ratchet base (ef4ef0c) to be present.
+          fetch-depth: 64
+      - uses: https://github.com/dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          components: clippy,rustfmt
+      - name: Check, test, and build the exact revision
+        env:
+          CARGO_BUILD_JOBS: '1'
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_PROFILE_TEST_DEBUG: '0'
+          CARGO_TERM_COLOR: never
+          RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+        run: bash scripts/forgejo-release-build.sh
+      - name: Publish the checksummed release
+        env:
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+        run: bash scripts/forgejo-release-publish.sh
+      - name: Retain build and publication evidence
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: release-evidence
+          path: release-evidence/
+      - name: Retain checksummed binaries (not a release)
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: release-linux-x86_64
+          path: release-artifacts/

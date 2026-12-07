@@ -310,7 +310,7 @@ See [`examples/actix-web-demo`](examples/actix-web-demo) for a complete project.
 
 ## Status
 
-The current source version is `1.1.0`.
+The current source version is `1.1.1`.
 This is release preparation, not a claim of publication. The documented published
 baseline is `v0.1.0-alpha.32`, a source-only prerelease; this version bump does
 not establish a public 1.1 binary release or crates.io publication. See the

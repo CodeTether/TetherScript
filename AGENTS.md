@@ -13,11 +13,14 @@ to move tetherscript from the published alpha baseline toward a production-ready
 - **File extension:** `.tether`
 - **Rust edition:** 2024
 
-## Current state (1.1.0 release preparation)
+## Current state (1.1.1 release)
 
-The package version is 1.1.0; the published baseline is the source-only
-v0.1.0-alpha.32 prerelease. Local version strings do not establish public 1.1
-binary downloads, successful Forgejo release gates, or crates.io publication.
+The package version is 1.1.1, published from Forgejo CI as exact-revision Linux
+x86_64 binaries (release `v1.1.1`, built by `.forgejo/workflows/release.yml` from
+a `release/<version>` branch). The landing page at <https://script.codetether.run/>
+runs that runtime and links the checksum-verified archive. crates.io publication
+remains undone. A local version string alone never establishes a release; the
+Forgejo run and its release assets do.
 
 A dual-backend implementation: the tree-walking interpreter is the *reference*
 runtime and a stack-based bytecode VM is the **default** backend (`--interp`
