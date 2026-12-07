@@ -27,6 +27,11 @@ fn run(source_text: &str) -> String {
     build(&case.source, &case.exe);
     let output = Command::new(&case.exe)
         .current_dir(&case.dir)
+        // Hermetic: the in-cluster CI runner exports VAULT_ADDR/VAULT_TOKEN, and a
+        // TLS-enabled launcher would bootstrap the default provider from the real
+        // Vault (HTTP 403) instead of exercising `global_defined("vault")` alone.
+        .env_remove("VAULT_ADDR")
+        .env_remove("VAULT_TOKEN")
         .output()
         .unwrap();
     let _ = fs::remove_dir_all(case.dir);
